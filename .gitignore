@@ -27,3 +27,10 @@ hero/labo/recherche/**/*.gif
 hero/labo/recherche/**/*.webp
 # - the renders of the Cristòfol sculpture (the scan is CC BY, the artwork itself is still under copyright)
 hero/labo/pour-plus-tard/
+# - the new art direction (04/12): the user's references and the research images
+da/references/
+da/recherche/**/*.jpg
+da/recherche/**/*.jpeg
+da/recherche/**/*.png
+da/recherche/**/*.gif
+da/recherche/**/*.webp

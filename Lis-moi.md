@@ -2,6 +2,13 @@
 
 Le dossier du futur site du studio. Il contient pour l'instant le hero : le labo souterrain en 3D.
 
+**Nouvelle DA (04/12/2026).** On abandonne le site immersif dans un vrai labo. Le site devient un site normal, sur un fond blanc de studio, avec de la 3D ajoutée. On garde l'univers de la fabrication : on fabrique le projet du client. Le hero est un bras robotique qui suit la souris, et il sort de l'écran au scroll. La recherche est dans `da/` :
+- `da/references/` : tes deux images (l'usine dans la lumière blanche, le bras Nexa) ;
+- `da/recherche/` : 97 images en 8 thèmes (bras sur fond blanc, usine blanche, sites de robotique, la 3D dans un site soigné, technique et typographie, vues éclatées, chaîne de montage, présenter les projets), `sources.json`, `ou-chercher.md` ;
+- `da/recherche/planche.png` : les images, mon avis, trois directions (A la pièce unique, B le poste de fabrication, C l'usine blanche), un déroulé du site, une charte et les questions. On la refait avec `python3 da/outils/page_da.py`.
+
+Le labo souterrain (`hero/labo/`) et l'idée de la caméra au centre ne sont plus la suite. Le coin bureau reste, à ré-éclairer pour le fond blanc.
+
 **Rangé le 19/11/2026.** Le coin bureau est terminé. Seuls les choix retenus et les fichiers utiles sont gardés. À la corbeille :
 - le plan du site et le robot guide, deux idées abandonnées ;
 - les rendus bruts de Blender (9,6 Go) ;
