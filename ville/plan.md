@@ -287,7 +287,7 @@ Tu as choisi de modéliser élément par élément, puis d'assembler. Chaque sc�
 | 11 | L'adaptation au site | les séquences, les recadrages, les passes, le chargement |
 | 12 | La 2D | la typo, le menu en ligne de métro, les repères, le téléphone |
 
-**Ma proposition pour commencer : l'entrée du métro (réf. 02).**
+**On commence par l'entrée du métro (réf. 02), décidé le 06/12.** Ensuite, une ruelle part de l'entrée du métro. Le bar se trouve dans une petite ruelle à l'intérieur de celle-ci, et la supérette est là aussi.
 - C'est une seule vue, de face, facile à caler.
 - C'est déjà ta lumière : la fin d'après-midi, dorée, de côté.
 - Elle contient une bonne partie du kit : clims, compteurs, rideaux de fer, panneaux, portiques, cônes, barrières, poteaux, câbles.
@@ -300,7 +300,9 @@ Elle fixe donc la couleur, la lumière et le niveau de détail de toute la ville
 
 - **Par défaut, des captures du viewport.** Ce sont les vues de Blender en aperçu des matières (EEVEE), prises en quelques secondes, sans vrai rendu. Je te les envoie directement sur ton téléphone pendant le travail.
 - **Le vrai rendu (Cycles)** seulement pour valider une étape, et toujours à côté de la référence.
-- **Une vue 3D à tourner avec les doigts** est possible : une page privée qui affiche la scène, mise à jour à chaque étape. Tu m'avais demandé de ne pas faire de pages pour les prototypes, donc je ne la fais que si tu la veux.
+- **Pas de vue 3D à tourner** : tu préfères les images (décidé le 06/12).
+
+**Sur le téléphone du visiteur**, le site montre les images recadrées en 9:16. Si ce recadrage ne te plaît pas, on pourra faire plus tard un site plus adapté au téléphone.
 
 ---
 
@@ -315,15 +317,16 @@ Elle fixe donc la couleur, la lumière et le niveau de détail de toute la ville
 7. **Le site blanc du 04/12 est oublié.**
 8. **Les images 14 à 16 sont gardées.** Avec la 02, ce sont elles qui montrent le rendu voulu.
 
-**Encore à décider :**
-- l'affichage (je recommande le précalculé) ;
-- la première scène (je propose l'entrée du métro) ;
-- les scènes à reproduire presque à l'identique : toutes les images du dossier, ou d'autres à venir ?
-- la vue 3D sur le téléphone, oui ou non.
+**Décidé ensuite, le même soir :**
+9. **L'affichage : les vidéos précalculées.**
+10. **La première scène : l'entrée du métro** (réf. 02).
+11. **Ensuite, un prototype de ruelle qui part de l'entrée du métro.** Le bar s'y trouve dans une petite ruelle, à l'intérieur de la ruelle. La supérette est là aussi. Les scènes 1 à 4 deviennent donc un seul enchaînement : métro, ruelle, bar, supérette.
+12. **D'autres scènes arriveront.** Tu ajouteras au fur et à mesure tous les designs qui te plaisent, et chacun devient une scène.
+13. **Sur le téléphone**, des images recadrées. Un site plus adapté viendra si le recadrage ne plaît pas.
 
 ## 12. Demain matin
 
-La première scène, d'après la référence choisie :
+La première scène, l'entrée du métro, d'après la référence 02 :
 1. caler la caméra sur l'image ;
 2. poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence ;
 3. faire la liste des objets à modéliser ;

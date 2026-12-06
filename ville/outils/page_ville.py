@@ -212,10 +212,10 @@ lrows = ''.join(f'<tr><td><b class="n">{n}</b></td><td><b>{e(l)}</b></td><td>{e(
                 for n, l, en, sc, co, r in LIEUX)
 
 SCENES = [
-    ('1', "L'entrée du métro", 'une vue de face, déjà ta lumière dorée ; elle contient une grande partie du kit', (2, 14), 'proposée en premier'),
+    ('1', "L'entrée du métro", 'une vue de face, déjà ta lumière dorée ; elle contient une grande partie du kit', (2, 14), 'demain matin'),
     ('2', 'La supérette au coin', 'la même lumière, la couleur, le commerce qui se développe', (15,), ''),
-    ('3', 'La ruelle', 'les affiches et les feuilles qui s\'envolent', (7, 12, 6, 13), ''),
-    ('4', 'Le bar dans la ruelle', 'comptoir, tabourets, lanterne, ardoises', (10,), ''),
+    ('3', 'La ruelle', 'elle part de l\'entrée du métro ; les affiches et les feuilles qui s\'envolent', (7, 12, 6, 13), 'avec 1, 2, 4'),
+    ('4', 'Le bar dans la ruelle', 'dans une petite ruelle à l\'intérieur de la ruelle', (10,), ''),
     ('5', 'Le quai du métro', 'carrelage, néons, tableau des départs', (16,), ''),
     ('6', 'Le labo', 'portiques, bras au plafond, plateforme, conteneur', (5, 9, 3, 4, 11), ''),
     ('7', "La vue d'ensemble et les toits", 'citernes, paraboles, câbles, passerelles', (1, 8), ''),
@@ -381,11 +381,11 @@ td.tag2{{color:#6B6B6B;font-size:12px;white-space:nowrap}}
 </section>
 <section class="w4">
   <div class="stitle">Sur ton téléphone</div>
-  <div class="txt">Pendant le travail, des captures du viewport (quelques secondes, sans rendu), envoyées directement. Le rendu Cycles seulement pour valider, à côté de la référence. Une vue 3D à tourner avec les doigts est possible, sur une page privée, si tu la veux.</div>
+  <div class="txt">Pendant le travail, des captures du viewport (quelques secondes, sans rendu), envoyées directement. Le rendu Cycles seulement pour valider, à côté de la référence. Pas de vue 3D à tourner. Pour le visiteur sur téléphone : les images recadrées en 9:16 ; un site plus adapté viendra si le recadrage ne plaît pas.</div>
 </section>
 <section class="w4">
   <div class="stitle">Demain matin</div>
-  <div class="txt">La première scène : caler la caméra sur l'image, poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence, faire la liste des objets, t'envoyer les premières captures côte à côte avec la référence.</div>
+  <div class="txt">L'entrée du métro, d'après la référence 02 : caler la caméra sur l'image, poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence, faire la liste des objets, t'envoyer les premières captures côte à côte avec la référence.</div>
 </section>
 <section class="w4">
   <div class="stitle">Décidé le 06/12</div>
@@ -399,13 +399,14 @@ td.tag2{{color:#6B6B6B;font-size:12px;white-space:nowrap}}
     <li>Le site blanc du 04/12 est oublié.</li>
     <li>Les images 14 à 16 sont gardées.</li>
   </ol>
-  <div class="lbl">Encore à décider</div>
-  <ul class="list">
-    <li>L'affichage : précalculé (ma recommandation) ?</li>
-    <li>La première scène : l'entrée du métro (02) ?</li>
-    <li>Les scènes à reproduire : toutes les images du dossier, ou d'autres à venir ?</li>
-    <li>La vue 3D sur le téléphone : oui ou non ?</li>
-  </ul>
+  <div class="lbl">Décidé ensuite</div>
+  <ol class="list" start="9">
+    <li>L'affichage : les vidéos précalculées.</li>
+    <li>La première scène : l'entrée du métro (02).</li>
+    <li>Puis une ruelle qui part du métro, avec le bar dans une petite ruelle intérieure, et la supérette.</li>
+    <li>D'autres scènes arriveront, au fil de tes designs.</li>
+    <li>Sur le téléphone, des images recadrées ; un site plus adapté si besoin.</li>
+  </ol>
 </section>
 </div>
 

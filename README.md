@@ -4,6 +4,14 @@ Le hero du futur site du studio : un labo souterrain en 3D, modélisé et rendu 
 
 ![Le labo, plan large dans l'axe](hero/labo/rendus/1-plan-large-axe.png)
 
+## La ville (en cours, depuis le 06/12/2026)
+
+Le site devient une ville inventée en 3D, dense comme Tokyo et Hong Kong, à la fin d'un après-midi. Le visiteur la visite guidé, d'un lieu à l'autre : l'entrée du métro, la ruelle, le bar, la supérette, le labo, le bureau. Chaque scène est modélisée par scripts dans Blender, puis rendue à l'avance en vidéo pour le site.
+
+- [`ville/plan.md`](ville/plan.md) : le plan complet, avec les lieux, la navigation, l'affichage, la méthode et les décisions.
+- [`ville/ou-chercher.md`](ville/ou-chercher.md) : les sources et les pistes de recherche.
+- `ville/outils/page_ville.py` : la planche de travail. Les images de référence ne sont pas dans le dépôt.
+
 ## Le coin bureau (terminé)
 
 Le premier coin du labo est construit élément par élément : bureau, rangements, chaise, poste, lampe, contenu des rangements, papiers, objets, sol, décor autour, câbles. Chaque document lisible dans le décor (papiers, écrans, emballages, couvertures) est une vraie page, conçue pour des clients et des marques fictifs.
