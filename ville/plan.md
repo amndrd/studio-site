@@ -1,6 +1,6 @@
 # La ville : le plan complet
 
-6 décembre 2026. Le site devient une ville en 3D, modélisée dans Blender. Le visiteur ne s'y promène pas librement : il passe d'un lieu à l'autre avec des boutons, des repères qu'il peut cliquer, et le scroll. Chaque lieu présente une partie du site.
+6 décembre 2026, mis à jour le soir avec tes décisions (section 11). Le site devient une ville en 3D, modélisée dans Blender. Le visiteur ne s'y promène pas librement : il passe d'un lieu à l'autre avec des boutons, des repères qu'il peut cliquer, et le scroll. Chaque lieu présente une partie du site.
 
 La planche (`planche.png`) montre ce plan en images : le plan de la ville, la coupe, tes références et les questions.
 
@@ -10,19 +10,18 @@ La planche (`planche.png`) montre ce plan en images : le plan de la ville, la co
 
 **L'idée est bonne, et elle rassemble tout ce qu'on a fait.**
 - Le coin bureau, déjà terminé, devient l'intérieur d'un bureau de la ville.
-- Le bras robotique du 04/12 passe au plafond du labo de construction. Tes références 03 et 04 sont justement des bras accrochés au plafond.
+- Le labo de construction reçoit des bras accrochés au plafond, comme tes références 03 et 04.
 - L'idée du 27/11 revient : « un même quartier fictif où chaque commerce est un projet ».
-- Le fond blanc du 04/12 survit dans l'argile blanche de tes références (12 sur 16 sont des rendus en argile).
 
 **La visite guidée est le bon choix.** Si le visiteur ne marche pas librement, chaque image est cadrée comme un rendu : on contrôle la lumière, la composition et le poids de ce qu'on charge. Le site marche aussi sur téléphone (un geste ou un bouton suffit), et personne ne se perd.
 
 **Les quatre risques, et comment on les tient :**
 1. **La taille du travail.** Une ville entière au niveau du bureau, c'est énorme. On construit un seul îlot dense, environ 110 × 90 m, où tous les lieux se voient depuis la vue d'ensemble. Autour, la ville n'est qu'un décor de cinéma : des façades et des volumes simples dans la brume. On ne détaille que ce que la caméra voit.
-2. **Le poids sur le web.** On modélise dès demain avec des règles « prêtes pour le web » (section 8). Sinon, il faudra tout refaire au moment de l'adapter au site.
+2. **Le poids sur le web.** Avec des vidéos précalculées (section 7), le poids est celui des images, pas celui de la ville : on modélise sans limite et on charge un lieu à la fois.
 3. **Trouver l'info.** Le visiteur est souvent un commerçant pressé. En moins de 10 secondes, il doit trouver ce qu'on fait, les prix et le contact. Le menu donne donc chaque lieu en un clic, le bouton « Écrire » reste toujours visible, et il existe une version sans 3D.
 4. **Le texte dans la 3D.** Les textes des affiches, des menus et des panneaux restent en HTML, posés et synchronisés sur les objets 3D. Ils ne sont pas peints dans les textures. Ils restent nets, traduisibles (FR, EN, NL), lisibles par Google et modifiables sans refaire de rendu.
 
-**Le temps, honnêtement.** Le bureau seul a pris environ huit jours. La ville complète demande plusieurs mois. Je propose donc une **version 1** plus courte (section 10), qu'on met en ligne avant d'ajouter le reste. Le métro sert ensuite à agrandir la ville : chaque nouveau quartier sera une nouvelle station.
+**Le temps, honnêtement.** Le bureau seul a pris environ huit jours. La ville complète demande plusieurs mois. On avance scène par scène (section 9), et chaque scène terminée est déjà une image montrable. Le métro sert ensuite à agrandir la ville : chaque nouveau quartier sera une nouvelle station.
 
 ---
 
@@ -51,7 +50,7 @@ Les 16 images sont dans `references/` (01 à 13 : ton dossier `~/Desktop/3D` ; 1
 
 **Ce qui revient partout :**
 - **Le kit des détails fait l'âme du lieu** : climatiseurs, câbles, compteurs, tuyaux, enseignes, caisses. Les volumes des bâtiments restent simples ; c'est la couche de détails qui fait la ville.
-- **L'argile.** Tu regardes la forme et la lumière plus que la couleur.
+- **L'argile n'est que l'étape sans couleur.** Le rendu voulu est en couleur : 02, 15 et 16.
 - **Une lumière franche et rasante**, avec de longues ombres.
 - **Trois étages de lecture** : le sol (portes, caisses), le milieu (balcons, enseignes, câbles), le haut (passerelles, toits).
 - **Deux cadrages** : la ruelle de face avec un point de fuite, et la plongée en trois quarts sur l'îlot.
@@ -195,133 +194,137 @@ Au survol, l'enseigne s'allume. Au clic, on va voir le projet au labo. Le portfo
 
 ---
 
-## 6. La direction artistique (à choisir)
+## 6. La direction artistique (décidée le 06/12)
 
-| | A. L'argile | B. La couleur | C. De l'argile à la couleur |
-|---|---|---|---|
-| L'idée | Toute la ville en argile blanche, comme tes références. Seules les lumières, les écrans et une couleur de signal sont en couleur | Tout est texturé et colorisé (réf. 02, 15, 16) | La vue d'ensemble est une maquette en argile. Chaque lieu prend ses matières, ses couleurs et sa lumière quand on y entre |
-| Pour | La plus élégante et la plus légère pour le web. Elle colle au fond blanc du 04/12 | La plus riche et la plus vivante | Elle raconte « on fabrique ». Elle reprend la vidéo du bureau (fil de fer, argile, couleur, texture). Le magasin qui se développe passe littéralement du gris à la couleur |
-| Contre | Elle peut paraître froide | La plus lourde à faire et à charger, et la plus loin de tes références | Le passage d'un style à l'autre doit être très soigné |
+**B : tout en couleur.** L'argile n'est que l'étape sans couleur. Le rendu final est texturé et colorisé, comme les références 02, 15 et 16 : ce sont les trois qui montrent le rendu voulu.
 
-**Ma recommandation : C.** On modélise tout de toute façon (l'argile est l'étape naturelle). Puis chaque lieu reçoit sa version complète. Le web charge d'abord l'argile, qui est légère, puis la couleur de chaque lieu à la demande.
+**La lumière : la fin d'après-midi.** Un soleil bas et doré qui entre de côté dans les rues (réf. 02), un ciel encore bleu (réf. 15), et de longues ombres. Les néons et les vitrines commencent à s'allumer.
 
-**La lumière :**
-- **le jour :** fin d'après-midi, soleil rasant et longues ombres (réf. 01, 02, 07) ;
-- **la nuit (le mode sombre) :** les fenêtres et les néons s'allument.
+**La ville :** inventée, dense comme Tokyo et Hong Kong. Les enseignes sont en lettres latines et appartiennent à des marques inventées.
 
-C'est une idée : le bouton du mode sombre fait tomber la nuit sur la ville.
-
-**Pas de personnages** (ta règle du bureau : « pas de personnage »). La vie passe par :
+**Pas de personnages.** La ville est vivante par ses détails :
 - la vapeur des bouches ;
-- les ventilateurs des clims qui tournent ;
-- le linge qui bouge ;
-- les néons qui grésillent ;
+- les clims qui tournent ;
+- le linge ;
+- les néons ;
 - une rame qui passe ;
-- un robot de livraison ;
-- des oiseaux sur les câbles.
+- les oiseaux sur les câbles.
 
-**Le son**, coupé par défaut : une ambiance par lieu (le grondement du métro, le bar, les servomoteurs du labo).
+Des voitures qui roulent sont à voir plus tard.
 
----
-
-## 7. La technique du site (pour la phase d'adaptation)
-
-- **three.js**, avec le HTML d'abord. Tout le contenu est en HTML, et la 3D est une toile fixe derrière lui. GSAP ScrollTrigger relie le scroll aux séquences. Les trajets de la caméra sont faits dans Blender et relus dans three.js (courbes ou animations exportées en glTF).
-- **Lumière précalculée :** Blender (Cycles) calcule la lumière et les ombres une fois, et les enregistre dans des textures. Le navigateur affiche alors une image proche du rendu Cycles, sans calcul. Avec l'argile, c'est presque gratuit.
-- **Les fichiers :**
-  - export en glTF, compressé avec gltf-transform (Meshopt pour la géométrie, KTX2 pour les textures) ;
-  - les objets répétés (clims, caisses, câbles) sont instanciés ;
-  - un fichier par lieu, chargé à la demande.
-- **Le budget :**
-  - la vue d'ensemble pèse moins de 8 Mo ;
-  - chaque lieu pèse 5 à 10 Mo, chargés quand on s'en approche ;
-  - moins de 200 appels de dessin par vue ;
-  - 60 i/s sur ordinateur, 30 sur téléphone.
-- **Les animations complexes :**
-  - les affiches et les feuilles sont simulées en tissu dans Blender, puis rejouées dans le site (textures d'animation de sommets, comme le papier froissé de Codrops) ;
-  - les petits plis sont faits en shader.
-- **Des séquences précalculées** (vidéos) seulement là où le temps réel ne suffit pas : le trajet en métro, et peut-être l'intro.
-- **Les appareils faibles** reçoivent des images et des vidéos rendues, et la version sans 3D.
+**Le son**, coupé par défaut : une ambiance par lieu.
 
 ---
 
-## 8. Les règles de modélisation (dès demain)
+## 7. L'affichage : de la 3D en temps réel ou des vidéos précalculées ?
 
-1. **Vraie échelle, en mètres.** Un étage fait 3,2 m. Les modules de façade suivent une grille de 0,5 m.
-2. **Un kit modulaire** (murs, fenêtres, rideaux de fer, portes, clims, tuyaux, câbles, enseignes, caisses, distributeurs, lampadaires, poteaux) :
-   - on le fabrique une fois ;
-   - on le place partout en copies liées.
-3. **Des chanfreins modélisés**, avec des normales pondérées. Pas de subdivision partout, et pas de booléens laissés actifs.
-4. **Une collection par lieu** (`ruelle`, `bar`, `labo`…), plus `kit`, `fond`, `cameras` et `reperes`.
-5. **Deux cartes UV :**
-   - la première pour les matières ;
-   - la seconde pour la lumière précalculée, sans chevauchement.
-6. **Des matières simples** (Principled BSDF, couleurs ou textures en image). Pas d'arbre de nœuds procédural qu'on ne saurait pas exporter, ou alors on le précalcule.
-7. **Des noms clairs** (`ruelle_affiche_03`, `cam_bar_entree`, `repere_labo`). Les repères et les caméras sont des objets vides, que le site relira.
-8. **Rien ne se croise, rien ne flotte** (la règle du bureau), et la vérification des collisions reste.
-9. **On ne détaille que ce que la caméra voit.** On vérifie chaque station avant de détailler, comme un décor de cinéma.
-10. **Les scripts restent la source**, comme pour le bureau. Si tu modélises toi-même un objet à la main, on le range comme modèle dans `ville/blender/modeles/`, et les scripts l'assemblent (à décider, voir les questions).
-
----
-
-## 9. Les étapes
-
-Chaque étape suit la méthode du bureau :
-- la recherche ;
-- des variantes rendues ;
-- ton choix ;
-- un commit.
-
-| Étape | Ce qu'on fait | Ce que tu valides |
+| | La 3D en temps réel (three.js) | Les vidéos précalculées (Cycles) |
 |---|---|---|
-| **1. Le plan masse en volumes** (demain matin) | Tout l'îlot en volumes gris, à la vraie échelle : rues, niveaux, la station sous l'avenue, les toits. Les stations de caméra et les trajets sont posés. Un rendu en argile par station, et une vue du dessus | Les volumes, les cadrages et les distances. Rien n'est détaillé : on peut tout déplacer |
-| 2. Le kit | Les éléments répétés, en variantes : clims, câbles, fenêtres, rideaux, enseignes, caisses | Un style par élément |
-| 3. La ruelle | Le premier lieu complet. Il fixe le niveau de détail de toute la ville | Le niveau de détail |
-| 4. L'avenue et l'entrée du métro | | |
-| 5. Le magasin | Avec ses six états, du rideau baissé au commerce illuminé | |
-| 6. Le bar | | |
-| 7. Le labo | Les portiques, les bras, la plateforme, le conteneur | |
-| 8. La tour, la ventilation et le bureau | Le coin bureau placé et ré-éclairé | |
-| 9. La station et la rame | | |
-| 10. Les toits et le fond | | |
-| 11. Matières, couleurs, lumière | Le jour, la nuit, la direction A, B ou C | Le rendu final |
-| 12. Les animations | Affiches, feuilles, métro, magasin, bras, ventilation, la vie | |
-| 13. Le film de la visite | Toute la visite, rendue dans Blender. Il sert de storyboard, puis de version de secours pour le site | La visite entière |
-| 14. L'adaptation au web | Optimiser, précalculer la lumière, exporter, la scène three.js, la caméra, la navigation, le chargement | Les performances |
-| 15. La 2D | La typographie, les cartes, le menu en ligne de métro, les repères. Le raccord entre la 2D et la 3D. Le téléphone | Le site complet |
-| 16. Tests et mise en ligne | Performances, accessibilité, référencement, langues | |
+| La qualité | Celle d'un bon jeu. La lumière peut être précalculée, mais les effets (rayons dans la poussière, reflets, lueur des néons, flou) sont imités, et le téléphone limite tout | **Celle de tes références**, sur tous les appareils : lumière réelle, reflets, volumes de lumière, profondeur de champ, autant de détails qu'on veut |
+| La souris | Un vrai mouvement de caméra | Un léger relief au survol, grâce à la profondeur rendue (effet 2,5D), et de courtes boucles vivantes |
+| La densité | Limitée par le téléphone du visiteur, même en ne chargeant que ce que la caméra voit | Sans limite : des milliers de câbles et d'objets ne coûtent que du temps de rendu |
+| Le poids | Léger | 15 à 30 Mo par lieu, chargés à la demande |
+| Changer quelque chose | Immédiat | Il faut refaire le rendu de la séquence |
+| Le travail | Long : optimiser, réduire, précalculer, tout refaire pour le web | Plus court : on modélise comme le bureau, et le site lit des images |
+
+**Charger seulement ce que la caméra voit** aide le temps réel, mais ne règle pas le vrai problème. Chaque image est calculée par la carte graphique du visiteur, souvent un téléphone : elle ne peut pas calculer la lumière de Cycles, les reflets et une ville aussi dense.
+
+**Ma recommandation : précalculé, avec trois couches de vie.** Tes références sont des rendus en couleur, avec de la lumière, des effets et beaucoup de détails. La visite est guidée, donc la caméra ne va que là où on l'a prévu, et tout peut être rendu à l'avance. Le temps réel ne servirait qu'au mouvement libre de la caméra, et tu n'en veux pas.
+1. **À l'arrêt, le lieu vit.** On montre une image fixe en haute définition, avec une courte boucle (néons, vapeur, une rame qui passe, plus tard des voitures). La souris donne un léger relief, grâce au passage de profondeur rendu par Blender.
+2. **Le survol.** Des masques par objet, rendus par Blender, permettent d'éclairer un bâtiment ou une enseigne au survol. Les repères et les textes en HTML sont posés aux positions 3D exportées de Blender.
+3. **Le mouvement.** Les vols, les entrées et les séquences au scroll (les affiches, les feuilles, le magasin) sont des suites d'images que le scroll fait avancer ou reculer, comme Apple. On charge le lieu en cours et ses voisins.
+
+**Comment ça marche, en pratique :**
+- **Une seule image carrée** est recadrée en 16:9 pour l'ordinateur et en 9:16 pour le téléphone, comme pour la vidéo du bureau.
+- **La navigation suit la ligne :** chaque lieu a un trajet vers ses deux voisins, lu dans un sens ou dans l'autre. Les grands sauts passent par la rame (un trajet commun, puis une arrivée par station). Le nombre de vidéos reste ainsi raisonnable.
+- **Le moteur :** Cycles pour les images fixes. Pour les longues séquences, on compare d'abord Cycles et EEVEE sur un même plan : EEVEE est bien plus rapide et peut suffire en mouvement.
+- **Plus tard, si un moment doit réagir librement**, on ajoute quelques objets en temps réel par-dessus la vidéo, avec la même caméra (comme en effets spéciaux).
 
 ---
 
-## 10. La version 1
+## 8. Les règles de modélisation
 
-Une première version qu'on peut mettre en ligne plus tôt :
-- la vue d'ensemble ;
-- la ruelle ;
-- le labo ;
-- le magasin ;
-- le bureau.
-
-Le métro y sert seulement de menu. Le bar, la station, la rame et le toit viennent ensuite, ainsi que d'autres quartiers par le métro.
+Avec le précalculé, on modélise comme le bureau, sans les contraintes du web.
+1. **Vraie échelle, en mètres.** Un étage fait 3,2 m.
+2. **La caméra calée sur la référence.** Pour reproduire une scène d'après une image, on retrouve la focale, la hauteur et l'angle de la photo grâce à ses points de fuite (la méthode de fSpy). L'image est posée en fond de caméra pour placer chaque volume.
+3. **Un kit commun** (clims, compteurs, câbles, rideaux de fer, enseignes, caisses, poteaux) : on le fabrique une fois et on le réutilise dans toutes les scènes, avec des variantes.
+4. **Les détails sont modélisés**, avec de vraies matières (textures Poly Haven CC0 ou faites par nous).
+5. **Rien ne se croise, rien ne flotte.**
+6. **Les scripts restent la source.** Chaque scène a son script et son `.blend` généré. La ville les assemble ensuite.
+7. **Les caméras et les repères** sont des objets vides nommés (`cam_ruelle_debut`, `repere_bar`). Leurs positions sont exportées pour les textes en HTML.
+8. **Les passes de rendu** pour le site : l'image, la profondeur (pour le relief au survol) et les masques par objet (pour le survol).
+9. **Pas de vraie marque, pas de copie.** Une scène « presque à l'identique » reprend la composition, la lumière, la densité et le type d'objets de la référence. Les objets, les enseignes et les détails restent les nôtres. Tes références sont des œuvres d'autres artistes, et deux sont tirées d'œuvres connues : le quai 16 vient d'un jeu, et le bras 04 est un design de NVIDIA. Le site est public et commercial.
 
 ---
 
-## 11. Les questions
+## 9. La méthode : scène par scène, puis l'assemblage
 
-1. **La direction artistique :** A l'argile, B la couleur, ou C de l'argile à la couleur ? Je recommande C.
-2. **L'inspiration :** une ville inventée, dense comme Tokyo et Hong Kong, avec des enseignes en lettres latines (ma recommandation) ? Ou une ville clairement japonaise, ou européenne (un clin d'œil à Bruxelles) ?
-3. **L'heure :** fin d'après-midi, crépuscule, ou le jour et la nuit selon le mode clair et sombre ?
-4. **Qui modélise ?** Moi par scripts comme le bureau, toi à la main dans Blender, ou les deux ? Si c'est les deux, tes objets sont enregistrés comme modèles, et mes scripts assemblent la ville.
-5. **Des personnages, ou aucun ?** Je recommande aucun, et une ville vivante par les détails.
-6. **La version 1 :** ces cinq lieux te vont ? Faut-il ajouter ou retirer un lieu (des bureaux, d'autres commerces) ?
-7. **Le site blanc du 04/12 :** je considère que la ville le remplace. Le bras passe au labo, le blanc reste dans l'argile. C'est bien ça ?
+Tu as choisi de modéliser élément par élément, puis d'assembler. Chaque scène reproduit une image de référence, puis les scènes sont reliées en une ville. Avec le précalculé, c'est la bonne façon de faire : comme au cinéma, chaque lieu peut être son propre décor. Ce sont les trajets et la vue d'ensemble qui les relient. Le plan de l'îlot (section 3) sert de guide pour l'assemblage, pas de contrainte.
+
+**Pour chaque scène :**
+1. Analyser la référence : la focale, la hauteur de caméra, les dimensions, la liste des objets.
+2. Caler la caméra sur l'image, et poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence.
+3. Modéliser les objets : on prend ceux du kit, et on fabrique ceux qui manquent, en variantes quand il y a un choix.
+4. Les matières et les couleurs.
+5. La lumière de fin d'après-midi.
+6. Un rendu à côté de la référence, comparé.
+7. Ton choix, puis le commit.
+
+**Les scènes, et les images à reproduire :**
+
+| | Scène | Références |
+|---|---|---|
+| 1 | L'entrée du métro | 02 (et 14 pour la rue autour) |
+| 2 | La supérette au coin | 15 |
+| 3 | La ruelle | 07 et 12 (et 06, 13) |
+| 4 | Le bar dans la ruelle | 10 |
+| 5 | Le quai du métro | 16 |
+| 6 | Le labo | 05, 09, 03, 04, 11 |
+| 7 | La vue d'ensemble et les toits | 01, 08 |
+| 8 | La tour, la ventilation et le bureau | le coin bureau du 19/11 |
+| 9 | L'assemblage | les trajets, la vue d'ensemble, l'îlot |
+| 10 | Les animations | affiches, feuilles, magasin, rame, bras, ventilation, la vie |
+| 11 | L'adaptation au site | les séquences, les recadrages, les passes, le chargement |
+| 12 | La 2D | la typo, le menu en ligne de métro, les repères, le téléphone |
+
+**Ma proposition pour commencer : l'entrée du métro (réf. 02).**
+- C'est une seule vue, de face, facile à caler.
+- C'est déjà ta lumière : la fin d'après-midi, dorée, de côté.
+- Elle contient une bonne partie du kit : clims, compteurs, rideaux de fer, panneaux, portiques, cônes, barrières, poteaux, câbles.
+
+Elle fixe donc la couleur, la lumière et le niveau de détail de toute la ville. La supérette (15) suit, avec la même lumière.
+
+---
+
+## 10. Pour te montrer l'avancement sur ton téléphone
+
+- **Par défaut, des captures du viewport.** Ce sont les vues de Blender en aperçu des matières (EEVEE), prises en quelques secondes, sans vrai rendu. Je te les envoie directement sur ton téléphone pendant le travail.
+- **Le vrai rendu (Cycles)** seulement pour valider une étape, et toujours à côté de la référence.
+- **Une vue 3D à tourner avec les doigts** est possible : une page privée qui affiche la scène, mise à jour à chaque étape. Tu m'avais demandé de ne pas faire de pages pour les prototypes, donc je ne la fais que si tu la veux.
+
+---
+
+## 11. Décidé le 06/12
+
+1. La direction : **B, tout en couleur.**
+2. **Une ville inventée**, dense comme Tokyo et Hong Kong, avec des enseignes en lettres latines.
+3. L'heure : **la fin d'après-midi.**
+4. **Je modélise par scripts**, et je te montre les résultats en captures.
+5. **Pas de personnages.** Des voitures plus tard, et une ville vivante par ses détails.
+6. **Pas de version 1** : on avance scène par scène, puis on assemble.
+7. **Le site blanc du 04/12 est oublié.**
+8. **Les images 14 à 16 sont gardées.** Avec la 02, ce sont elles qui montrent le rendu voulu.
+
+**Encore à décider :**
+- l'affichage (je recommande le précalculé) ;
+- la première scène (je propose l'entrée du métro) ;
+- les scènes à reproduire presque à l'identique : toutes les images du dossier, ou d'autres à venir ?
+- la vue 3D sur le téléphone, oui ou non.
 
 ## 12. Demain matin
 
-L'étape 1 peut démarrer quelles que soient les réponses aux questions 1, 2, 3 et 5, puisqu'on reste en volumes gris :
-1. l'îlot en volumes, à la vraie échelle, d'après le plan de la planche ;
-2. les 8 stations de caméra et leurs trajets ;
-3. un rendu en argile par station, plus la vue du dessus et la coupe ;
-4. une page de travail, qu'on regarde ensemble.
-
-Ensuite, on déplace les volumes jusqu'à ce que chaque cadrage soit juste.
+La première scène, d'après la référence choisie :
+1. caler la caméra sur l'image ;
+2. poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence ;
+3. faire la liste des objets à modéliser ;
+4. t'envoyer les premières captures, côte à côte avec la référence.

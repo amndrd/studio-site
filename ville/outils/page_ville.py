@@ -211,25 +211,21 @@ LIEUX = [
 lrows = ''.join(f'<tr><td><b class="n">{n}</b></td><td><b>{e(l)}</b></td><td>{e(en)}</td><td>{e(sc)}</td><td>{e(co)}</td><td><div class="thumbs">{th(*r)}</div></td></tr>'
                 for n, l, en, sc, co, r in LIEUX)
 
-ETAPES = [
-    ('1', 'Le plan masse en volumes', 'tout l\'îlot en volumes gris, la vraie échelle, les 8 stations de caméra, un rendu par station', 'demain matin'),
-    ('2', 'Le kit', 'clims, câbles, fenêtres, rideaux, enseignes, caisses : en variantes', ''),
-    ('3', 'La ruelle', 'le premier lieu complet : il fixe le niveau de détail', 'version 1'),
-    ('4', "L'avenue et l'entrée du métro", '', 'version 1'),
-    ('5', 'Le magasin', 'ses six états, du rideau baissé au commerce illuminé', 'version 1'),
-    ('6', 'Le bar', '', ''),
-    ('7', 'Le labo', 'portiques, bras, plateforme, conteneur', 'version 1'),
-    ('8', 'La tour, la ventilation, le bureau', 'le coin bureau placé et ré-éclairé', 'version 1'),
-    ('9', 'La station et la rame', '', ''),
-    ('10', 'Les toits et le fond', '', ''),
-    ('11', 'Matières, couleurs, lumière', 'le jour, la nuit, la direction A, B ou C', ''),
-    ('12', 'Les animations', 'affiches, feuilles, métro, magasin, bras, ventilation, la vie', ''),
-    ('13', 'Le film de la visite', 'rendu dans Blender : storyboard, puis secours du site', ''),
-    ('14', "L'adaptation au web", 'lumière précalculée, glTF compressé, three.js, caméra, chargement par lieu', ''),
-    ('15', 'La 2D', 'typo, cartes, menu en ligne de métro, repères, téléphone', ''),
-    ('16', 'Tests et mise en ligne', 'performances, accessibilité, référencement, FR · EN · NL', ''),
+SCENES = [
+    ('1', "L'entrée du métro", 'une vue de face, déjà ta lumière dorée ; elle contient une grande partie du kit', (2, 14), 'proposée en premier'),
+    ('2', 'La supérette au coin', 'la même lumière, la couleur, le commerce qui se développe', (15,), ''),
+    ('3', 'La ruelle', 'les affiches et les feuilles qui s\'envolent', (7, 12, 6, 13), ''),
+    ('4', 'Le bar dans la ruelle', 'comptoir, tabourets, lanterne, ardoises', (10,), ''),
+    ('5', 'Le quai du métro', 'carrelage, néons, tableau des départs', (16,), ''),
+    ('6', 'Le labo', 'portiques, bras au plafond, plateforme, conteneur', (5, 9, 3, 4, 11), ''),
+    ('7', "La vue d'ensemble et les toits", 'citernes, paraboles, câbles, passerelles', (1, 8), ''),
+    ('8', 'La tour, la ventilation, le bureau', 'le coin bureau du 19/11 dans la tour', (), ''),
+    ('9', "L'assemblage", "les trajets entre les scènes, la vue d'ensemble, l'îlot", (), ''),
+    ('10', 'Les animations', 'affiches, feuilles, magasin, rame, bras, ventilation, la vie ; les voitures plus tard', (), ''),
+    ('11', "L'adaptation au site", 'les séquences au scroll, les recadrages 16:9 et 9:16, la profondeur, les masques', (), ''),
+    ('12', 'La 2D', 'typo, menu en ligne de métro, repères, téléphone', (), ''),
 ]
-erows = ''.join(f'<tr><td><b class="n">{n}</b></td><td><b>{e(t)}</b></td><td>{e(d)}</td><td class="tag2">{e(v)}</td></tr>' for n, t, d, v in ETAPES)
+erows = ''.join(f'<tr><td><b class="n">{n}</b></td><td><b>{e(t)}</b></td><td>{e(d)}</td><td><div class="thumbs">{th(*r)}</div></td><td class="tag2">{e(v)}</td></tr>' for n, t, d, r, v in SCENES)
 
 BUREAU = '../hero/bureau/video/images/'
 
@@ -321,10 +317,10 @@ td.tag2{{color:#6B6B6B;font-size:12px;white-space:nowrap}}
 <section class="w2">
   <div class="stitle">Mon avis</div>
   <ul class="list">
-    <li><b>L'idée rassemble tout.</b> Le bureau terminé devient un lieu, le bras du 04/12 passe au plafond du labo, et le fond blanc survit dans l'argile.</li>
+    <li><b>L'idée rassemble tout.</b> Le bureau terminé devient un lieu, et le labo reçoit des bras accrochés au plafond (réf. 03 et 04).</li>
     <li><b>La visite guidée est le bon choix.</b> Chaque image est cadrée comme un rendu, le site marche sur téléphone, et personne ne se perd.</li>
-    <li><b>Les risques :</b> la taille du travail (un seul îlot, décor de cinéma autour), le poids sur le web (des règles dès demain), trouver l'info (le menu, « Écrire » toujours visible), le texte dans la 3D (en HTML).</li>
-    <li><b>Le temps :</b> plusieurs mois. On met d'abord en ligne une version 1 : la vue d'ensemble, la ruelle, le labo, le magasin, le bureau. Le reste vient après, et le métro permet d'agrandir la ville.</li>
+    <li><b>Les risques :</b> la taille du travail (un seul îlot, décor de cinéma autour), le poids sur le web (des images précalculées, un lieu à la fois), trouver l'info (le menu, « Écrire » toujours visible), le texte dans la 3D (en HTML).</li>
+    <li><b>Le temps :</b> plusieurs mois. On avance scène par scène, et chaque scène terminée est déjà une image montrable. Le métro permet ensuite d'agrandir la ville.</li>
   </ul>
 </section>
 </div>
@@ -332,56 +328,84 @@ td.tag2{{color:#6B6B6B;font-size:12px;white-space:nowrap}}
 <div class="colw">
 <section class="w3">
   <div class="stitle">Tes références</div>
-  <div class="snote">01 à 13 : ton dossier ~/Desktop/3D ; 14 à 16 : trouvées dans Téléchargements à la même minute. Ce qui revient : le kit des détails (clims, câbles, compteurs, tuyaux, enseignes), l'argile, une lumière rasante, trois étages de lecture, la ruelle de face et la plongée en trois quarts.</div>
+  <div class="snote">01 à 13 : ton dossier ~/Desktop/3D ; 14 à 16 : de Téléchargements, gardées. 02, 15 et 16 montrent le rendu voulu, en couleur ; l'argile des autres n'est que l'étape sans couleur. Ce qui revient : le kit des détails (clims, câbles, compteurs, tuyaux, enseignes), une lumière rasante, trois étages de lecture, la ruelle de face et la plongée en trois quarts.</div>
   <div class="refs">{refgrid}</div>
 </section>
 <section class="w3">
-  <div class="stitle">La direction artistique, à choisir</div>
+  <div class="stitle">La direction artistique : B, tout en couleur</div>
+  <div class="snote">Décidée le 06/12 au soir. Le rendu voulu : ces trois images.</div>
   <div class="da">
-    <div class="col"><img src="references/07-ruelle-verticale-cables.jpeg"><div class="lbl">A. L'argile</div><div class="txt">Toute la ville en argile blanche ; seules les lumières, les écrans et une couleur de signal sont en couleur. La plus légère pour le web.</div></div>
-    <div class="col"><img src="references/15-superette-au-coin-rassvet-azamat-khairov.jpeg"><div class="lbl">B. La couleur</div><div class="txt">Tout texturé et colorisé. La plus riche, la plus lourde, la plus loin de tes références.</div></div>
-    <div class="col"><div class="pair"><img src="{BUREAU}03-le-bureau-se-monte.png"><img src="{BUREAU}20-le-bureau-termine.png"></div><div class="lbl">C. De l'argile à la couleur (ma recommandation)</div><div class="txt">La vue d'ensemble est une maquette en argile ; chaque lieu prend ses matières et sa lumière quand on y entre, comme la vidéo du bureau. Le magasin qui se développe passe du gris à la couleur.</div></div>
+    <div class="col"><img src="references/02-entree-metro-cyber-train-station.jpeg"><div class="cap"><b>02</b> la fin d'après-midi : le soleil doré entre de côté</div></div>
+    <div class="col"><img src="references/15-superette-au-coin-rassvet-azamat-khairov.jpeg"><div class="cap"><b>15</b> la couleur, le ciel encore bleu, les câbles</div></div>
+    <div class="col"><img src="references/16-quai-de-metro-max-payne-tribute.jpeg"><div class="cap"><b>16</b> l'intérieur : carrelage, néons, tableaux</div></div>
   </div>
-  <div class="txt"><b>La lumière :</b> fin d'après-midi, soleil rasant ; la nuit pour le mode sombre (les fenêtres et les néons s'allument). <b>Pas de personnages :</b> la vie passe par la vapeur, les clims, le linge, les néons, une rame, un robot de livraison, des oiseaux.</div>
+  <ul class="list">
+    <li><b>Une ville inventée</b>, dense comme Tokyo et Hong Kong ; les enseignes en lettres latines, des marques inventées.</li>
+    <li><b>La fin d'après-midi</b> : soleil bas, longues ombres, les néons et les vitrines qui s'allument.</li>
+    <li><b>Pas de personnages</b> : la vie passe par la vapeur, les clims, le linge, les néons, une rame, les oiseaux. Des voitures plus tard.</li>
+    <li><b>Presque à l'identique, mais à nous</b> : la composition, la lumière et la densité de la référence ; nos objets, nos enseignes, nos détails. Pas de vraie marque, pas de copie d'une œuvre connue.</li>
+  </ul>
+</section>
+<section class="w3">
+  <div class="stitle">L'affichage : temps réel ou précalculé ?</div>
+  <table>
+    <tr><th></th><th>La 3D en temps réel</th><th>Les vidéos précalculées</th></tr>
+    <tr><td><b>La qualité</b></td><td>celle d'un bon jeu ; les effets sont imités, le téléphone limite tout</td><td>celle de tes références, sur tous les appareils : lumière, reflets, volumes de lumière, profondeur de champ</td></tr>
+    <tr><td><b>La souris</b></td><td>un vrai mouvement de caméra</td><td>un léger relief grâce à la profondeur rendue, et des boucles vivantes</td></tr>
+    <tr><td><b>La densité</b></td><td>limitée par le téléphone, même en chargeant ce que voit la caméra</td><td>sans limite : seulement du temps de rendu</td></tr>
+    <tr><td><b>Le poids</b></td><td>léger</td><td>15 à 30 Mo par lieu, chargés à la demande</td></tr>
+    <tr><td><b>Le travail</b></td><td>long : tout réduire et refaire pour le web</td><td>plus court : on modélise comme le bureau</td></tr>
+  </table>
+  <div class="txt"><b>Ma recommandation : précalculé, avec trois couches de vie.</b> (1) À l'arrêt, une image en haute définition, une courte boucle et un relief à la souris. (2) Au survol, des masques rendus par Blender éclairent une enseigne ; les textes en HTML sont posés aux positions 3D exportées. (3) Les vols, les entrées et les séquences au scroll sont des suites d'images que le scroll avance ou recule. Une image carrée, recadrée en 16:9 et en 9:16. La caméra ne va que là où on l'a prévu : tout peut être rendu à l'avance.</div>
 </section>
 </div>
 
 <div class="colw">
 <section class="w4">
-  <div class="stitle">Les étapes</div>
-  <div class="snote">Chaque étape suit la méthode du bureau : recherche, variantes rendues, ton choix, un commit.</div>
-  <table><tr><th></th><th>Étape</th><th>Ce qu'on fait</th><th></th></tr>{erows}</table>
+  <div class="stitle">Scène par scène, puis l'assemblage</div>
+  <div class="snote">Chaque scène reproduit une image : caler la caméra sur la référence, les volumes, les objets, les matières, la lumière, un rendu comparé, ton choix, un commit. Comme au cinéma, chaque lieu est son propre décor ; les trajets les relient.</div>
+  <table><tr><th></th><th>Scène</th><th>Ce qu'on y fait</th><th>Réf.</th><th></th></tr>{erows}</table>
 </section>
 <section class="w4">
-  <div class="stitle">Les règles de modélisation, dès demain</div>
+  <div class="stitle">Les règles de modélisation</div>
   <ol class="list">
-    <li>La vraie échelle en mètres, un étage de 3,2 m, une grille de 0,5 m pour les façades.</li>
-    <li>Un kit modulaire, placé partout en copies liées.</li>
-    <li>Des chanfreins modélisés et des normales pondérées ; pas de subdivision partout, pas de booléens actifs.</li>
-    <li>Une collection par lieu, plus kit, fond, caméras, repères.</li>
-    <li>Deux cartes UV : les matières, et la lumière précalculée.</li>
-    <li>Des matières simples qu'on sait exporter.</li>
-    <li>Des noms clairs (ruelle_affiche_03, cam_bar_entree, repere_labo).</li>
+    <li>La vraie échelle en mètres, un étage de 3,2 m.</li>
+    <li>La caméra calée sur la référence par ses points de fuite (méthode fSpy), l'image en fond.</li>
+    <li>Un kit commun (clims, compteurs, câbles, rideaux, enseignes, caisses, poteaux), réutilisé partout.</li>
+    <li>Les détails modélisés, de vraies matières.</li>
     <li>Rien ne se croise, rien ne flotte.</li>
-    <li>On ne détaille que ce que la caméra voit.</li>
-    <li>Les scripts restent la source ; tes objets faits à la main sont rangés comme modèles.</li>
+    <li>Les scripts restent la source : un script et un .blend par scène.</li>
+    <li>Les caméras et les repères en objets vides nommés, exportés pour le HTML.</li>
+    <li>Les passes : l'image, la profondeur, les masques par objet.</li>
   </ol>
 </section>
 <section class="w4">
-  <div class="stitle">Demain matin : l'étape 1</div>
-  <div class="txt">Elle démarre quelles que soient les réponses aux questions 1, 2, 3 et 5, puisqu'on reste en volumes gris : l'îlot à la vraie échelle d'après ce plan, les 8 stations de caméra et leurs trajets, un rendu en argile par station, la vue du dessus et la coupe. Puis on déplace les volumes jusqu'à ce que chaque cadrage soit juste.</div>
+  <div class="stitle">Sur ton téléphone</div>
+  <div class="txt">Pendant le travail, des captures du viewport (quelques secondes, sans rendu), envoyées directement. Le rendu Cycles seulement pour valider, à côté de la référence. Une vue 3D à tourner avec les doigts est possible, sur une page privée, si tu la veux.</div>
 </section>
 <section class="w4">
-  <div class="stitle">Questions</div>
+  <div class="stitle">Demain matin</div>
+  <div class="txt">La première scène : caler la caméra sur l'image, poser les volumes en gris jusqu'à ce qu'ils se superposent à la référence, faire la liste des objets, t'envoyer les premières captures côte à côte avec la référence.</div>
+</section>
+<section class="w4">
+  <div class="stitle">Décidé le 06/12</div>
   <ol class="list">
-    <li>La direction : A l'argile, B la couleur, ou C de l'argile à la couleur ?</li>
-    <li>L'inspiration : une ville inventée, dense comme Tokyo et Hong Kong, enseignes en lettres latines ? Ou japonaise, ou européenne ?</li>
-    <li>L'heure : fin d'après-midi, crépuscule, ou jour et nuit selon le mode clair et sombre ?</li>
-    <li>Qui modélise : moi par scripts, toi à la main, ou les deux ?</li>
-    <li>Des personnages, ou aucun ?</li>
-    <li>La version 1 : ces cinq lieux ? Un lieu à ajouter ou retirer ?</li>
-    <li>Le site blanc du 04/12 : la ville le remplace ?</li>
+    <li>B, tout en couleur.</li>
+    <li>Une ville inventée, dense comme Tokyo et Hong Kong, enseignes en lettres latines.</li>
+    <li>La fin d'après-midi.</li>
+    <li>Je modélise par scripts ; tu vois des captures.</li>
+    <li>Pas de personnages ; des voitures plus tard.</li>
+    <li>Pas de version 1 : scène par scène, puis l'assemblage.</li>
+    <li>Le site blanc du 04/12 est oublié.</li>
+    <li>Les images 14 à 16 sont gardées.</li>
   </ol>
+  <div class="lbl">Encore à décider</div>
+  <ul class="list">
+    <li>L'affichage : précalculé (ma recommandation) ?</li>
+    <li>La première scène : l'entrée du métro (02) ?</li>
+    <li>Les scènes à reproduire : toutes les images du dossier, ou d'autres à venir ?</li>
+    <li>La vue 3D sur le téléphone : oui ou non ?</li>
+  </ul>
 </section>
 </div>
 
