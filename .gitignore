@@ -34,3 +34,6 @@ da/recherche/**/*.jpeg
 da/recherche/**/*.png
 da/recherche/**/*.gif
 da/recherche/**/*.webp
+# - the city (06/12): the user's references, and the planche that shows them (planche.html stays)
+ville/references/
+ville/planche.png

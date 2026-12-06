@@ -2,6 +2,14 @@
 
 Le dossier du futur site du studio. Il contient pour l'instant le hero : le labo souterrain en 3D.
 
+**La ville (06/12/2026).** Le site devient une ville en 3D modélisée dans Blender. Le visiteur passe d'un lieu à l'autre avec des boutons, des repères et le scroll, sans se promener librement. Les lieux : la ruelle (les services), le bar (la carte et les prix), le labo (les projets), le magasin (le commerce qui se développe), le bureau par la ventilation (les coulisses et le contact), le métro (le menu) et le toit. Tout est dans `ville/` :
+- `ville/plan.md` : le plan complet (mon avis, le plan de l'îlot, les lieux, la navigation, la direction artistique, la technique, les règles de modélisation, les étapes, la version 1, les questions) ;
+- `ville/planche.png` : la planche (le plan de l'îlot dessiné, la coupe, l'écran et son menu, les lieux, tes références, les étapes). On la refait avec `python3 ville/outils/page_ville.py` (ajouter `2` pour la version Retina) ;
+- `ville/references/` : tes 16 images (01 à 13 de `~/Desktop/3D`, 14 à 16 de Téléchargements) ;
+- `ville/ou-chercher.md` : les sources (sites, technique, jeux, films) et les mots-clés.
+
+La ville reprend le coin bureau (dans la tour) et le bras du 04/12 (au plafond du labo). Le site blanc du 04/12 est remplacé, sauf si tu en décides autrement (question 7 du plan).
+
 **Nouvelle DA (04/12/2026).** On abandonne le site immersif dans un vrai labo. Le site devient un site normal, sur un fond blanc de studio, avec de la 3D ajoutée. On garde l'univers de la fabrication : on fabrique le projet du client. Le hero est un bras robotique qui suit la souris, et il sort de l'écran au scroll. La recherche est dans `da/` :
 - `da/references/` : tes deux images (l'usine dans la lumière blanche, le bras Nexa) ;
 - `da/recherche/` : 97 images en 8 thèmes (bras sur fond blanc, usine blanche, sites de robotique, la 3D dans un site soigné, technique et typographie, vues éclatées, chaîne de montage, présenter les projets), `sources.json`, `ou-chercher.md` ;
@@ -26,6 +34,8 @@ GitHub : https://github.com/amndrd/studio-site (public, depuis le 19/11).
 ## Structure
 
 ```
+ville/                 la ville en 3D (06/12) : plan.md, planche.png, references/, ou-chercher.md, outils/
+da/                    la DA du 04/12 (le site blanc et le bras), remplacée par la ville
 hero/                  le hero du site : le labo souterrain en 3D
   synthese/            la synthèse de tout ce qui a été retenu (synthese.png se glisse dans Figma)
   labo/                le décor du labo : la suite du travail
