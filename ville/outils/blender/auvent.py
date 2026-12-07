@@ -1,4 +1,5 @@
 # La ville, le kit : l'auvent de l'entrée du métro et ce qui le borde, en trois variantes.
+# Retenu le 07/12 : A, la poutre en treillis Warren, à la hauteur de la référence (le défaut de la scène) ; B et C restent dans le kit.
 # L'auvent : une dalle en porte-à-faux, une sous-face en panneaux, un bandeau de rive (sur lequel se fixent les petits panneaux
 # de direction, comme dans la référence) avec sa couvertine et ses deux retours jusqu'à la façade. Sur le bord, au choix :
 #   A  une poutre en treillis Warren (comme la référence) : deux membrures en cornière, des montants, des diagonales en W,

@@ -154,7 +154,7 @@ else:
         climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
 # ── l'auvent et son bord (ville/outils/blender/auvent.py) : A treillis Warren, B treillis croisé, C garde-corps et tirants ──
-AUVENT = ARGS.get('auvent', 'gris')
+AUVENT = ARGS.get('auvent', 'A')                                # A retenu le 07/12 ; ou B, C, ou gris (l'ancienne dalle)
 if AUVENT != 'gris':
     for o in [o for o in bpy.data.objects if o.name == 'metro_auvent' or o.name.startswith(('metro_auvent_poteau', 'metro_auvent_main_courante'))]:
         bpy.data.objects.remove(o, do_unlink=True)

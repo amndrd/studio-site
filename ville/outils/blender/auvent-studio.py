@@ -1,5 +1,5 @@
 # La ville, le kit : l'auvent au studio (un pan de façade, un tronçon d'auvent de 3,6 m, deux petits panneaux sur le bandeau).
-# usage : Blender -b --factory-startup -P auvent-studio.py -- out=<dossier> [variantes=A,B,C] [vues=trois-quarts,face,dessus,detail]
+# usage : Blender -b --factory-startup -P auvent-studio.py -- out=<dossier> [variantes=A] [vues=trois-quarts,face,dessus,detail]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import auvent as av, climatiseurs as cl, panneaux as pn
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/auvent'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/auvent'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'trois-quarts,face,dessus,detail').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 
