@@ -1,4 +1,5 @@
 # La ville, le kit : la grappe de petites enseignes de l'immeuble de droite, en trois variantes. Les noms sont inventés.
+# Retenu le 07/12 : A, les panneaux de la gare sur la potence en treillis (le défaut de la scène), noms gardés ; B et C restent dans le kit.
 #   A  comme la référence : une potence en treillis (un poteau contre la façade, un bras de 1,7 m, une jambe de force,
 #      deux tirants) qui porte les panneaux de la gare : une rangée de quatre carreaux, un panneau vert sombre suspendu
 #      dessous, un panneau sarcelle plus haut contre le poteau ;

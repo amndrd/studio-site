@@ -1,5 +1,5 @@
 # Les faces de la grappe de petites enseignes de l'immeuble de droite (scène 1), dessinées en HTML et exportées en PNG.
-# 1 px = 1 mm (exportées ×2). Les noms et les marques sont inventés.
+# 1 px = 1 mm (exportées ×2). Les noms et les marques sont inventés. Retenu le 07/12 : A (B et C restent dans le kit).
 #   A  comme la référence : les panneaux de la gare sur une potence en treillis. La rangée de quatre carreaux (l'ascenseur,
 #      la sortie 4 en jaune, la ligne Hotaru en vert, le nom de la station), un panneau vert sombre dessous, un sarcelle dessus.
 #   B  les enseignes des locataires (les bars et les snacks) sur la même potence.

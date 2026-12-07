@@ -182,7 +182,7 @@ if ENSEIGNE != 'gris':
 
 # ── la grappe de petites enseignes de l'immeuble de droite (ville/outils/blender/grappe.py) : A gare, B locataires, C quartier ──
 # une potence en treillis contre la façade, le plan des enseignes en x = 4,70, le bout du bras en y = 9,95 (projeté depuis la référence)
-GRAPPE = ARGS.get('grappe', 'gris')
+GRAPPE = ARGS.get('grappe', 'A')                                # A retenu le 07/12 ; ou B, C, ou gris (le volume)
 if GRAPPE != 'gris':
     bpy.data.objects.remove(bpy.data.objects['droite_grappe_enseignes'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import grappe
