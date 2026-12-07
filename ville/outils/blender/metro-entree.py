@@ -117,7 +117,7 @@ for i in range(6):                                              # puis ceux du p
 for i in range(4):                                            # les spots carrés le long des bords du plafond
     for s, x in (('g', -2.55), ('d', 2.9)):
         boite(f'metro_spot_{s}{i}', x - 0.12, x + 0.12, FACADE + 0.6 + i * 1.6, FACADE + 0.84 + i * 1.6, 2.96, 2.99, NEON, 'lumieres')
-PORTIQUES = ARGS.get('portiques', 'gris')                       # les portiques : 4 unités de deux caissons
+PORTIQUES = ARGS.get('portiques', 'M1')                         # les portiques : 4 unités de deux caissons, M1 retenu le 07/12
 if PORTIQUES == 'gris':
     for i, xc in enumerate((-2.04, -0.39, 1.27, 2.77)):
         for k, dx in enumerate((-0.17, 0.17)):

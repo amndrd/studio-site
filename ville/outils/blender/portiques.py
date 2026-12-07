@@ -4,7 +4,8 @@
 #   B  Ailes rouges (Taipei, Hong Kong) : des caissons en inox, un lecteur jaune, des ailes triangulaires rouges fermées.
 #   C  Vantaux de verre (Hong Kong récent, Singapour) : des caissons fins bleu nuit, des vantaux de verre plus hauts qu'eux.
 #   M  Le mélange demandé (07/12) : la forme de A ou de B, les couleurs de C (bleu nuit, inox, liseré orange) et ses vantaux de verre.
-#      M1 la tête de A sur un corps laqué ; M2 le bloc de B, laqué ; M3 la tête de A laquée sur un corps en inox.
+#      M1 la tête de A sur un corps laqué (RETENU le 07/12, le défaut de la scène) ; M2 le bloc de B, laqué ;
+#      M3 la tête de A laquée sur un corps en inox. Les autres variantes restent dans le kit.
 # Une rangée = des unités de deux caissons accolés (comme dans la référence 02). Le passager entre vers +y.
 # Chaque caisson sert l'allée de son côté extérieur : le lecteur d'entrée est à droite du passager qui entre
 # (caisson de droite de l'allée, à l'avant), celui de sortie à droite du passager qui sort (caisson de gauche, à l'arrière).
