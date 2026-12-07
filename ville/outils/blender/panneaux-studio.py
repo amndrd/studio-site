@@ -1,5 +1,5 @@
 # La ville, le kit : les panneaux de la station au studio, tous les panneaux d'un style contre un mur.
-# usage : Blender -b --factory-startup -P panneaux-studio.py -- out=<dossier> [variantes=A,B,C] [vues=ensemble,trois-quarts,detail,tableau]
+# usage : Blender -b --factory-startup -P panneaux-studio.py -- out=<dossier> [variantes=A] [vues=ensemble,trois-quarts,detail,tableau]
 #         [res=1600] [samples=96]
 import bpy, bmesh, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import panneaux as pn
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/panneaux'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/panneaux'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'ensemble,trois-quarts,detail,tableau').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

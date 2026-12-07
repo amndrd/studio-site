@@ -154,7 +154,7 @@ else:
         climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
 # ── les panneaux de la station : des caissons lumineux à la place des volumes gris ──
-PANNEAUX = ARGS.get('panneaux', 'gris')                         # A, B ou C (ville/outils/blender/panneaux.py), ou gris
+PANNEAUX = ARGS.get('panneaux', 'A')                            # A retenu le 07/12 (en anglais) ; ou B, C (ville/outils/blender/panneaux.py), ou gris
 if PANNEAUX != 'gris':
     for nom in ('metro_bandeau_sortie', 'metro_nom_de_station', 'metro_signe_droite_1', 'metro_signe_droite_2', 'metro_fleche_gauche',
                 'metro_panneau_direction', 'metro_numero_sortie', 'metro_tableau', 'metro_sortie_secours'):

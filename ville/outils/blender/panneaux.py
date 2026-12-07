@@ -1,4 +1,5 @@
 # La ville, le kit : les panneaux de la station (des caissons lumineux), en trois styles (A sombre, B clair, C Hong Kong).
+# Retenu le 07/12 : A, en anglais (le défaut de la scène) ; B et C restent dans le kit.
 # Les faces sont des images dessinées par ville/outils/panneaux_faces.py (ville/textures/panneaux/<style>/<face>.png).
 # Un caisson : un boîtier en tôle, un cadre en aluminium autour de la face, la face éclairée par l'arrière.
 # Dans la scène (metro-entree.py panneaux=A|B|C), chaque panneau prend la place et la taille que montre la référence :

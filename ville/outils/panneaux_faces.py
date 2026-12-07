@@ -1,7 +1,7 @@
 # Les faces des panneaux de la station Hakoniwa (scène 1), en trois styles, dessinées en HTML et exportées en PNG.
 # 1 px = 1 mm (exportées ×2). Les noms sont inventés : la station Hakoniwa (H07) sur la ligne Hotaru,
 # entre Shiomachi (H06) et Kazemori (H08) ; la correspondance avec la ligne Kaigan ; la sortie 4 (B2 à Hong Kong).
-#   A  sombre (dans l'esprit de la référence) : un fond brun-noir, un texte crème, des flèches ambre, la sortie en jaune.
+#   A  (RETENU le 07/12, en anglais) sombre (dans l'esprit de la référence) : un fond brun-noir, un texte crème, des flèches ambre, la sortie en jaune.
 #   B  clair (dans l'esprit de Tokyo) : des caissons blancs, la couleur de la ligne en bandeau, la direction en bleu marine.
 #   C  Hong Kong : des caissons gris anthracite, la ligne en aplat, les sorties lettrées en vert.
 # Écrit ville/textures/panneaux/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
