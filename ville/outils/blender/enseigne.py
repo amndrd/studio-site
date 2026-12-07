@@ -1,5 +1,6 @@
 # La ville, le kit : l'enseigne verticale rouge de l'immeuble de droite, une enseigne en drapeau (perpendiculaire à la façade),
 # en trois variantes. Les marques sont inventées.
+# Retenu le 07/12 : A, le caisson lumineux Kissa Akane (le défaut de la scène) ; B et C restent dans le kit.
 #   A  comme la référence : un caisson lumineux de 3,0 × 0,85 × 0,28 m, le corps en tôle peinte rouge, deux faces brun-noir
 #      (Kissa Akane, un café à l'ancienne) dessinées par ville/outils/enseigne_faces.py ;
 #   B  le néon de Hong Kong : une tôle peinte en noir dans un cadre en tubes carrés, les lettres peintes, et leur contour

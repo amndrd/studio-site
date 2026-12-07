@@ -1,5 +1,5 @@
 # Les faces de l'enseigne verticale rouge de l'immeuble de droite (scène 1), dessinées en HTML et exportées en PNG.
-# 1 px = 1 mm (exportées ×2). Les marques sont inventées.
+# 1 px = 1 mm (exportées ×2). Les marques sont inventées. Retenu le 07/12 : A (C reste dans le kit).
 #   A  comme la référence : un caisson rouge, la face brun-noir, un filet crème, le nom en grandes lettres empilées
 #      (Akane, un kissa : un café à l'ancienne, « akane » est le rouge du ciel au couchant).
 #   B  le néon de Hong Kong : pas de face imprimée, les lettres sont peintes et le néon est modelé (enseigne.py).

@@ -1,5 +1,5 @@
 # La ville, le kit : l'enseigne verticale au studio (un pan de façade, l'enseigne à sa hauteur réelle, le bas à 3,20 m).
-# usage : Blender -b --factory-startup -P enseigne-studio.py -- out=<dossier> [variantes=A,B,C] [vues=trois-quarts,face,bout,detail]
+# usage : Blender -b --factory-startup -P enseigne-studio.py -- out=<dossier> [variantes=A] [vues=trois-quarts,face,bout,detail]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import enseigne as en, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/enseigne'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/enseigne'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'trois-quarts,face,bout,detail').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

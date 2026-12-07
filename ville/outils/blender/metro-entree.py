@@ -174,7 +174,7 @@ if PANNEAUX != 'gris':
 
 # ── l'enseigne verticale rouge de l'immeuble de droite (ville/outils/blender/enseigne.py) : A caisson, B néon, C immeuble à étages ──
 # une enseigne en drapeau : la face vers l'entrée en x = 6,62, de y = 11,0 à 11,85 (consoles jusqu'à la façade), le bas à 3,20 m
-ENSEIGNE = ARGS.get('enseigne', 'gris')
+ENSEIGNE = ARGS.get('enseigne', 'A')                            # A retenu le 07/12 ; ou B, C, ou gris (le volume)
 if ENSEIGNE != 'gris':
     bpy.data.objects.remove(bpy.data.objects['droite_enseigne_verticale'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import enseigne
