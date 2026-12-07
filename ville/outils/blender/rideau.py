@@ -4,7 +4,8 @@
 #   - la barre basse, son joint en caoutchouc, deux poignées et une serrure par travée ;
 #   - le coffre en tôle pliée (la face, les lèvres, les joues, les vis) et, au-dessus, la poutre de l'immeuble ;
 #   - les peintures des lames (ville/outils/rideau_faces.py), posées sous la crasse et les coulures.
-#   A  comme la référence : la tôle peinte en brun, un graffiti en contour seul (MOGU) sur la travée de gauche ;
+#   A  comme la référence : la tôle peinte en brun, la face du coffre plus claire, le throw-up relevé sur l'image (blanc cerné
+#      de noir, très effacé) sur la travée de gauche. Retenu le 07/12 : le défaut de la scène ; B et C restent dans le kit.
 #   B  la tôle galvanisée brute, salie et coulée ; le graffiti rempli, une affiche « For rent », des autocollants, un cadenas ;
 #   C  une peinture de rideau (la quincaillerie Mori, un coucher de soleil sur la mer), les coulisses et le coffre peints en vert,
 #      une boîte aux lettres dans les lames.
@@ -39,12 +40,12 @@ def mats(var):
         noir=cl.materiau('ri_noir', (0.01, 0.01, 0.01), 0.6, 0.0),
     )
 
-def mat_lames(var, tole, baie):
+def mat_lames(var, tole, baie, peinture=None):
     """La tôle des lames, et la peinture de la travée posée dessous la crasse (l'image entière sur la travée)."""
-    m = cl.materiau(f'ri_{var}_lames_{baie}', tole[0], tole[1], tole[2], sale=tole[3], coulures=tole[4], rouille=tole[5])
+    m = cl.materiau(f'ri_{var}_lames_{baie}' + (f'_{peinture}' if peinture else ''), tole[0], tole[1], tole[2], sale=tole[3], coulures=tole[4], rouille=tole[5])
     nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
     if any(n.type == 'TEX_IMAGE' for n in nt.nodes): return m
-    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(TEXTURES, var, f'{baie}.png')); im.extension = 'CLIP'
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(TEXTURES, peinture or var, f'{baie}.png')); im.extension = 'CLIP'
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*tole[0], 1)
     nt.links.new(im.outputs['Alpha'], mx.inputs['Factor']); nt.links.new(im.outputs['Color'], mx.inputs[7])
     premier = [n for n in nt.nodes if n.type == 'MIX' and n is not mx and n.data_type == 'RGBA' and not n.inputs[6].is_linked]
@@ -101,14 +102,15 @@ def barre_basse(G, Mt, var, xa, xb, yS, zs):
     G.boite(Mt['noir'], xc - 0.0015, xc + 0.0015, yS - 0.0306, yS - 0.03, zc - 0.006, zc + 0.006)
 
 def rideau(var, coll, x0=5.25, x1=8.83, poteau=(6.98, 7.10), y_mur=12.0, z_sol=0.15, z_seuil=0.25, z_haut=2.79,
-           z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20)):
+           z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20), peinture=None):
+    """peinture : le dossier des peintures des lames dans ville/textures/rideau (par défaut, celui de la variante)."""
     Mt = mats(var); G = Geo()
     racine = bpy.data.objects.new(f'rideau_{var}', None); coll.objects.link(racine)
     yS = y_mur - 0.04                                                                    # le plan des lames
     baies = (('b1', x0, poteau[0]), ('b2', poteau[1], x1))
     zl = z_seuil + 0.07                                                                  # le bas des lames, sur la barre basse
     for nom, xa, xb in baies:
-        lames(f'rideau_{var}_lames_{nom}', mat_lames(var, Mt['tole'], nom), xa, xb, yS, zl, z_haut + 0.06, z_seuil, z_haut, coll, racine)
+        lames(f'rideau_{var}_lames_{nom}', mat_lames(var, Mt['tole'], nom, peinture), xa, xb, yS, zl, z_haut + 0.06, z_seuil, z_haut, coll, racine)
         barre_basse(G, Mt, var, xa, xb, yS, z_seuil)
     coulisse(G, Mt['cadre'], x0, +1, yS, z_seuil, z_haut, y_mur); coulisse(G, Mt['cadre'], x1, -1, yS, z_seuil, z_haut, y_mur)
     p0, p1 = poteau; pm = (p0 + p1) / 2                                                  # le poteau du milieu et ses deux coulisses

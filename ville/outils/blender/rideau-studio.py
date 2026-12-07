@@ -1,5 +1,6 @@
 # La ville, le kit : le grand rideau de fer au studio (un pan de façade, le sol, le rideau et son coffre à leurs mesures réelles).
-# usage : Blender -b --factory-startup -P rideau-studio.py -- out=<dossier> [variantes=A,B,C] [vues=trois-quarts,face,detail,haut]
+# usage : Blender -b --factory-startup -P rideau-studio.py -- out=<dossier> [variantes=A,B,C] [vues=trois-quarts,face,detail,haut,graffiti]
+#         [peintures=A1,A2,A3] (la variante A avec chacune de ces peintures : les images s'appellent alors <peinture>-<vue>.png)
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -45,18 +46,20 @@ VUESPEC = {   # caméra, cible, focale
     'face': ((0.0, -6.6, 1.5), (0.0, 0.0, 1.5), 35),
     'detail': ((-0.85, -0.85, 0.62), (-1.45, -0.04, 0.2), 32),
     'haut': ((-1.0, -1.35, 2.05), (-1.65, -0.15, 2.72), 30),
+    'graffiti': ((-0.62, -2.7, 1.4), (-0.92, 0.0, 1.38), 32),     # la travée de gauche, de près
 }
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); studio.objects.link(cam); sc.camera = cam
 os.makedirs(OUT, exist_ok=True)
-for var in VARS:
-    coll = bpy.data.collections.new(f'rideau_{var}'); sc.collection.children.link(coll)
+TOURS = [('A', p, p) for p in ARGS['peintures'].split(',')] if 'peintures' in ARGS else [(v, None, v) for v in VARS]
+for var, peinture, nom in TOURS:
+    coll = bpy.data.collections.new(f'rideau_{nom}'); sc.collection.children.link(coll)
     ri.rideau(var, coll, x0=-1.79, x1=1.79, poteau=(-0.06, 0.06), y_mur=0.0, z_sol=0.0, z_seuil=0.10, z_haut=2.64,
-              z_coffre=2.87, z_poutre=3.0, x_poutre=(-2.4, 2.4))
+              z_coffre=2.87, z_poutre=3.0, x_poutre=(-2.4, 2.4), peinture=peinture)
     for v in VUES:
         pos, cible, f = VUESPEC[v]
         cam.location = pos; cam.data.lens = f
         cam.rotation_euler = (Vector(cible) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
         sc.render.resolution_x, sc.render.resolution_y = RES, round(RES * 0.625)
-        sc.render.filepath = f'{OUT}/{var}-{v}.png'; bpy.ops.render.render(write_still=True)
+        sc.render.filepath = f'{OUT}/{nom}-{v}.png'; bpy.ops.render.render(write_still=True)
     for o in list(coll.objects): bpy.data.objects.remove(o, do_unlink=True)
     bpy.data.collections.remove(coll)

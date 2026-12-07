@@ -151,7 +151,7 @@ else:
     for k, (xc, z, gou, cons) in enumerate(((-2.46, 3.88, 0.9, True), (-1.6, 3.88, 0.9, True), (2.06, 3.81, 0, True),
                                             (2.88, 3.81, 0.9, True), (5.84, 3.37, 0, True), (5.84, 3.956, 0.6, False))):
         v = CLIMS if CLIMS != 'retenu' else ('A' if k < 4 else 'B')
-        appui = 3.15 if (k == 4 and ARGS.get('rideau', 'gris') != 'gris') else None   # la poutre au-dessus du rideau de fer porte ses jambes
+        appui = 3.15 if (k == 4 and ARGS.get('rideau', 'A') != 'gris') else None   # la poutre au-dessus du rideau de fer porte ses jambes
         climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k,
                            console_appui=appui)
 
@@ -191,13 +191,13 @@ if GRAPPE != 'gris':
     grappe.grappe(GRAPPE, col('grappe'), X=4.70, y_mur=FACADE, y_bout=9.95)
 
 # ── le grand rideau de fer de l'immeuble de droite et son coffre (ville/outils/blender/rideau.py) : A comme la référence, B galvanisé, C peint ──
-RIDEAU = ARGS.get('rideau', 'gris')
+RIDEAU = ARGS.get('rideau', 'A')     # A retenu le 07/12 ; ou B, C, ou gris (le volume)
 if RIDEAU != 'gris':
     for nom in ('droite_rideau', 'droite_rideau_coffre'):
         bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rideau
     rideau.rideau(RIDEAU, col('rideau'), x0=5.25, x1=8.83, poteau=(6.98, 7.10), y_mur=FACADE, z_sol=TROTTOIR, z_seuil=0.25,
-                  z_haut=2.79, z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20))
+                  z_haut=2.79, z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20), peinture=ARGS.get('peinture'))
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
