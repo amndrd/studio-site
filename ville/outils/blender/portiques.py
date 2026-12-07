@@ -3,12 +3,15 @@
 #      rangés dans les flancs (au Japon, le passage est ouvert par défaut ; il ne se ferme qu'en cas de refus).
 #   B  Ailes rouges (Taipei, Hong Kong) : des caissons en inox, un lecteur jaune, des ailes triangulaires rouges fermées.
 #   C  Vantaux de verre (Hong Kong récent, Singapour) : des caissons fins bleu nuit, des vantaux de verre plus hauts qu'eux.
+#   M  Le mélange demandé (07/12) : la forme de A ou de B, les couleurs de C (bleu nuit, inox, liseré orange) et ses vantaux de verre.
+#      M1 la tête de A sur un corps laqué ; M2 le bloc de B, laqué ; M3 la tête de A laquée sur un corps en inox.
 # Une rangée = des unités de deux caissons accolés (comme dans la référence 02). Le passager entre vers +y.
 # Chaque caisson sert l'allée de son côté extérieur : le lecteur d'entrée est à droite du passager qui entre
 # (caisson de droite de l'allée, à l'avant), celui de sortie à droite du passager qui sort (caisson de gauche, à l'arrière).
 # Mesures : caisson de 1,0 m de haut, 1,25 à 1,55 m de long, allées de 0,55 à 1,0 m (0,9 m pour un fauteuil).
 # usage : import portiques ; portiques.rangee('A', centres=(...), y0=..., z0=..., mur_g=..., mur_d=..., coll=...)
 import bpy, bmesh, math
+from functools import partial
 from mathutils import Vector, Matrix
 
 M = {}
@@ -22,7 +25,10 @@ def materiau(nom, couleur, rough=0.5, metal=0.0, emit=0.0, transmission=0.0, coa
     b.inputs['IOR'].default_value = ior
     if emit:
         b.inputs['Emission Color'].default_value = (*couleur, 1); b.inputs['Emission Strength'].default_value = emit
-    if transmission: b.inputs['Transmission Weight'].default_value = transmission
+    if transmission:
+        b.inputs['Transmission Weight'].default_value = transmission
+        try: m.use_raytrace_refraction = True; m.thickness_mode = 'SLAB'   # EEVEE : la vraie réfraction d'une plaque mince
+        except AttributeError: pass
     if coat: b.inputs['Coat Weight'].default_value = coat
     if brosse:                                   # l'inox brossé : des stries le long du caisson (y), par la rugosité
         tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
@@ -164,6 +170,17 @@ def capteurs(nom, x, cote, ys, zs, m, coll):
             xa, xb = sorted((x - cote * 0.0015, x + cote * 0.003))
             boite(f'{nom}_{i}{j}', xa, xb, y - 0.018, y + 0.018, z - 0.011, z + 0.011, m['ecran'], coll)
 
+def vantail(nom, xs, cote, yv, ext, ferme, m, coll, fente=(0.12, 1.0)):
+    """Le vantail de verre (celui de C) : le verre sort d'une fente du flanc, tenu par une pince en inox ; l'axe reste dans le caisson.
+    Il monte à 1,30 m, plus haut que le caisson, avec une bande sablée pour qu'on le voie. Ouvert, il est rentré : seule la fente se voit."""
+    boite(f'{nom}_vantail_fente', min(xs, xs + cote * 0.004), max(xs, xs + cote * 0.004), yv - 0.03, yv + 0.03, fente[0], fente[1], m['joint'], coll)
+    if not ferme: return
+    lg = ext - 0.006
+    plaque(f'{nom}_vantail_pince', rect_arrondi(-0.01, 0.05, 0.16, 1.3, 0.008, 2), (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.026, m['inox'], coll, 0.003)
+    pts = [(0.0, 0.16), (lg, 0.16), (lg, 1.18)] + [(lg - 0.12 + 0.12 * math.cos(math.pi / 2 * k / 6), 1.18 + 0.12 * math.sin(math.pi / 2 * k / 6)) for k in range(7)][1:] + [(0.0, 1.3)]
+    plaque(f'{nom}_vantail', pts, (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.012, m['verre'], coll, 0.003)
+    plaque(f'{nom}_vantail_bande', [(0.04, 0.86), (lg - 0.01, 0.86), (lg - 0.01, 0.94), (0.04, 0.94)], (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.0135, m['sable'], coll)
+
 # ── les caissons ──
 def caisson_A(nom, x0, x1, cote, lect_av, lect_ar, symb_av, ext, ferme, m, coll):
     L = 1.45
@@ -262,20 +279,79 @@ def caisson_C(nom, x0, x1, cote, lect_av, lect_ar, symb_av, ext, ferme, m, coll)
             disque_sur(f'{nom}_lecteur_sortie_cible', (xc, L - 0.25, 1.0425), (0, 0, 1), 0.045, 0.0012, m['bleu'], coll)
         # le liseré lumineux, couleur de la ligne, le long du haut du flanc de l'allée
         boite(f'{nom}_liseré', min(xs, xs + cote * 0.003), max(xs, xs + cote * 0.003), 0.3, L - 0.1, 0.97, 0.985, m['liseré'], coll)
-        # le vantail de verre : charnière verticale en inox, verre plus haut que le caisson, bande sablée
-        yv = 0.85
-        # le verre sort d'une fente du flanc, tenu par une pince en inox ; l'axe reste dans le caisson
-        boite(f'{nom}_vantail_fente', min(xs, xs + cote * 0.004), max(xs, xs + cote * 0.004), yv - 0.03, yv + 0.03, 0.12, 1.0, m['joint'], coll)
-        lg = (ext - 0.006) if ferme else 0.06
-        if ferme:
-            plaque(f'{nom}_vantail_pince', rect_arrondi(-0.01, 0.05, 0.16, 1.3, 0.008, 2), (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.026, m['inox'], coll, 0.003)
-            pts = [(0.0, 0.16), (lg, 0.16), (lg, 1.18)] + [(lg - 0.12 + 0.12 * math.cos(math.pi / 2 * k / 6), 1.18 + 0.12 * math.sin(math.pi / 2 * k / 6)) for k in range(7)][1:] + [(0.0, 1.3)]
-            plaque(f'{nom}_vantail', pts, (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.012, m['verre'], coll, 0.003)
-            plaque(f'{nom}_vantail_bande', [(0.04, 0.86), (lg - 0.01, 0.86), (lg - 0.01, 0.94), (0.04, 0.94)], (xs, yv, 0), (cote, 0, 0), (0, 0, 1), 0.0135, m['sable'], coll)
+        vantail(nom, xs, cote, 0.85, ext, ferme, m, coll)
         capteurs(f'{nom}_capteur', xs, cote, (0.35, 1.3), (0.5, 0.78), m, coll)
     return L
 
-CAISSONS = {'A': (caisson_A, 0.30, 0.04), 'B': (caisson_B, 0.28, 0.04), 'C': (caisson_C, 0.24, 0.04)}
+def caisson_M(nom, x0, x1, cote, lect_av, lect_ar, symb_av, ext, ferme, m, coll, forme='A', corps='laque'):
+    """Le mélange : la forme de A (une tête sur un corps, séparés par une bande) ou le bloc de B, aux couleurs de C
+    (bleu nuit, inox, liseré orange), avec ses vantaux de verre. Le lecteur est celui de C (sombre, une cible bleue), posé sur le pan."""
+    xc = (x0 + x1) / 2; inox = m['inox']; mc = m[corps]
+    bande = inox if corps == 'laque' else m['joint']
+    if forme == 'A':
+        L, yv, haut, yl, zl = 1.45, 0.78, 0.975, 0.125, 0.918
+        prisme(f'{nom}_socle', rect_arrondi(x0 + 0.015, x1 - 0.015, 0.02, L - 0.02, 0.03), 'z', 0, 0.07, inox, coll, 0.003)
+        prisme(f'{nom}_corps', rect_arrondi(x0, x1, 0, L, 0.035), 'z', 0.07, 0.632, mc, coll, 0.004)
+        if corps == 'laque':     # entre le corps et la tête, une bande d'inox à peine en saillie
+            prisme(f'{nom}_bande', rect_arrondi(x0 - 0.002, x1 + 0.002, -0.002, L + 0.002, 0.037), 'z', 0.632, 0.648, bande, coll, 0.0015)
+        else:                    # le corps en inox : un joint noir en retrait, comme A
+            prisme(f'{nom}_joint', rect_arrondi(x0 + 0.004, x1 - 0.004, 0.004, L - 0.004, 0.03), 'z', 0.632, 0.648, bande, coll)
+        tete = [(-0.006, 0.648), (-0.006, 0.855), (0.02, 0.868), (0.235, 0.968), (0.27, haut), (L - 0.12, haut), (L - 0.05, 0.965),
+                (L - 0.012, 0.94), (L + 0.006, 0.9), (L + 0.006, 0.648)]
+        prisme(f'{nom}_tete', tete, 'x', x0, x1, m['laque'], coll, 0.012)
+        pente = math.atan2(0.968 - 0.868, 0.235 - 0.02)
+        ecran(f'{nom}_av', xc, -0.006, 0.752, 0.17, 0.13, symb_av, m, coll)
+        ecran(f'{nom}_ar', xc, L + 0.006, 0.79, 0.14, 0.09, 'ic', m, coll, normale=(0, 1, 0))
+        # la grille d'aération de A, en bas de la face avant
+        boite(f'{nom}_grille', xc - 0.08, xc + 0.08, -0.004, 0.0, 0.11, 0.21, m['noir'], coll)
+        for k in range(5):
+            boite(f'{nom}_grille_{k}', xc - 0.075, xc + 0.075, -0.008, -0.004, 0.118 + k * 0.02, 0.126 + k * 0.02, inox, coll)
+        y_cons, z_cons, y_chap = 0.0, 0.4, (0.29, L - 0.13)
+        ys_capt, zs_capt = (0.22, 0.45, 1.1, 1.3), (0.5, 0.8)
+    else:
+        L, yv, haut, yl, zl = 1.35, 0.72, 0.995, 0.085, 0.8975
+        prisme(f'{nom}_socle', rect_arrondi(x0 + 0.012, x1 - 0.012, 0.015, L - 0.015, 0.03), 'z', 0, 0.04, inox, coll, 0.003)
+        prisme(f'{nom}_corps', [(0, 0.04), (0, 0.8), (0.17, haut), (L - 0.06, haut), (L, 0.94), (L, 0.04)], 'x', x0, x1, mc, coll, 0.014)
+        # le joint de A devient une bande d'inox qui fait le tour du bloc
+        prisme(f'{nom}_bande', rect_arrondi(x0 - 0.002, x1 + 0.002, -0.002, L + 0.002, 0.016), 'z', 0.585, 0.6, bande, coll, 0.0015)
+        pente = math.atan2(haut - 0.8, 0.17)
+        ecran(f'{nom}_av', xc, 0.0, 0.69, 0.15, 0.13, symb_av, m, coll)
+        ecran(f'{nom}_ar', xc, L, 0.8, 0.14, 0.09, 'ic', m, coll, normale=(0, 1, 0))
+        y_cons, z_cons, y_chap = 0.0, 0.38, (0.2, L - 0.08)
+        ys_capt, zs_capt = (0.25, 0.45, 1.0, 1.2), (0.45, 0.72)
+    # la plaque des consignes de B, en inox, avec son pictogramme sombre
+    plaque(f'{nom}_consignes', rect_arrondi(-0.06, 0.06, -0.08, 0.08, 0.01, 3), (xc, y_cons - 0.0015, z_cons), (1, 0, 0), (0, 0, 1), 0.003, inox, coll)
+    q = 0.05                     # le pictogramme : une carte à coin coupé (« passez la carte ») et un trait
+    plaque(f'{nom}_consignes_picto', [(-q * 0.6, -q * 0.38), (q * 0.6, -q * 0.38), (q * 0.6, q * 0.22), (q * 0.44, q * 0.38), (-q * 0.6, q * 0.38)],
+           (xc, y_cons - 0.0034, z_cons + 0.025), (1, 0, 0), (0, 0, 1), 0.0008, m['ecran'], coll)
+    plaque(f'{nom}_consignes_trait', rect_arrondi(-0.04, 0.04, -0.006, 0.006, 0.002, 2), (xc, y_cons - 0.0034, z_cons - 0.045), (1, 0, 0), (0, 0, 1), 0.0008, m['ecran'], coll)
+    # le chapeau d'inox de C sur le dessus
+    boite(f'{nom}_chapeau', x0 + 0.004, x1 - 0.004, y_chap[0], y_chap[1], haut, haut + 0.008, inox, coll, 0.002)
+    dessus = haut + 0.008
+    if not cote: return L
+    xs = x1 if cote > 0 else x0
+    xl = xc + cote * 0.06; xf = xc - cote * 0.07
+    nrm = Vector((0, -math.sin(pente), math.cos(pente))); vv = (0, math.cos(pente), math.sin(pente))
+    if lect_av:
+        lecteur(f'{nom}_lecteur', xl, yl, zl, pente, 0.12, 0.14, m['ecran'], m['bleu'], m, coll)
+        plaque(f'{nom}_fente_cadre', rect_arrondi(-0.05, 0.05, -0.022, 0.022, 0.008, 3), Vector((xf, yl, zl)) + nrm * 0.003, (1, 0, 0), vv, 0.006, inox, coll)
+        plaque(f'{nom}_fente', rect_arrondi(-0.038, 0.038, -0.005, 0.005, 0.003, 2), Vector((xf, yl, zl)) + nrm * 0.0062, (1, 0, 0), vv, 0.001, m['ecran'], coll)
+    if lect_ar:
+        lecteur(f'{nom}_lecteur_sortie', xl, L - 0.26, dessus, -0.2, 0.12, 0.14, m['ecran'], m['bleu'], m, coll)
+    if forme == 'A':             # la lampe d'état de A
+        cylindre(f'{nom}_lampe_pied', (xc, 0.36, dessus + 0.01), (0, 0, 1), 0.018, 0.02, m['gris'], coll)
+        cylindre(f'{nom}_lampe', (xc, 0.36, dessus + 0.027), (0, 0, 1), 0.014, 0.014, m['lampe'], coll)
+    # le liseré de C, couleur de la ligne, en haut du flanc de l'allée ; il s'arrête de part et d'autre du vantail
+    za, zb = haut - 0.04, haut - 0.025
+    for k, (ya, yb) in enumerate(((0.3, yv - 0.045), (yv + 0.045, L - 0.15))):
+        boite(f'{nom}_liseré_{k}', min(xs, xs + cote * 0.003), max(xs, xs + cote * 0.003), ya, yb, za, zb, m['liseré'], coll)
+    vantail(nom, xs, cote, yv, ext, ferme, m, coll, fente=(0.12, haut - 0.03))
+    capteurs(f'{nom}_capteur', xs, cote, ys_capt, zs_capt, m, coll)
+    return L
+
+CAISSONS = {'A': (caisson_A, 0.30, 0.04), 'B': (caisson_B, 0.28, 0.04), 'C': (caisson_C, 0.24, 0.04),
+            'M1': (partial(caisson_M, forme='A'), 0.28, 0.04), 'M2': (partial(caisson_M, forme='B'), 0.28, 0.04),
+            'M3': (partial(caisson_M, forme='A', corps='inox'), 0.28, 0.04)}
 
 def rangee(variante, centres, y0, z0, coll, mur_g=None, mur_d=None, ferme=True, sortie_seule=(), nom='portiques'):
     """Une rangée d'unités de deux caissons. centres : les x des unités. mur_g, mur_d : les murs (None : pas d'allée au-delà).

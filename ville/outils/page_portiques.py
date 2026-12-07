@@ -1,17 +1,19 @@
-# La planche des portiques (scène 1, l'entrée du métro) : la recherche, les trois variantes au studio et dans la scène, la question.
-# Écrit ville/scenes/1-entree-du-metro/pages/2-portiques.html et l'exporte en PNG avec hero/synthese/export.mjs.
-# La planche montre des photos de la recherche (Wikimedia Commons) : le PNG reste hors du dépôt.
-# usage : python3 ville/outils/page_portiques.py [échelle]
+# Les planches des portiques (scène 1, l'entrée du métro), exportées en PNG avec hero/synthese/export.mjs.
+#   (défaut)  pages/2-portiques : la recherche, les trois variantes A, B, C au studio et dans la scène, la question.
+#             Elle montre des photos de la recherche (Wikimedia Commons) : le PNG reste hors du dépôt.
+#   melange   pages/3-portiques-melange : les trois mélanges M1, M2, M3 (le verre de C, la forme de A et de B, les couleurs de C).
+# usage : python3 ville/outils/page_portiques.py [échelle] [melange]
 import html, json, subprocess, sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
 SCENE = RACINE / 'ville/scenes/1-entree-du-metro'
 ECH = sys.argv[1] if len(sys.argv) > 1 else '1'
+MELANGE = 'melange' in sys.argv[2:]
 def e(s): return html.escape(s, quote=True)
 
 REC = '../recherche/1-portiques'
-REN = '../rendus/2-portiques'
+REN = '../rendus/3-portiques-melange' if MELANGE else '../rendus/2-portiques'
 THEMES = [
     ('1-japon-la-rangee-de-face', 'Japon : la rangée, vue de face', "C'est notre vue. Les caissons sont longs et bas (1 m). Un écran à chaque bout : une flèche verte ou un sens interdit rouge.", (1, 3, 5, 8)),
     ('2-japon-les-details', 'Japon : les détails', "Le lecteur de carte est sur le pan incliné, avec la fente à billets à côté. Les portillons en demi-lune sortent des flancs.", (3, 4, 5, 8)),
@@ -46,6 +48,23 @@ for dos, titre, note, sel in THEMES:
 src = json.loads((SCENE / 'recherche/1-portiques/sources.json').read_text())
 lic = sorted({s['licence'] for s in src})
 
+MELANGES = [
+    ('M1', 'La tête de A', [
+        "La forme de A : un corps de 1,45 m et une tête posée dessus, avec l'écran sur la face avant et le lecteur sur le pan incliné. Corps et tête sont laqués bleu nuit, séparés par une bande d'inox.",
+        "De A encore : la grille d'aération en bas, la fente à billets à côté du lecteur, et la petite lampe d'état sur le dessus.",
+        "De B : la plaque de consignes sur la face avant, ici en inox.",
+        "De C : le chapeau d'inox sur le dessus, le liseré orange le long des allées, le lecteur sombre à cible bleue, et les vantaux de verre."]),
+    ('M2', 'Le bloc de B', [
+        "Le profil de B : un seul bloc de 1,35 m, avec un long pan incliné à l'avant pour le lecteur, et l'arrière coupé en biais. Il est laqué bleu nuit.",
+        "De A : le joint entre le corps et la tête devient une bande d'inox qui fait le tour du bloc. La fente à billets est à côté du lecteur.",
+        "De C : le chapeau d'inox (à la place du caoutchouc de B), le liseré orange et les vantaux de verre.",
+        "C'est le plus simple des trois : ni grille, ni lampe."]),
+    ('M3', 'La tête de A, le corps en inox', [
+        "La même forme que M1, mais le corps reste en inox brossé, comme dans A et B. Seule la tête est laquée bleu nuit, et le joint noir de A la sépare du corps.",
+        "C'est le plus clair des trois : dans l'ombre de l'entrée, l'inox prend la lumière et le bleu nuit ne reste qu'en haut."]),
+]
+if MELANGE: VARIANTES = MELANGES
+
 vars_ = []
 for v, nom, notes in VARIANTES:
     vars_.append(f'''<section>
@@ -64,6 +83,32 @@ for v, nom, notes in VARIANTES:
     <figure>{img(f'{REN}/{v}-scene-camera.png', 728)}<figcaption class="cap">Dans la scène, par la caméra de la référence (détail).</figcaption></figure>
   </div>
 </section>''')
+
+if MELANGE:
+    entete = f'''<section>
+  <div class="stitle">Scène 1, l'entrée du métro · les portiques, le mélange</div>
+  <div class="snote">07/12/2026 · ta demande : garder le verre de C, mélanger la forme de A et de B, garder les couleurs de C · 3 mélanges</div>
+  <div class="txt">Les trois gardent de C les vantaux de verre, le bleu nuit, l'inox et le liseré orange. Ils changent par la forme : M1 et M3 prennent la tête de A, M2 prend le bloc de B. M1 et M3 ne diffèrent que par le corps, laqué ou en inox. Le lecteur est celui de C, sombre avec une cible bleue, mais posé sur le pan incliné comme dans A et B.</div>
+</section>'''
+    question = '''<section>
+  <div class="stitle">La question</div>
+  <ol class="z">
+    <li><b>1</b>Quel mélange : M1, M2 ou M3, ou un détail à changer ?</li>
+  </ol>
+  <div class="txt">Ma préférence : <b>M1</b>. Il garde le plus de A, donc de Tokyo, et le bleu nuit de C d'un bout à l'autre ; dans l'ombre de l'entrée, la bande d'inox et le liseré orange dessinent les caissons. M3 est le plus lisible de loin, M2 le plus calme.</div>
+</section>'''
+    page = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../../hero/outils/plan_style.css">
+<style>body{{flex-direction:column;gap:60px}} section{{width:1900px}}</style>
+</head><body>
+{entete}
+{''.join(vars_)}
+{question}
+</body></html>'''
+    out = SCENE / 'pages/3-portiques-melange.html'
+    out.write_text(page); print('écrit', out)
+    subprocess.run(['node', str(RACINE / 'hero/synthese/export.mjs'), str(out), str(out.with_suffix('.png')), ECH], check=True)
+    sys.exit()
 
 page = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <link rel="stylesheet" href="../../../../hero/outils/plan_style.css">
