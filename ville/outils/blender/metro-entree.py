@@ -1,0 +1,211 @@
+# La ville, scène 1 : l'entrée du métro, d'après la référence 02. Étape 1 : la caméra calée sur l'image, les volumes en gris.
+# Repère : x vers la droite, y en profondeur (la façade est à y = 12 m), z vers le haut ; la route à z = 0, le trottoir à z = 0,15.
+# Mesures tirées de la référence (736 × 345) : horizon à y≈174 px, point de fuite à x≈354 px ; caméra à 1,0 m au-dessus du trottoir,
+# focale 30 mm (capteur 36 mm), trottoir de 5 m, façade à 12 m de la caméra. Voir ville/scenes/1-entree-du-metro/mesures.md.
+# usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32]
+import bpy, math, sys
+from mathutils import Vector
+
+ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
+OUT = ARGS.get('out', '/tmp/metro'); VUES = ARGS.get('vues', 'camera,dessus,biais').split(',')
+RES = int(ARGS.get('res', 1472)); SAMPLES = int(ARGS.get('samples', 32))
+SAVE = ARGS.get('save')
+
+FACADE, TROTTOIR, BORDURE = 12.0, 0.15, 6.97     # y de la façade, hauteur du trottoir, y de la bordure
+OEIL = TROTTOIR + 1.0                              # la caméra, 1 m au-dessus du trottoir
+
+for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+sc = bpy.context.scene
+COLS = {}
+def col(nom):
+    if nom not in COLS:
+        c = bpy.data.collections.new(nom); sc.collection.children.link(c); COLS[nom] = c
+    return COLS[nom]
+
+MATS = {}
+def mat(nom, rgb, emit=0.0, rough=0.8):
+    if nom in MATS: return MATS[nom]
+    m = bpy.data.materials.new(nom); m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough
+    if emit:
+        b.inputs['Emission Color'].default_value = (*rgb, 1); b.inputs['Emission Strength'].default_value = emit
+    MATS[nom] = m; return m
+
+GRIS = mat('argile', (0.62, 0.62, 0.62))
+GRIS_C = mat('argile_claire', (0.72, 0.72, 0.72))
+GRIS_F = mat('argile_foncee', (0.30, 0.30, 0.31))
+SOL = mat('sol', (0.50, 0.50, 0.50), rough=0.5)
+ROUTE = mat('route', (0.22, 0.22, 0.23), rough=0.9)
+BLANC = mat('marquage', (0.85, 0.85, 0.85))
+NEON = mat('neon', (1.0, 1.0, 1.0), emit=6.0)
+PANNEAU = mat('panneau', (0.85, 0.85, 0.82), emit=1.2)     # les panneaux lumineux restent gris clair, juste repérables
+
+def boite(nom, x0, x1, y0, y1, z0, z1, m=GRIS, c='volumes'):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=((x0+x1)/2, (y0+y1)/2, (z0+z1)/2))
+    o = bpy.context.object; o.name = nom; o.dimensions = (x1-x0, y1-y0, z1-z0)
+    bpy.ops.object.transform_apply(scale=True)
+    o.data.materials.append(m)
+    for cc in o.users_collection: cc.objects.unlink(o)
+    col(c).objects.link(o); return o
+
+def cylindre(nom, x, y, z0, z1, r, m=GRIS, c='volumes', r2=None):
+    if r2 is None:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=r, depth=z1-z0, location=(x, y, (z0+z1)/2))
+    else:
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r, radius2=r2, depth=z1-z0, location=(x, y, (z0+z1)/2))
+    o = bpy.context.object; o.name = nom; o.data.materials.append(m)
+    for cc in o.users_collection: cc.objects.unlink(o)
+    col(c).objects.link(o); return o
+
+# ── le sol ──
+boite('route', -40, 40, -20, BORDURE, -0.2, 0, ROUTE, 'sol')
+boite('trottoir', -40, 40, BORDURE + 0.18, 16, -0.2, TROTTOIR, SOL, 'sol')       # s'arrête où l'escalier descend
+boite('bordure', -40, 40, BORDURE, BORDURE + 0.18, -0.2, TROTTOIR, GRIS_C, 'sol')
+for i in range(-8, 8):                                       # la ligne discontinue au milieu de la route
+    boite(f'tiret_{i+8:02d}', i * 6.0, i * 6.0 + 3.0, 4.66, 4.80, 0, 0.005, BLANC, 'sol')
+
+# ── l'immeuble de gauche ──
+boite('gauche_immeuble', -16, -2.92, FACADE, 22, TROTTOIR, 14)
+boite('gauche_rideau', -9.0, -6.34, FACADE - 0.06, FACADE, TROTTOIR, 2.89, GRIS_F)
+boite('gauche_rideau_coffre', -9.1, -6.24, FACADE - 0.35, FACADE, 2.89, 3.25)
+boite('gauche_distributeur', -5.06, -4.19, 9.73, 10.43, TROTTOIR, 2.05, GRIS_C, 'mobilier')
+boite('gauche_distributeur_ecran', -4.9, -4.35, 9.71, 9.73, 1.2, 1.5, PANNEAU, 'mobilier')
+for i, x in enumerate((-5.36, -4.87, -4.38)):                # la barrière devant le distributeur
+    cylindre(f'barriere_g_poteau_{i}', x, 9.3, TROTTOIR, 1.18, 0.025, GRIS_C, 'mobilier')
+for z in (0.55, 1.15):
+    boite(f'barriere_g_lisse_{z}', -5.4, -4.34, 9.28, 9.32, z, z + 0.04, GRIS_C, 'mobilier')
+boite('gauche_compteur_1', -4.19, -3.6, FACADE - 0.25, FACADE, 3.0, 3.87, GRIS_C, 'facade')
+boite('gauche_compteur_2', -5.2, -4.65, FACADE - 0.2, FACADE, 1.75, 2.45, GRIS_C, 'facade')
+for x in (-4.45, -3.75):                                      # deux gaines verticales
+    cylindre(f'gauche_gaine_{x}', x, FACADE - 0.08, 1.5, 6, 0.035, GRIS_C, 'facade')
+boite('gauche_plan_du_quartier', -3.17, -2.58, FACADE - 0.25, FACADE - 0.15, 1.19, 2.3, PANNEAU, 'facade')
+
+# ── l'entrée du métro ──
+boite('metro_bloc_haut', -2.92, 4.52, FACADE, 22, 3.0, 14)
+boite('metro_pilier_droit', 3.29, 4.52, FACADE, 22, TROTTOIR, 3.0, GRIS_F)
+# derrière les portiques, l'escalier descend vers les quais (marches de 17 × 30 cm) sous un plafond qui suit la pente
+PENTE = 0.17 / 0.30
+for i in range(44):
+    y0 = 16 + i * 0.30; zt = TROTTOIR - (i + 1) * 0.17
+    boite(f'metro_marche_{i:02d}', -2.92, 3.29, y0, y0 + 0.30, zt - 0.4, zt, GRIS_F, 'escalier')
+for nom, x0, x1 in (('metro_cage_gauche', -3.4, -2.92), ('metro_cage_droite', 3.29, 3.8)):
+    boite(nom, x0, x1, 16, 30, -8, TROTTOIR, GRIS_F, 'escalier')
+L = 14 / math.cos(math.atan(PENTE))
+pl = boite('metro_plafond_pente', -2.92, 3.29, 0, L, 0, 0.3, GRIS_F, 'escalier')
+pl.location = (0.185, 16 + 7 * 1.0, 3.0 + 0.15 - 7 * PENTE); pl.rotation_euler = (-math.atan(PENTE), 0, 0)
+boite('metro_tableau', 1.6, 3.1, 17.2, 17.25, 1.1, 2.0, PANNEAU, 'signaletique')
+boite('metro_bandeau_sortie', -1.64, 2.33, FACADE + 0.2, FACADE + 0.3, 2.52, 3.0, PANNEAU, 'signaletique')
+boite('metro_nom_de_station', -0.67, 1.39, FACADE - 0.12, FACADE, 3.38, 4.2, PANNEAU, 'signaletique')
+boite('metro_auvent', -2.92, 3.29, FACADE - 1.0, FACADE, 3.03, 3.13, GRIS_C, 'facade')
+boite('metro_signe_droite_1', 1.53, 2.05, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
+boite('metro_signe_droite_2', 2.15, 3.15, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
+boite('metro_sortie_secours', 3.25, 3.95, FACADE - 0.2, FACADE - 0.1, 3.05, 3.3, PANNEAU, 'signaletique')
+boite('metro_haut_parleur', 3.85, 4.1, FACADE - 0.3, FACADE, 2.45, 2.95, GRIS_C, 'facade')
+boite('gauche_panneaux_suspendus', -6.9, -5.3, FACADE - 1.2, FACADE - 1.1, 3.9, 4.35, PANNEAU, 'signaletique')
+for i in range(9):
+    cylindre(f'metro_auvent_poteau_{i}', -2.85 + i * 0.54, FACADE - 0.97, 3.13, 3.7, 0.02, GRIS_C, 'facade')
+boite('metro_auvent_main_courante', -2.92, 1.5, FACADE - 1.0, FACADE - 0.94, 3.68, 3.72, GRIS_C, 'facade')
+boite('metro_fleche_gauche', -2.67, -2.18, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
+boite('metro_panneau_direction', -1.84, -0.82, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
+boite('metro_numero_sortie', 0.85, 1.05, 16.0, 16.05, 2.15, 2.4, PANNEAU, 'signaletique')
+for i, y in enumerate((12.8, 14.4)):                            # les néons du plafond plat
+    boite(f'metro_neon_{i}', -1.6, 2.2, y, y + 0.12, 2.94, 2.99, NEON, 'lumieres')
+for i in range(6):                                              # puis ceux du plafond en pente, de plus en plus bas
+    y = 16.8 + i * 1.7; z = 3.0 - (y - 16) * PENTE
+    boite(f'metro_neon_pente_{i}', -1.6 + i * 0.1, 2.2 - i * 0.25, y, y + 0.12, z - 0.06, z - 0.01, NEON, 'lumieres')
+for i in range(4):                                            # les spots carrés le long des bords du plafond
+    for s, x in (('g', -2.55), ('d', 2.9)):
+        boite(f'metro_spot_{s}{i}', x - 0.12, x + 0.12, FACADE + 0.6 + i * 1.6, FACADE + 0.84 + i * 1.6, 2.96, 2.99, NEON, 'lumieres')
+for i, xc in enumerate((-2.04, -0.39, 1.27, 2.77)):           # les portiques : 4 paires de caissons
+    for k, dx in enumerate((-0.17, 0.17)):
+        boite(f'portique_{i}_{k}', xc + dx - 0.15, xc + dx + 0.15, 13.9, 15.3, TROTTOIR, TROTTOIR + 0.95, GRIS_C, 'portiques')
+
+# ── l'immeuble de droite ──
+boite('droite_immeuble', 4.52, 18, FACADE, 22, TROTTOIR, 14)
+boite('droite_meuble_brun', 4.62, 5.1, FACADE - 0.4, FACADE, TROTTOIR, 1.82, GRIS_F, 'mobilier')
+boite('droite_rideau', 5.24, 7.9, FACADE - 0.06, FACADE, TROTTOIR, 2.99, GRIS_F)
+boite('droite_rideau_coffre', 5.14, 8.0, FACADE - 0.35, FACADE, 2.99, 3.3)
+boite('droite_enseigne_verticale', 6.4, 7.5, FACADE - 0.65, FACADE - 0.55, 3.15, 4.55, PANNEAU, 'signaletique')
+boite('droite_grappe_enseignes', 4.6, 5.6, FACADE - 0.35, FACADE - 0.25, 3.65, 4.55, PANNEAU, 'signaletique')
+cylindre('poteau_electrique', 4.06, 7.6, TROTTOIR, 9.0, 0.15, GRIS_C, 'mobilier', r2=0.12)
+for i, x in enumerate((6.9, 7.5, 8.1)):
+    cylindre(f'barriere_d_poteau_{i}', x, 9.0, TROTTOIR, 1.18, 0.025, GRIS_C, 'mobilier')
+boite('barriere_d_lisse', 6.85, 8.15, 8.98, 9.02, 1.13, 1.17, GRIS_C, 'mobilier')
+
+# ── les climatiseurs en haut des façades ──
+for nom, x0, x1, z0, z1 in (('clim_1', -2.92, -2.13, 3.97, 4.56), ('clim_2', 1.14, 2.27, 3.97, 4.56),
+                            ('clim_3', 5.6, 6.4, 3.97, 4.56), ('clim_4', 5.6, 6.4, 3.38, 3.95)):
+    boite(nom, x0, x1, FACADE - 0.35, FACADE, z0, z1, GRIS_C, 'facade')
+
+# ── les cônes ──
+for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
+    cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
+
+# ── le décor derrière la caméra (il porte des ombres) ──
+boite('en_face_immeubles_g', -60, 21, -16, -8, 0, 16, GRIS, 'fond')        # une rue perpendiculaire laisse passer
+boite('en_face_immeubles_d', 37, 80, -16, -8, 0, 16, GRIS, 'fond')       # un rai de soleil sur l'entrée
+
+# ── la lumière de fin d'après-midi ──
+# le soleil bas (15°) vient de l'avant droit ; la rue perpendiculaire en face le laisse passer jusqu'à l'entrée
+d = Vector((-0.766 * math.cos(math.radians(15)), 0.643 * math.cos(math.radians(15)), -math.sin(math.radians(15))))
+bpy.ops.object.light_add(type='SUN', rotation=d.to_track_quat('-Z', 'Y').to_euler())
+soleil = bpy.context.object; soleil.name = 'soleil'
+soleil.data.energy = 5.0; soleil.data.color = (1.0, 0.78, 0.52); soleil.data.angle = math.radians(1.0)
+w = sc.world or bpy.data.worlds.new('monde'); sc.world = w; w.use_nodes = True
+bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+bg.inputs['Color'].default_value = (0.42, 0.55, 0.78, 1); bg.inputs['Strength'].default_value = 0.6
+
+# ── la caméra calée sur la référence ──
+bpy.ops.object.camera_add(location=(0, 0, OEIL), rotation=(math.radians(90), 0, 0))
+cam = bpy.context.object; cam.name = 'cam_entree_metro'
+cam.data.lens = 30; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36
+cam.data.shift_x = (368 - 354) / 736                             # le point de fuite est à 354 px, le centre à 368 px
+cam.data.clip_end = 300
+sc.camera = cam
+
+# ── le rendu ──
+try: sc.render.engine = 'BLENDER_EEVEE_NEXT'
+except TypeError: sc.render.engine = 'BLENDER_EEVEE'
+try: sc.eevee.taa_render_samples = SAMPLES
+except Exception: pass
+for attr in ('use_shadows', 'use_raytracing'):
+    try: setattr(sc.eevee, attr, True)
+    except Exception: pass
+sc.render.film_transparent = False
+sc.view_settings.view_transform = 'AgX'
+sc.render.image_settings.file_format = 'PNG'
+
+def rend(nom, rx, ry):
+    sc.render.resolution_x, sc.render.resolution_y = rx, ry; sc.render.resolution_percentage = 100
+    sc.render.filepath = f'{OUT}/{nom}.png'; bpy.ops.render.render(write_still=True)
+
+if 'camera' in VUES:
+    rend('1-camera', RES, round(RES * 345 / 736))
+
+if 'dessus' in VUES:                                             # la vue du dessus, orthographique
+    bpy.ops.object.camera_add(location=(0.5, 10, 40), rotation=(0, 0, 0))
+    c2 = bpy.context.object; c2.data.type = 'ORTHO'; c2.data.ortho_scale = 30; sc.camera = c2
+    hide = [o for o in bpy.data.objects if o.name.startswith(('metro_bloc_haut', 'en_face', 'gauche_immeuble', 'droite_immeuble'))]
+    for o in hide: o.hide_render = True
+    # la caméra de référence et son champ, dessinés au sol
+    fov = 2 * math.atan(18 / 30); L = 14
+    for s in (-1, 1):
+        a = s * fov / 2 + math.atan(cam.data.shift_x * 36 / 30)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(L / 2 * math.sin(a), L / 2 * math.cos(a), 0.02))
+        b = bpy.context.object; b.dimensions = (0.06, L, 0.01); b.rotation_euler = (0, 0, -a); b.data.materials.append(BLANC)
+    cylindre('repere_camera', 0, 0, 0, 0.05, 0.35, NEON, 'cameras')
+    rend('2-dessus', RES, round(RES * 0.75))
+    for o in hide: o.hide_render = False
+    sc.camera = cam
+
+if 'biais' in VUES:                                             # trois quarts, d'au-dessus à gauche
+    bpy.ops.object.camera_add(location=(-14, -6, 11))
+    c3 = bpy.context.object; c3.data.lens = 28
+    d = Vector((0.5, 13, 1.5)) - c3.location; c3.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c3
+    rend('3-biais', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if SAVE:
+    bpy.ops.wm.save_as_mainfile(filepath=SAVE)

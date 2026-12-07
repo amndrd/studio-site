@@ -37,3 +37,8 @@ da/recherche/**/*.webp
 # - the city (06/12): the user's references, and the planche that shows them (planche.html stays)
 ville/references/
 ville/planche.png
+# - the city scenes: comparisons that show the reference image, the analysis grid, the raw renders
+ville/scenes/**/*-cote-a-cote.png
+ville/scenes/**/*-superposition.png
+ville/scenes/**/analyse/
+ville/outils/blender/_bruts/
