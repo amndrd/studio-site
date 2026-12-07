@@ -139,9 +139,18 @@ for i, x in enumerate((6.9, 7.5, 8.1)):
 boite('barriere_d_lisse', 6.85, 8.15, 8.98, 9.02, 1.13, 1.17, GRIS_C, 'mobilier')
 
 # ── les climatiseurs en haut des façades ──
-for nom, x0, x1, z0, z1 in (('clim_1', -2.92, -2.13, 3.97, 4.56), ('clim_2', 1.14, 2.27, 3.97, 4.56),
-                            ('clim_3', 5.6, 6.4, 3.97, 4.56), ('clim_4', 5.6, 6.4, 3.38, 3.95)):
-    boite(nom, x0, x1, FACADE - 0.35, FACADE, z0, z1, GRIS_C, 'facade')
+# placés d'après la référence (projection des six unités sur le plan y = 11,6) : deux de chaque côté du nom de la station,
+# au-dessus de l'auvent, et deux empilées sur l'immeuble de droite (celle du haut posée sur ses pieds)
+CLIMS = ARGS.get('clims', 'gris')
+if CLIMS == 'gris':
+    for nom, x0, x1, z0, z1 in (('clim_1', -2.92, -2.13, 3.97, 4.56), ('clim_2', 1.14, 2.27, 3.97, 4.56),
+                                ('clim_3', 5.6, 6.4, 3.97, 4.56), ('clim_4', 5.6, 6.4, 3.38, 3.95)):
+        boite(nom, x0, x1, FACADE - 0.35, FACADE, z0, z1, GRIS_C, 'facade')
+else:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import climatiseurs
+    for k, (xc, z, gou, cons) in enumerate(((-2.46, 3.88, 0.9, True), (-1.6, 3.88, 0.9, True), (2.06, 3.81, 0, True),
+                                            (2.88, 3.81, 0.9, True), (5.84, 3.37, 0, True), (5.84, 3.956, 0.6, False))):
+        climatiseurs.unite(CLIMS, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
@@ -218,6 +227,14 @@ if 'portiques' in VUES:                                         # depuis le trot
     d = Vector((0.35, 14.6, TROTTOIR + 0.75)) - c4.location; c4.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c4
     rend('4-portiques', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'clims' in VUES:                                             # depuis le trottoir, vers les climatiseurs au-dessus de l'auvent
+    bpy.ops.object.camera_add(location=(-3.9, 7.9, TROTTOIR + 1.7))
+    c5 = bpy.context.object; c5.data.lens = 26
+    d = Vector((0.6, 11.8, 4.0)) - c5.location; c5.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c5
+    rend('5-clims', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
