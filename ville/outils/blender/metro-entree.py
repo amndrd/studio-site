@@ -101,7 +101,7 @@ boite('metro_auvent', -2.92, 3.29, FACADE - 1.0, FACADE, 3.03, 3.13, GRIS_C, 'fa
 boite('metro_signe_droite_1', 1.53, 2.05, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
 boite('metro_signe_droite_2', 2.15, 3.15, FACADE - 1.06, FACADE - 1.0, 2.97, 3.2, PANNEAU, 'signaletique')
 boite('metro_sortie_secours', 3.25, 3.95, FACADE - 0.2, FACADE - 0.1, 3.05, 3.3, PANNEAU, 'signaletique')
-boite('metro_haut_parleur', 3.85, 4.1, FACADE - 0.3, FACADE, 2.45, 2.95, GRIS_C, 'facade')
+boite('metro_haut_parleur', 3.70, 3.98, FACADE - 0.12, FACADE, 2.55, 3.05, GRIS_C, 'facade')     # sous la sortie de secours, contre la gaine du pilier
 boite('gauche_panneaux_suspendus', -6.9, -5.3, FACADE - 1.2, FACADE - 1.1, 3.9, 4.35, PANNEAU, 'signaletique')
 for i in range(9):
     cylindre(f'metro_auvent_poteau_{i}', -2.85 + i * 0.54, FACADE - 0.97, 3.13, 3.7, 0.02, GRIS_C, 'facade')
@@ -198,6 +198,22 @@ if RIDEAU != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rideau
     rideau.rideau(RIDEAU, col('rideau'), x0=5.25, x1=8.83, poteau=(6.98, 7.10), y_mur=FACADE, z_sol=TROTTOIR, z_seuil=0.25,
                   z_haut=2.79, z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20), peinture=ARGS.get('peinture'))
+
+# ── le pilier sombre à droite de l'entrée, son habillage et sa gaine (ville/outils/blender/pilier.py) : A comme la référence, B carrelé, C aluminium ──
+# l'habillage est derrière la face (de y = 12 à 12,03) : le volume du pilier recule de 3 cm jusqu'à 6 m de haut ; il tourne l'angle de l'entrée
+# sur 25 cm, sous le plafond. La gaine est juste à droite de la sortie de secours, comme dans la référence.
+PILIER = ARGS.get('pilier', 'A')                                # à choisir : A, B, C ; ou gris (le volume)
+if PILIER != 'gris':
+    for nom in ('metro_pilier_droit', 'metro_bloc_haut'):
+        bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
+    boite('metro_bloc_haut', -2.92, 3.29, FACADE, 22, 3.0, 14)
+    boite('metro_bloc_haut_pilier', 3.29, 4.52, FACADE, 22, 6.0, 14)
+    boite('metro_pilier_droit', 3.29, 4.52, FACADE + 0.03, 22, TROTTOIR, 6.0, GRIS_F)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import pilier
+    pilier.pilier(PILIER, col('pilier'), x0=3.29, x1=4.52, y_face=FACADE, z_sol=TROTTOIR, z_haut=6.0, z_retour=3.0, y_retour=FACADE + 0.25,
+                  x_gaine=4.325, z_entree=2.31, z_cache=3.70, secours=(3.62, 4.22, 3.124),
+                  eviter=((3.60, 4.24, 3.10, 3.40), (3.70, 3.98, 2.55, 3.05), (3.28, 3.37, 3.84, 5.28)))   # la sortie de secours, le volume du
+                                                                 # haut-parleur, la goulotte de la clim au-dessus de l'auvent
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
@@ -314,6 +330,14 @@ if 'rideau' in VUES:                                            # depuis le trot
     d = Vector((7.05, 12.0, 1.55)) - c9.location; c9.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c9
     rend('9-rideau', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'pilier' in VUES:                                            # depuis le trottoir, vers le pilier et sa gaine
+    bpy.ops.object.camera_add(location=(2.9, 8.5, TROTTOIR + 1.6))
+    c10 = bpy.context.object; c10.data.lens = 21
+    d = Vector((4.0, 12.0, 2.35)) - c10.location; c10.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c10
+    rend('10-pilier', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
