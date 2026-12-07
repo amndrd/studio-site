@@ -153,6 +153,15 @@ else:
         v = CLIMS if CLIMS != 'retenu' else ('A' if k < 4 else 'B')
         climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
+# ── les panneaux de la station : des caissons lumineux à la place des volumes gris ──
+PANNEAUX = ARGS.get('panneaux', 'gris')                         # A, B ou C (ville/outils/blender/panneaux.py), ou gris
+if PANNEAUX != 'gris':
+    for nom in ('metro_bandeau_sortie', 'metro_nom_de_station', 'metro_signe_droite_1', 'metro_signe_droite_2', 'metro_fleche_gauche',
+                'metro_panneau_direction', 'metro_numero_sortie', 'metro_tableau', 'metro_sortie_secours'):
+        if nom in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import panneaux
+    panneaux.station(PANNEAUX, col('panneaux'), FACADE=FACADE, eclat=float(ARGS.get('eclat', 1.2)))
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -236,6 +245,14 @@ if 'clims' in VUES:                                             # depuis le trot
     d = Vector((0.6, 11.8, 4.0)) - c5.location; c5.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c5
     rend('5-clims', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'panneaux' in VUES:                                          # depuis la route, face à l'entrée : les panneaux
+    bpy.ops.object.camera_add(location=(0.35, 5.4, TROTTOIR + 1.6))
+    c6 = bpy.context.object; c6.data.lens = 28
+    d = Vector((0.35, 12.0, 2.95)) - c6.location; c6.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c6
+    rend('6-panneaux', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
