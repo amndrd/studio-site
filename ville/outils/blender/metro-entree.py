@@ -130,7 +130,7 @@ else:                                                            # le modèle du
 boite('droite_immeuble', 4.52, 18, FACADE, 22, TROTTOIR, 14)
 boite('droite_meuble_brun', 4.62, 5.1, FACADE - 0.4, FACADE, TROTTOIR, 1.82, GRIS_F, 'mobilier')
 boite('droite_rideau', 5.24, 7.9, FACADE - 0.06, FACADE, TROTTOIR, 2.99, GRIS_F)
-boite('droite_rideau_coffre', 5.14, 8.0, FACADE - 0.35, FACADE, 2.99, 3.3)
+boite('droite_rideau_coffre', 5.14, 8.0, FACADE - 0.35, FACADE, 2.99, 3.12)            # le haut projeté depuis la référence (3,07–3,14 m)
 boite('droite_enseigne_verticale', 6.4, 7.5, FACADE - 0.65, FACADE - 0.55, 3.15, 4.55, PANNEAU, 'signaletique')
 boite('droite_grappe_enseignes', 4.6, 5.6, FACADE - 0.35, FACADE - 0.25, 3.65, 4.55, PANNEAU, 'signaletique')
 cylindre('poteau_electrique', 4.06, 7.6, TROTTOIR, 9.0, 0.15, GRIS_C, 'mobilier', r2=0.12)
@@ -171,6 +171,14 @@ if PANNEAUX != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import panneaux
     panneaux.station(PANNEAUX, col('panneaux'), FACADE=FACADE, eclat=float(ARGS.get('eclat', 1.2)),
                      y_bandeau=None if AUVENT == 'gris' else FACADE - 1.0)
+
+# ── l'enseigne verticale rouge de l'immeuble de droite (ville/outils/blender/enseigne.py) : A caisson, B néon, C immeuble à étages ──
+# une enseigne en drapeau : la face vers l'entrée en x = 6,62, de y = 11,0 à 11,85 (consoles jusqu'à la façade), le bas à 3,20 m
+ENSEIGNE = ARGS.get('enseigne', 'gris')
+if ENSEIGNE != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['droite_enseigne_verticale'], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import enseigne
+    enseigne.enseigne(ENSEIGNE, col('enseigne'), X=6.62, y0=FACADE - 1.0, y1=FACADE - 0.15, y_mur=FACADE, z0=3.20)
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
@@ -263,6 +271,14 @@ if 'panneaux' in VUES:                                          # depuis la rout
     d = Vector((0.35, 12.0, 2.95)) - c6.location; c6.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c6
     rend('6-panneaux', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'enseigne' in VUES:                                          # depuis le trottoir, vers l'enseigne de l'immeuble de droite
+    bpy.ops.object.camera_add(location=(2.2, 7.6, TROTTOIR + 1.6))
+    c7 = bpy.context.object; c7.data.lens = 30
+    d = Vector((6.7, 11.4, 5.0)) - c7.location; c7.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c7
+    rend('7-enseigne', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
