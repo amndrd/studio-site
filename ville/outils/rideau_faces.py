@@ -1,9 +1,10 @@
 # Les peintures des deux travées du grand rideau de fer de l'immeuble de droite (scène 1), dessinées en HTML et exportées en PNG
 # à fond transparent, 1 px = 1 mm : chaque image couvre une travée entière (1,73 × 2,54 m), posée sur les lames.
 # Les graffitis, les noms et les numéros sont inventés.
-#   A  comme la référence : sur la travée de gauche, le throw-up relevé sur l'image (un nuage de lettres en bulles, blanc
-#      cerné de noir), à main levée, très effacé : le blanc passé laisse voir la tôle, le trait noir est devenu brun ;
-#      la travée de droite est propre ;
+#   A  retenu le 07/12 : le message A4, DON'T DIE / WONDERING à la bombe blanche (recopié d'une photo donnée par l'utilisateur),
+#      sur la travée de gauche ; la travée de droite est propre. Les autres graffitis essayés restent dans le kit :
+#      A1 le throw-up de la référence relevé sur l'image, très effacé ; A2 un throw-up argent (NORA) ; A3 un rideau vécu
+#      (repeints au rouleau, anciens graffitis en fantôme, tags, autocollants). Sans coulures : elles font faux ;
 #   B  le même mot, rempli : un dégradé orange-rose, un contour noir, un relief bleu nuit, des reflets ; une affiche
 #      « For rent » scotchée et des autocollants sur la travée de droite ;
 #   C  une peinture de rideau (comme celles des commerçants japonais) sur les deux travées : le nom de la quincaillerie,
@@ -296,7 +297,7 @@ def variante_C():
     return [face('b1', f'<div style="position:absolute;left:0;top:0">{s}</div>'),
             face('b2', f'<div style="position:absolute;left:-{W + POTEAU}px;top:0">{s}</div>')]
 
-GEN = dict(A=variante_A1, A1=variante_A1, A2=variante_A2, A3=variante_A3, A4=variante_A4, B=variante_B, C=variante_C)
+GEN = dict(A=variante_A4, A1=variante_A1, A2=variante_A2, A3=variante_A3, A4=variante_A4, B=variante_B, C=variante_C)
 for v in VARS:
     out = RACINE / 'ville/textures/rideau' / v; out.mkdir(parents=True, exist_ok=True)
     page = ('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;display:flex;gap:20px;width:max-content}</style></head><body>'

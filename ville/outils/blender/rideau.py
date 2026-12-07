@@ -4,8 +4,9 @@
 #   - la barre basse, son joint en caoutchouc, deux poignées et une serrure par travée ;
 #   - le coffre en tôle pliée (la face, les lèvres, les joues, les vis) et, au-dessus, la poutre de l'immeuble ;
 #   - les peintures des lames (ville/outils/rideau_faces.py), posées sous la crasse et les coulures.
-#   A  comme la référence : la tôle peinte en brun, la face du coffre plus claire, le throw-up relevé sur l'image (blanc cerné
-#      de noir, très effacé) sur la travée de gauche. Retenu le 07/12 : le défaut de la scène ; B et C restent dans le kit.
+#   A  comme la référence : la tôle peinte en brun, la face du coffre plus claire ; sur la travée de gauche, le message
+#      DON'T DIE / WONDERING à la bombe blanche. Retenu le 07/12 : le défaut de la scène ; B et C restent dans le kit, et les
+#      autres graffitis essayés sur A (ville/textures/rideau/A1–A3) se chargent avec peinture=.
 #   B  la tôle galvanisée brute, salie et coulée ; le graffiti rempli, une affiche « For rent », des autocollants, un cadenas ;
 #   C  une peinture de rideau (la quincaillerie Mori, un coucher de soleil sur la mer), les coulisses et le coffre peints en vert,
 #      une boîte aux lettres dans les lames.
