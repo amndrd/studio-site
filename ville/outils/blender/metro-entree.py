@@ -180,6 +180,14 @@ if ENSEIGNE != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import enseigne
     enseigne.enseigne(ENSEIGNE, col('enseigne'), X=6.62, y0=FACADE - 1.0, y1=FACADE - 0.15, y_mur=FACADE, z0=3.20)
 
+# ── la grappe de petites enseignes de l'immeuble de droite (ville/outils/blender/grappe.py) : A gare, B locataires, C quartier ──
+# une potence en treillis contre la façade, le plan des enseignes en x = 4,70, le bout du bras en y = 9,95 (projeté depuis la référence)
+GRAPPE = ARGS.get('grappe', 'gris')
+if GRAPPE != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['droite_grappe_enseignes'], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import grappe
+    grappe.grappe(GRAPPE, col('grappe'), X=4.70, y_mur=FACADE, y_bout=9.95)
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -279,6 +287,14 @@ if 'enseigne' in VUES:                                          # depuis le trot
     d = Vector((6.7, 11.4, 5.0)) - c7.location; c7.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c7
     rend('7-enseigne', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'grappe' in VUES:                                            # depuis le trottoir, vers la grappe de petites enseignes
+    bpy.ops.object.camera_add(location=(1.3, 7.2, TROTTOIR + 1.6))
+    c8 = bpy.context.object; c8.data.lens = 28
+    d = Vector((4.7, 10.8, 4.0)) - c8.location; c8.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c8
+    rend('8-grappe', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
