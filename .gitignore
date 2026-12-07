@@ -42,3 +42,7 @@ ville/scenes/**/*-cote-a-cote.png
 ville/scenes/**/*-superposition.png
 ville/scenes/**/analyse/
 ville/outils/blender/_bruts/
+ville/**/recherche/**/*.jpg
+ville/**/recherche/**/*.jpeg
+ville/**/recherche/**/*.png
+ville/scenes/**/pages/*.png

@@ -3,7 +3,7 @@
 # Mesures tirées de la référence (736 × 345) : horizon à y≈174 px, point de fuite à x≈354 px ; caméra à 1,0 m au-dessus du trottoir,
 # focale 30 mm (capteur 36 mm), trottoir de 5 m, façade à 12 m de la caméra. Voir ville/scenes/1-entree-du-metro/mesures.md.
 # usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32]
-import bpy, math, sys
+import bpy, math, sys, os
 from mathutils import Vector
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
@@ -117,9 +117,14 @@ for i in range(6):                                              # puis ceux du p
 for i in range(4):                                            # les spots carrés le long des bords du plafond
     for s, x in (('g', -2.55), ('d', 2.9)):
         boite(f'metro_spot_{s}{i}', x - 0.12, x + 0.12, FACADE + 0.6 + i * 1.6, FACADE + 0.84 + i * 1.6, 2.96, 2.99, NEON, 'lumieres')
-for i, xc in enumerate((-2.04, -0.39, 1.27, 2.77)):           # les portiques : 4 paires de caissons
-    for k, dx in enumerate((-0.17, 0.17)):
-        boite(f'portique_{i}_{k}', xc + dx - 0.15, xc + dx + 0.15, 13.9, 15.3, TROTTOIR, TROTTOIR + 0.95, GRIS_C, 'portiques')
+PORTIQUES = ARGS.get('portiques', 'gris')                       # les portiques : 4 unités de deux caissons
+if PORTIQUES == 'gris':
+    for i, xc in enumerate((-2.04, -0.39, 1.27, 2.77)):
+        for k, dx in enumerate((-0.17, 0.17)):
+            boite(f'portique_{i}_{k}', xc + dx - 0.15, xc + dx + 0.15, 13.9, 15.3, TROTTOIR, TROTTOIR + 0.95, GRIS_C, 'portiques')
+else:                                                            # le modèle du kit (ville/outils/blender/portiques.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import portiques
+    portiques.rangee(PORTIQUES, (-2.04, -0.39, 1.27, 2.77), 13.9, TROTTOIR, col('portiques'), mur_g=-2.92, mur_d=3.29, sortie_seule=(2,))
 
 # ── l'immeuble de droite ──
 boite('droite_immeuble', 4.52, 18, FACADE, 22, TROTTOIR, 14)
@@ -205,6 +210,14 @@ if 'biais' in VUES:                                             # trois quarts, 
     d = Vector((0.5, 13, 1.5)) - c3.location; c3.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c3
     rend('3-biais', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'portiques' in VUES:                                         # depuis le trottoir, sous l'auvent, vers les portiques
+    bpy.ops.object.camera_add(location=(0.35, 10.6, TROTTOIR + 1.5))
+    c4 = bpy.context.object; c4.data.lens = 30
+    d = Vector((0.35, 14.6, TROTTOIR + 0.75)) - c4.location; c4.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c4
+    rend('4-portiques', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
