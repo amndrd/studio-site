@@ -105,7 +105,7 @@ def echelle(n, x0, x1, y, z0, z1, m, coll, pas=0.28):
         cylindre(f'{n}_barreau_{k}', (x0, y, z), (x1, y, z), 0.011, m['fer'], coll, 10); z += pas; k += 1
 
 # ── l'ensemble, à sa place dans la scène ──
-def station(var, coll, FACADE=12.0, AUVENT_HAUT=3.13, AUVENT_BAS=3.03, PLAFOND=3.0, MUR_DROIT=3.29, eclat=1.2):
+def station(var, coll, FACADE=12.0, AUVENT_HAUT=3.13, AUVENT_BAS=3.03, PLAFOND=3.0, MUR_DROIT=3.29, eclat=1.2, y_bandeau=None):
     m = mats(var)
     racine = bpy.data.objects.new(f'panneaux_{var}', None); coll.objects.link(racine); RACINE[0] = racine
     # le nom de la station, devant le garde-corps (comme dans la référence) : entre deux échelles boulonnées à la rive de l'auvent
@@ -128,18 +128,23 @@ def station(var, coll, FACADE=12.0, AUVENT_HAUT=3.13, AUVENT_BAS=3.03, PLAFOND=3
     n = caisson(var, 'sortie', x0, x1, yb, z0, z1, coll, m, ep=0.12, c=0.035, eclat=eclat)
     tiges(n, (x0 + 0.3, (x0 + x1) / 2, x1 - 0.3), yb + 0.06, z1 + 0.03, PLAFOND, m, coll)
     # les petits panneaux de direction, sous le bord de l'auvent
-    yd = FACADE - 1.0 - 0.03
+    # (sous un auvent mince, ils pendent à des tiges ; sur un auvent à bandeau de rive, ils sont vissés dessus, comme dans la référence)
+    yd = FACADE - 1.0 - 0.03 if y_bandeau is None else y_bandeau - 0.08
     for face, a, b in (('dir_g', -2.45, -1.97), ('dir_1', -1.72, -0.73), ('droite_1', 1.36, 1.66), ('droite_2', 1.72, 2.90)):
         n = caisson(var, face, a, b, yd, 2.80, 2.98, coll, m, ep=0.07, c=0.02, eclat=eclat)
-        tiges(n, (a + 0.08, b - 0.08), yd + 0.035, 3.0, AUVENT_BAS, m, coll, r=0.006)
+        if y_bandeau is None:
+            tiges(n, (a + 0.08, b - 0.08), yd + 0.035, 3.0, AUVENT_BAS, m, coll, r=0.006)
+        else:
+            for k, x in enumerate((a + 0.08, b - 0.08)):
+                boite(f'{n}_patte_{k}', x - 0.02, x + 0.02, yd + 0.07, y_bandeau, 2.87, 2.91, m['fer'], coll, 0.002)
     # le numéro de sortie et ses destinations, au-dessus de l'escalier
     x0, x1, z0, z1, yn = 1.07, 3.03, 1.92, 2.70, 16.0
     n = caisson(var, 'numero', x0, x1, yn, z0, z1, coll, m, ep=0.1, c=0.03, eclat=eclat)
     tiges(n, (x0 + 0.25, x1 - 0.25), yn + 0.05, z1 + 0.03, PLAFOND - 0.05, m, coll)      # le plafond en pente est à 2,95 m ici
     # le tableau du mur de droite (le plan de la station et ses sorties), tourné vers l'intérieur de l'entrée, devant les portiques
     mur_d(var, coll, m, MUR_DROIT, 13.0, eclat)
-    # la sortie de secours, verte, sur la façade à droite de l'auvent
-    caisson(var, 'secours', 3.36, 3.92, FACADE - 0.09, 3.14, 3.36, coll, m, ep=0.085, c=0.02, eclat=eclat)
+    # la sortie de secours, verte, sur la façade à droite de l'auvent (assez loin pour dépasser du bord de l'auvent, vue de la caméra)
+    caisson(var, 'secours', 3.64, 4.20, FACADE - 0.09, 3.14, 3.36, coll, m, ep=0.085, c=0.02, eclat=eclat)
     RACINE[0] = None
     return racine
 

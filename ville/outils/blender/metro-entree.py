@@ -153,6 +153,15 @@ else:
         v = CLIMS if CLIMS != 'retenu' else ('A' if k < 4 else 'B')
         climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
+# ── l'auvent et son bord (ville/outils/blender/auvent.py) : A treillis Warren, B treillis croisé, C garde-corps et tirants ──
+AUVENT = ARGS.get('auvent', 'gris')
+if AUVENT != 'gris':
+    for o in [o for o in bpy.data.objects if o.name == 'metro_auvent' or o.name.startswith(('metro_auvent_poteau', 'metro_auvent_main_courante'))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import auvent
+    auvent.auvent(AUVENT, col('auvent'), x0=-2.92, x1=3.29, y_face=FACADE - 1.0, y_mur=FACADE,
+                  eviter=((-0.92, -0.72), (1.32, 1.52)))         # les échelles du nom de la station
+
 # ── les panneaux de la station : des caissons lumineux à la place des volumes gris ──
 PANNEAUX = ARGS.get('panneaux', 'A')                            # A retenu le 07/12 (en anglais) ; ou B, C (ville/outils/blender/panneaux.py), ou gris
 if PANNEAUX != 'gris':
@@ -160,7 +169,8 @@ if PANNEAUX != 'gris':
                 'metro_panneau_direction', 'metro_numero_sortie', 'metro_tableau', 'metro_sortie_secours'):
         if nom in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import panneaux
-    panneaux.station(PANNEAUX, col('panneaux'), FACADE=FACADE, eclat=float(ARGS.get('eclat', 1.2)))
+    panneaux.station(PANNEAUX, col('panneaux'), FACADE=FACADE, eclat=float(ARGS.get('eclat', 1.2)),
+                     y_bandeau=None if AUVENT == 'gris' else FACADE - 1.0)
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
