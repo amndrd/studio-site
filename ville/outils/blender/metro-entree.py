@@ -151,7 +151,9 @@ else:
     for k, (xc, z, gou, cons) in enumerate(((-2.46, 3.88, 0.9, True), (-1.6, 3.88, 0.9, True), (2.06, 3.81, 0, True),
                                             (2.88, 3.81, 0.9, True), (5.84, 3.37, 0, True), (5.84, 3.956, 0.6, False))):
         v = CLIMS if CLIMS != 'retenu' else ('A' if k < 4 else 'B')
-        climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
+        appui = 3.15 if (k == 4 and ARGS.get('rideau', 'gris') != 'gris') else None   # la poutre au-dessus du rideau de fer porte ses jambes
+        climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k,
+                           console_appui=appui)
 
 # ── l'auvent et son bord (ville/outils/blender/auvent.py) : A treillis Warren, B treillis croisé, C garde-corps et tirants ──
 AUVENT = ARGS.get('auvent', 'A')                                # A retenu le 07/12 ; ou B, C, ou gris (l'ancienne dalle)
@@ -187,6 +189,15 @@ if GRAPPE != 'gris':
     bpy.data.objects.remove(bpy.data.objects['droite_grappe_enseignes'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import grappe
     grappe.grappe(GRAPPE, col('grappe'), X=4.70, y_mur=FACADE, y_bout=9.95)
+
+# ── le grand rideau de fer de l'immeuble de droite et son coffre (ville/outils/blender/rideau.py) : A comme la référence, B galvanisé, C peint ──
+RIDEAU = ARGS.get('rideau', 'gris')
+if RIDEAU != 'gris':
+    for nom in ('droite_rideau', 'droite_rideau_coffre'):
+        bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rideau
+    rideau.rideau(RIDEAU, col('rideau'), x0=5.25, x1=8.83, poteau=(6.98, 7.10), y_mur=FACADE, z_sol=TROTTOIR, z_seuil=0.25,
+                  z_haut=2.79, z_coffre=3.02, z_poutre=3.15, x_poutre=(4.52, 9.20))
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
@@ -295,6 +306,14 @@ if 'grappe' in VUES:                                            # depuis le trot
     d = Vector((4.7, 10.8, 4.0)) - c8.location; c8.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c8
     rend('8-grappe', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'rideau' in VUES:                                            # depuis le trottoir, face au rideau de fer
+    bpy.ops.object.camera_add(location=(5.6, 7.4, TROTTOIR + 1.55))
+    c9 = bpy.context.object; c9.data.lens = 26
+    d = Vector((7.05, 12.0, 1.55)) - c9.location; c9.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c9
+    rend('9-rideau', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:

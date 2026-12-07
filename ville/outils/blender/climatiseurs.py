@@ -214,9 +214,11 @@ def ventilateur(nom, cx, cy, cz, r, pales, m, coll, angle=0.0):
         for p in o.data.polygons: p.use_smooth = True
         s = o.modifiers.new('epaisseur', 'SOLIDIFY'); s.thickness = 0.003; s.offset = 0
 
-def console(nom, x, y_mur, prof, z, m, coll, haut=0.42):
-    """Une console murale en cornière : un bras horizontal (sous le pied de l'unité), une jambe de force, une platine au mur."""
+def console(nom, x, y_mur, prof, z, m, coll, haut=0.42, appui=None):
+    """Une console murale en cornière : un bras horizontal (sous le pied de l'unité), une jambe de force, une platine au mur.
+    appui : la hauteur d'un appui sous la console (le dessus d'une poutre) ; la jambe s'y pose sur une semelle, la platine raccourcit."""
     e, c = 0.004, 0.038
+    if appui is not None: haut = 0.08
     prof_l = [(0, 0), (c, 0), (c, e), (e, e), (e, c), (0, c)]
     # le bras : une cornière le long de y, du mur jusqu'à 6 cm devant l'unité
     bm = bmesh.new(); y0, y1 = -0.06, y_mur
@@ -230,12 +232,16 @@ def console(nom, x, y_mur, prof, z, m, coll, haut=0.42):
         cylindre(f'{nom}_cheville_{k}', (x, y_mur - e - 0.004, zz), (0, 1, 0), 0.008, 0.008, m['boulon'], coll, n=6)
     # la jambe de force : un plat de 4 mm, du bout du bras jusqu'au bas de la platine
     a = Vector((x, y0 + 0.06 + prof * 0.15, z - c + 0.002)); b = Vector((x, y_mur - e - 0.002, z - haut))
+    if appui is not None:                                      # la jambe se pose sur l'appui, sur une semelle boulonnée
+        boite(f'{nom}_semelle', x - 0.025, x + 0.025, y_mur - 0.09, y_mur - 0.03, appui, appui + 0.006, m['console'], coll, 0.0015)
+        b = Vector((x, y_mur - 0.06, appui + 0.006))
     d = (b - a); L = d.length
     plaque(f'{nom}_jambe', [(0, -0.016), (L, -0.016), (L, 0.016), (0, 0.016)], a, d, (1, 0, 0), e, m['console'], coll, 0.001)
 
-def unite(var, pos, coll, console_murale=True, goulotte=1.2, nom=None, angle_pales=0.0):
+def unite(var, pos, coll, console_murale=True, goulotte=1.2, nom=None, angle_pales=0.0, console_appui=None):
     """Une unité extérieure. pos = (x du centre, y du mur, z du bas du caisson). Elle regarde vers −y.
-    console_murale : sur deux consoles (sinon posée sur ses pieds) ; goulotte : la hauteur que monte la goulotte (A)
+    console_murale : sur deux consoles (sinon posée sur ses pieds) ; console_appui : la hauteur d'une poutre sous les consoles ;
+    goulotte : la hauteur que monte la goulotte (A)
     ou le tuyau (B, C) au-dessus de l'unité, 0 = les tuyaux entrent dans le mur."""
     m = mats(var); nom = nom or f'clim_{var}'
     W, H, D = {'A': (0.70, 0.55, 0.27), 'B': (0.72, 0.54, 0.26), 'C': (0.70, 0.56, 0.28)}[var]
@@ -354,6 +360,6 @@ def unite(var, pos, coll, console_murale=True, goulotte=1.2, nom=None, angle_pal
             for yy in (0.04, D - 0.04):
                 boite(f'{nom}_patin_{k}_{yy:.2f}', xr - 0.018, xr + 0.018, yy - 0.025, yy + 0.025, -0.045, -0.028, m['caoutchouc'], coll, 0.003)
                 cylindre(f'{nom}_boulon_{k}_{yy:.2f}', (xr, yy, -0.002), (0, 0, 1), 0.006, 0.008, m['boulon'], coll, n=6)
-            console(f'{nom}_console_{k}', xr, ym, D, -0.045, m, coll)
+            console(f'{nom}_console_{k}', xr, ym, D, -0.045, m, coll, appui=None if console_appui is None else console_appui - z)
     RACINE[0] = None
     return racine
