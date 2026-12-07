@@ -141,7 +141,7 @@ boite('barriere_d_lisse', 6.85, 8.15, 8.98, 9.02, 1.13, 1.17, GRIS_C, 'mobilier'
 # ── les climatiseurs en haut des façades ──
 # placés d'après la référence (projection des six unités sur le plan y = 11,6) : deux de chaque côté du nom de la station,
 # au-dessus de l'auvent, et deux empilées sur l'immeuble de droite (celle du haut posée sur ses pieds)
-CLIMS = ARGS.get('clims', 'gris')
+CLIMS = ARGS.get('clims', 'retenu')     # retenu (07/12) : A au-dessus de l'auvent, B sur l'immeuble de droite ; ou A, B, C, gris
 if CLIMS == 'gris':
     for nom, x0, x1, z0, z1 in (('clim_1', -2.92, -2.13, 3.97, 4.56), ('clim_2', 1.14, 2.27, 3.97, 4.56),
                                 ('clim_3', 5.6, 6.4, 3.97, 4.56), ('clim_4', 5.6, 6.4, 3.38, 3.95)):
@@ -150,7 +150,8 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import climatiseurs
     for k, (xc, z, gou, cons) in enumerate(((-2.46, 3.88, 0.9, True), (-1.6, 3.88, 0.9, True), (2.06, 3.81, 0, True),
                                             (2.88, 3.81, 0.9, True), (5.84, 3.37, 0, True), (5.84, 3.956, 0.6, False))):
-        climatiseurs.unite(CLIMS, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
+        v = CLIMS if CLIMS != 'retenu' else ('A' if k < 4 else 'B')
+        climatiseurs.unite(v, (xc, FACADE, z), col('climatiseurs'), console_murale=cons, goulotte=gou, nom=f'clim_{k}', angle_pales=0.5 * k)
 
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):

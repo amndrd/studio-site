@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/climatiseurs'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/climatiseurs'); VARS = ARGS.get('variantes', 'A,B').split(',')
 VUES = ARGS.get('vues', 'trois-quarts,face,detail,dessous').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

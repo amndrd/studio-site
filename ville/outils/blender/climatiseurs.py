@@ -4,6 +4,7 @@
 #   B  Taïwan, Hong Kong : un caisson plus blanc, une grille à mailles carrées, une étiquette rouge,
 #      les tuyaux scotchés qui pendent ; des consoles rouillées, des coulures.
 #   C  L'ancienne : un caisson beige-gris, des lames horizontales devant le ventilateur, des rainures sur le côté droit.
+# Retenu le 07/12 : A pour les quatre unités au-dessus de l'auvent, B pour les deux de l'immeuble de droite ; C reste dans le kit.
 # Repère d'une unité : x vers la droite (vue de face), y vers le mur (la face avant est en y = 0), z vers le haut
 # (le bas du caisson est en z = 0). Les marques sont inventées.
 # Mesures (une petite unité de 2,2 à 2,8 kW) : 0,70 × 0,55 m, 0,27 m de profondeur ; à 10 cm du mur, sur deux consoles.
