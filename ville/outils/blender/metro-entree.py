@@ -265,6 +265,13 @@ if COMPTEURS != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import compteurs
     compteurs.compteurs(COMPTEURS, col('compteurs'), y_mur=FACADE)
 
+# ── le graffiti en bulles du mur de gauche, sous les boîtiers (ville/outils/blender/graffiti_mur.py) : relevé trait par trait sur la
+# référence ; A comme elle (passé), B refait à neuf (rempli), C repeint par la ville. Une décalcomanie à 1 mm du mur.
+GRAFFITI = ARGS.get('graffiti', 'A')                            # à choisir : A, B, C ; ou aucun
+if GRAFFITI != 'aucun':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import graffiti_mur
+    graffiti_mur.graffiti_mur(GRAFFITI, col('graffiti'), y_mur=FACADE)
+
 # ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
@@ -461,6 +468,14 @@ if 'compteurs' in VUES:                                         # depuis le trot
     d = Vector((-4.35, 11.9, 3.0)) - c17.location; c17.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c17
     rend('17-compteurs', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'graffiti' in VUES:                                          # depuis le trottoir, vers le graffiti du mur de gauche
+    bpy.ops.object.camera_add(location=(-2.9, 9.6, TROTTOIR + 1.45))
+    c18 = bpy.context.object; c18.data.lens = 26
+    d = Vector((-4.15, 11.95, 1.4)) - c18.location; c18.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c18
+    rend('18-graffiti', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
