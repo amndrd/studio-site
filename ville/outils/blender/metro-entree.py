@@ -226,7 +226,7 @@ if ARMOIRE != 'gris':
 # ── les barrières piétonnes du trottoir (ville/outils/blender/barriere.py) : A comme la référence (tube gris clair, barreaux), B la
 # barrière verte de Tokyo et sa plaque, C la glissière en tubes blancs. Deux barrières, placées par leurs pieds dans la référence :
 # à gauche devant le distributeur (y = 8,1, le bout cintré en x = −3,88), à droite à côté du poteau électrique (y = 7,43, x ≥ 4,42).
-BARRIERE = ARGS.get('barriere', 'A')                            # à choisir : A, B, C ; ou gris (les volumes)
+BARRIERE = ARGS.get('barriere', 'A')                            # A retenu le 08/12 ; ou B, C, ou gris (les volumes)
 if BARRIERE != 'gris':
     for o in [o for o in bpy.data.objects if o.name.startswith(('barriere_g_', 'barriere_d_'))]:
         bpy.data.objects.remove(o, do_unlink=True)
