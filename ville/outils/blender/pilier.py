@@ -13,6 +13,8 @@
 # du pilier commence donc 3 cm plus loin. L'habillage tourne l'angle de l'entrée sur 25 cm (jusqu'à y_retour), sous le plafond.
 # Les mesures viennent de la référence : la gaine (cache ou descente) est juste à droite de la sortie de secours.
 # usage : import pilier ; pilier.pilier('A', coll, x0=3.29, x1=4.52, y_face=12.0, z_sol=0.15, z_haut=6.0, z_retour=3.0)
+# Retenu le 08/12 : A, les panneaux sombres et la gaine de la clim (le défaut de la scène), la gaine juste à droite de la sortie
+# de secours ; B et C restent dans le kit.
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

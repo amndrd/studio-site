@@ -202,7 +202,7 @@ if RIDEAU != 'gris':
 # ── le pilier sombre à droite de l'entrée, son habillage et sa gaine (ville/outils/blender/pilier.py) : A comme la référence, B carrelé, C aluminium ──
 # l'habillage est derrière la face (de y = 12 à 12,03) : le volume du pilier recule de 3 cm jusqu'à 6 m de haut ; il tourne l'angle de l'entrée
 # sur 25 cm, sous le plafond. La gaine est juste à droite de la sortie de secours, comme dans la référence.
-PILIER = ARGS.get('pilier', 'A')                                # à choisir : A, B, C ; ou gris (le volume)
+PILIER = ARGS.get('pilier', 'A')                                # A retenu le 08/12 ; ou B, C, ou gris (le volume)
 if PILIER != 'gris':
     for nom in ('metro_pilier_droit', 'metro_bloc_haut'):
         bpy.data.objects.remove(bpy.data.objects[nom], do_unlink=True)
