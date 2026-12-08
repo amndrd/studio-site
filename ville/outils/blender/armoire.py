@@ -12,6 +12,8 @@
 # Les faces imprimées viennent de ville/textures/armoire/<variante>/ (ville/outils/armoire_faces.py) : une face transparente est
 # imprimée sur la peinture, sous la crasse.
 # usage : import armoire ; armoire.armoire('A', coll, x0=4.63, x1=5.09, y_face=11.64, y_mur=12.0, z_sol=0.15)
+# Retenu le 08/12 : A, le distributeur du parking à vélos (le défaut de la scène), l'autocollant du flanc gardé ; B et C restent
+# dans le kit.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

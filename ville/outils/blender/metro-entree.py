@@ -217,7 +217,7 @@ if PILIER != 'gris':
 
 # ── l'armoire brune de l'immeuble de droite, entre le pilier et le rideau de fer (ville/outils/blender/armoire.py) : A le distributeur
 # du parking à vélos (comme la référence), B le téléphone public, C l'armoire à incendie. Elle est à 2 cm du mur, sur ses pattes.
-ARMOIRE = ARGS.get('armoire', 'A')                              # à choisir : A, B, C ; ou gris (le volume)
+ARMOIRE = ARGS.get('armoire', 'A')                              # A retenu le 08/12 ; ou B, C, ou gris (le volume)
 if ARMOIRE != 'gris':
     bpy.data.objects.remove(bpy.data.objects['droite_meuble_brun'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import armoire

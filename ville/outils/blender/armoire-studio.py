@@ -1,5 +1,5 @@
 # La ville, le kit : l'armoire brune au studio (l'armoire à ses mesures réelles, le mur de l'immeuble derrière, le trottoir).
-# usage : Blender -b --factory-startup -P armoire-studio.py -- out=<dossier> [variantes=A,B,C] [vues=trois-quarts,face,detail,haut,flanc]
+# usage : Blender -b --factory-startup -P armoire-studio.py -- out=<dossier> [variantes=A] [vues=trois-quarts,face,detail,haut,flanc]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import armoire as ar, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/armoire'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/armoire'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'trois-quarts,face,detail,haut,flanc').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

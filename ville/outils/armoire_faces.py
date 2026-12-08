@@ -10,6 +10,7 @@
 #      le numéro peint au pochoir sur le flanc.
 # Écrit ville/textures/armoire/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/armoire_faces.py [A,B,C]
+# Retenu le 08/12 : A (B et C restent dans le kit).
 import subprocess, sys
 from pathlib import Path
 
