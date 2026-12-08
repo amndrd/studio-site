@@ -1,0 +1,81 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>La 3D au rendu 2D</title>
+<link rel="stylesheet" href="../../../hero/outils/plan_style.css">
+<style>
+body{font-family:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:40px;padding:60px}
+section{width:1600px}
+.h1{font-size:40px;font-weight:600;letter-spacing:-.01em}
+.big{font-size:22px;line-height:1.5;max-width:1500px;color:#222}
+.grid{display:flex;flex-wrap:wrap;gap:16px 12px}
+.grid figure{display:inline-flex;flex-direction:column;gap:6px}
+.grid img{height:260px;width:auto;max-width:420px;object-fit:cover;display:block;background:#EEE}
+.grid.refs img{height:236px;max-width:none}
+.grid .cap{width:0;min-width:100%;font-size:15px;line-height:1.35;color:#6B6B6B}
+.grid .cap b{color:#111;font-weight:600}
+.pill{align-self:flex-start;color:#fff;font-size:14px;font-weight:600;padding:2px 8px;border-radius:10px}
+.num{display:inline-block;width:34px;height:34px;border-radius:17px;color:#fff;font-size:19px;text-align:center;line-height:34px;margin-right:6px}
+.stitle{font-size:26px} .snote{font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;border-top:1px solid #E6E6E6;padding-top:16px}
+.two .txt{font-size:19px;line-height:1.5}
+.lbl{display:block;margin:0 0 6px;font-size:17px}
+.dots{letter-spacing:2px;color:#111;margin-left:6px} .dots .off{color:#D4D4D4}
+ul.list,ol.list{font-size:19px;line-height:1.5;max-width:1500px;gap:10px}
+.txt{font-size:19px;line-height:1.5;max-width:1500px}
+table{font-size:17px} th{font-size:15px} td b{font-weight:600} td{padding:9px 16px 9px 0}
+code{font-family:Menlo,monospace;font-size:16px;background:#F2F2F2;padding:1px 4px}
+b{font-weight:600;color:#111}
+</style></head><body>
+<section>
+  <div class="h1">La 3D au rendu 2D</div>
+  <div class="snote">Recherche du 08/12/2026, pour la ville · 72 images en 7 familles (deuxième planche) · sources dans ou-chercher.md</div>
+  <div class="txt big">Oui, je vois ce que tu imagines : une ville en 3D dont chaque image a l'air dessinée ou peinte. La 3D donne la caméra, la profondeur et une lumière juste d'une image à l'autre. Les couleurs, les ombres et les contours, eux, sont <b>choisis</b>, comme dans un dessin, au lieu d'être calculés comme dans une photo. On appelle ça le rendu non photoréaliste (NPR). Il y a plusieurs familles, et tes 14 références en couvrent quatre.</div>
+</section>
+<section>
+  <div class="stitle">Tes références, lues</div>
+  <div class="grid refs"><figure class="ref"><img src="../../references/style-2d/01-anime-rue-au-couchant.jpeg"><div class="cap"><b>01</b> Une rue au couchant, en 3D</div><span class="pill" style="background:#2F7DD3">1 · L&#x27;animé en 3D</span></figure><figure class="ref"><img src="../../references/style-2d/02-anime-echoppe-aux-carpes.jpeg"><div class="cap"><b>02</b> L&#x27;échoppe aux carpes, de près</div><span class="pill" style="background:#2F7DD3">1 · L&#x27;animé en 3D</span></figure><figure class="ref"><img src="../../references/style-2d/03-anime-echoppe-de-jour.jpeg"><div class="cap"><b>03</b> L&#x27;échoppe de jour</div><span class="pill" style="background:#2F7DD3">1 · L&#x27;animé en 3D</span></figure><figure class="ref"><img src="../../references/style-2d/04-anime-rue-au-grillage.jpeg"><div class="cap"><b>04</b> Une rue au grillage, ciel bleu</div><span class="pill" style="background:#2F7DD3">1 · L&#x27;animé en 3D</span></figure><figure class="ref"><img src="../../references/style-2d/05-peint-ruelle-zazu.jpeg"><div class="cap"><b>05</b> Une ruelle peinte : de la 2D, ta cible « plus cartoon »</div><span class="pill" style="background:#C9822B">5 · Le peint</span></figure><figure class="ref"><img src="../../references/style-2d/06-spider-verse-brownstones.jpeg"><div class="cap"><b>06</b> Spider-Verse : les brownstones, la voiture en décalage de couleurs</div><span class="pill" style="background:#D6312B">3 · La BD imprimée</span></figure><figure class="ref"><img src="../../references/style-2d/07-spider-verse-hotel-la-nuit.jpeg"><div class="cap"><b>07</b> Spider-Verse : l&#x27;hôtel la nuit, les néons</div><span class="pill" style="background:#D6312B">3 · La BD imprimée</span></figure><figure class="ref"><img src="../../references/style-2d/08-spider-verse-passerelle-visions.jpeg"><div class="cap"><b>08</b> Spider-Verse : la passerelle VISIONS</div><span class="pill" style="background:#D6312B">3 · La BD imprimée</span></figure><figure class="ref"><img src="../../references/style-2d/09-spider-verse-panaderia.jpeg"><div class="cap"><b>09</b> Spider-Verse 2 : la boulangerie, rue de Brooklyn</div><span class="pill" style="background:#D6312B">3 · La BD imprimée</span></figure><figure class="ref"><img src="../../references/style-2d/10-spider-verse-immeubles-de-gwen.jpeg"><div class="cap"><b>10</b> Spider-Verse 2 : les immeubles du monde de Gwen</div><span class="pill" style="background:#B347C9">4 · Le concept art</span></figure><figure class="ref"><img src="../../references/style-2d/11-spider-verse-metro-aerien.jpeg"><div class="cap"><b>11</b> Spider-Verse 2 : le métro aérien au crépuscule</div><span class="pill" style="background:#D6312B">3 · La BD imprimée</span></figure><figure class="ref"><img src="../../references/style-2d/12-spider-verse-concept-ville.jpeg"><div class="cap"><b>12</b> Spider-Verse : la ville vue de haut, concept peint</div><span class="pill" style="background:#B347C9">4 · Le concept art</span></figure><figure class="ref"><img src="../../references/style-2d/13-spider-verse-tours-roses.jpeg"><div class="cap"><b>13</b> Spider-Verse 2 : les tours de verre roses</div><span class="pill" style="background:#B347C9">4 · Le concept art</span></figure><figure class="ref"><img src="../../references/style-2d/14-spider-verse-mumbattan.jpeg"><div class="cap"><b>14</b> Spider-Verse 2 : Mumbattan, concept</div><span class="pill" style="background:#B347C9">4 · Le concept art</span></figure></div>
+  <ul class="list">
+    <li><b>01 à 04, l'animé en 3D.</b> Un vrai décor 3D (on le voit au flou de 02), aux formes simples, aux textures propres et aux couleurs franches, sous un ciel peint. C'est le plus proche de ce qu'on a déjà.</li>
+    <li><b>05, le peint.</b> Une peinture numérique, pas de la 3D. En 3D, on s'en approche avec des textures peintes et des touches de pinceau.</li>
+    <li><b>06 à 09 et 11, la BD imprimée.</b> Des images du film : modèles 3D, textures peintes, trames et hachures dans les ombres, décalage des couleurs au lieu du flou, contours dessinés.</li>
+    <li><b>10 et 12 à 14, le concept art.</b> Les mondes du deuxième film et ses peintures préparatoires : de grands aplats de couleur qui changent avec l'humeur. C'est le plus dur à faire en 3D.</li>
+  </ul>
+</section>
+<section>
+  <div class="stitle">Comment on rend la 3D « 2D » : les briques</div>
+  <div class="snote">Chaque style est un mélange de ces briques. Les points disent ma facilité avec nos scripts Blender.</div>
+  <table><tr><th>La brique</th><th>Ce qu'elle fait</th><th>Dans Blender</th><th>Pour moi</th></tr><tr><td><b>L&#x27;ombrage en paliers</b></td><td>La lumière en deux ou trois tons nets, au lieu d&#x27;un dégradé.</td><td>EEVEE : le nœud « Shader to RGB » et une rampe de couleur</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>Les contours</b></td><td>Le trait autour des formes, aux plis et aux arêtes.</td><td>Freestyle au rendu, Line Art (Grease Pencil), ou la coque inversée de Guilty Gear</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>Les textures à plat</b></td><td>Des aplats et des dégradés doux, la saleté en formes dessinées, pas de grain photo.</td><td>Dessinées par script, comme nos enseignes</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>Les textures peintes</b></td><td>Des touches de pinceau, la lumière peinte dans la couleur.</td><td>Touches de pinceau fabriquées par script</td><td><span class="dots">●●<span class="off">●</span></span></td></tr><tr><td><b>Les trames et hachures</b></td><td>Des points ou des traits dans les ombres, comme une BD imprimée.</td><td>Un shader en coordonnées d&#x27;écran, ou un post-traitement</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>Le décalage des couleurs</b></td><td>Au lieu du flou, l&#x27;objet se dédouble en rouge et en bleu (Spider-Verse).</td><td>Post-traitement</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>Le filtre peinture</b></td><td>Le rendu entier transformé en touches de pinceau.</td><td>Le nœud Kuwahara du compositeur : rapide, mais il scintille en mouvement</td><td><span class="dots">●●<span class="off">●</span></span></td></tr><tr><td><b>Le ciel et les nuages peints</b></td><td>Un grand ciel dessiné au lieu d&#x27;un ciel physique.</td><td>Une image peinte en fond, des nuages en plans découpés</td><td><span class="dots">●●<span class="off">●</span></span></td></tr><tr><td><b>La lumière choisie</b></td><td>Des ombres colorées (violettes, bleues), des reflets en formes, des liserés en contre-jour.</td><td>Réglages de lumière et de couleur</td><td><span class="dots">●●●<span class="off"></span></span></td></tr><tr><td><b>L&#x27;animation « en deux »</b></td><td>12 images par seconde : le mouvement saccadé du dessin animé.</td><td>Un réglage au rendu</td><td><span class="dots">●●●<span class="off"></span></span></td></tr></table>
+</section>
+<section>
+  <div class="stitle">Ce que je sais faire, honnêtement</div>
+  <ul class="list">
+    <li><b>Bien.</b> Tout ce qui se règle ou se calcule : les paliers, les contours, les trames, les hachures, le décalage des couleurs, le grain du papier, les ciels en dégradé, la couleur des ombres. Et je peux l'appliquer à toute la ville d'un coup. Presque tous nos matériaux passent par une seule fonction (<code>cl.materiau</code>) : un style s'y branche, et tous les objets en profitent. Les enseignes et les affiches, déjà dessinées par mes scripts, se redessinent en aplats sans peine.</li>
+    <li><b>Moyen.</b> Le vrai « peint à la main ». Je fabrique les touches de pinceau par programme, et ça peut faire mécanique si on ne travaille pas les formes une par une. Même chose pour les nuages peints et la végétation.</li>
+    <li><b>Difficile.</b> Le trait dessiné image par image (Spider-Verse avait une équipe d'encreurs) et le monde de Gwen, qui change de palette d'un plan à l'autre. On peut s'en approcher plan par plan, pas l'appliquer à toute la ville.</li>
+    <li><b>Ce que je ne fais pas.</b> Recopier le design d'un film ou d'un jeu (notre ville reste inventée), ni générer des images par IA.</li>
+  </ul>
+</section>
+<section>
+  <div class="stitle">Mon avis</div>
+  <ul class="list">
+    <li><b>Le style 2D va très bien à notre projet.</b> Un site en images précalculées, une caméra guidée, une ville inventée : c'est le terrain idéal du NPR, parce qu'on contrôle chaque image.</li>
+    <li><b>Il change notre façon de modéliser.</b> Aujourd'hui on va loin dans le détail réel : boulons, cordons de soudure, coulures. En style 2D, ces petits détails deviennent du bruit. On les simplifie, ou on les dessine en trait. Les formes, les proportions et la composition qu'on a faites restent bonnes : on ajoute une couche de style par-dessus, et on règle le niveau de détail.</li>
+    <li><b>Les plus sûrs avec nos scripts : 1 (l'animé en 3D) et 3 (la BD façon Spider-Verse).</b> À eux deux, ils couvrent 9 de tes 14 références. La 4 (le concept art de Gwen) est la plus belle et la plus difficile, mais on peut lui prendre ses couleurs et sa lumière.</li>
+    <li><b>Un point pour le site.</b> Le style doit rester stable d'une image à l'autre. Un filtre posé sur l'image entière (Kuwahara) scintille dès que la caméra bouge. Un style posé sur les objets (textures, paliers, trames en espace objet) ne bouge pas.</li>
+  </ul>
+</section>
+<section>
+  <div class="stitle">Les tests que je propose</div>
+  <ol class="list">
+    <li><b>Un objet, quatre styles.</b> Le distributeur de la gare (ou le poteau et ses plaques), au studio, avec la même caméra et la même lumière : (1) l'animé en 3D, (2) le cel-shading franc avec contours, (3) la BD façon Spider-Verse (trames, hachures, décalage), (5) le peint. Une planche côte à côte, tu compares.</li>
+    <li><b>La scène, dans les deux meilleurs.</b> La vue de la caméra de l'entrée du métro, refaite dans les deux styles que tu retiens, à côté du rendu actuel.</li>
+    <li><b>Si c'est convaincant.</b> Le style devient un réglage de toute la ville (<code>style=</code> dans les scripts), et on retravaille les textures objet par objet, comme on l'a fait pour le modèle.</li>
+  </ol>
+  <div class="txt">Je préfère tester sur nos propres objets plutôt que de recopier une de tes images : on compare avec ce qu'on a, et la ville reste à nous. Si tu veux une copie pour calibrer le style (par exemple l'échoppe aux carpes), je peux aussi la faire, en test privé.</div>
+</section>
+<section>
+  <div class="stitle">Questions</div>
+  <ol class="list">
+    <li>Quelles familles veux-tu voir dans le premier test ? Je propose 1, 2, 3 et 5.</li>
+    <li>Sur quel objet : le distributeur, le poteau, ou un autre ?</li>
+  </ol>
+</section>
+</body></html>
