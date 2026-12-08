@@ -1,6 +1,6 @@
 # La ville, le kit : le graffiti en bulles du mur de gauche au studio (à sa place de la scène : la façade en y = 12), avec les
 # boîtiers A au-dessus (le premier choix proposé), pour le voir dans son coin.
-# usage : Blender -b --factory-startup -P graffiti_mur-studio.py -- out=<dossier> [variantes=A,B,C] [vues=face,biais,proche]
+# usage : Blender -b --factory-startup -P graffiti_mur-studio.py -- out=<dossier> [variantes=A] [vues=face,biais,proche]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compteurs as cp, graffiti_mur as gm, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/graffiti_mur'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/graffiti_mur'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'face,biais,proche').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

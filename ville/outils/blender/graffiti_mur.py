@@ -3,6 +3,7 @@
 # prend un peu de la rugosité du mur. L'image vient de ville/textures/graffiti/<variante>/mur.png (ville/outils/graffiti_faces.py).
 #   A  comme la référence (passé), B refait à neuf (rempli), C repeint par la ville (une plaque grise, le tag qui dépasse).
 # usage : import graffiti_mur ; graffiti_mur.graffiti_mur('A', coll, y_mur=12.0)
+# Retenu le 08/12 : A, le contour passé, le tag rouge « ml » gardé (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, bmesh, os
 
 TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'graffiti')

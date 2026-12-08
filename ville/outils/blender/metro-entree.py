@@ -267,7 +267,7 @@ if COMPTEURS != 'gris':
 
 # ── le graffiti en bulles du mur de gauche, sous les boîtiers (ville/outils/blender/graffiti_mur.py) : relevé trait par trait sur la
 # référence ; A comme elle (passé), B refait à neuf (rempli), C repeint par la ville. Une décalcomanie à 1 mm du mur.
-GRAFFITI = ARGS.get('graffiti', 'A')                            # à choisir : A, B, C ; ou aucun
+GRAFFITI = ARGS.get('graffiti', 'A')                            # A retenu le 08/12 ; ou B, C ; ou aucun
 if GRAFFITI != 'aucun':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import graffiti_mur
     graffiti_mur.graffiti_mur(GRAFFITI, col('graffiti'), y_mur=FACADE)
