@@ -254,9 +254,16 @@ if DISTRIBUTEUR != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import distributeur
     distributeur.distributeur(DISTRIBUTEUR, col('distributeur'), x0=-6.04, x1=-5.21, y_mur=FACADE, z_sol=TROTTOIR)
 
-# ── les cônes ──
-for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
-    cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
+# ── les cônes (ville/outils/blender/cones.py) : A comme la référence (orange unis), B rouges à bandes blanches et leur lest,
+# C orange à bande, coiffés d'un panneau sur cône (NO PARKING, NO BICYCLES) et d'une lampe. Placés par la référence : deux sur la
+# route, hauts de 0,48 m, la base à 1 cm de la bordure ; un plus petit (0,41 m) sur le trottoir.
+CONES = ARGS.get('cones', 'A')                                  # à choisir : A, B, C ; ou gris (les volumes)
+if CONES == 'gris':
+    for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
+        cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
+else:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cones
+    cones.cones(CONES, col('cones'), cones.poses_scene(CONES, BORDURE, TROTTOIR))
 
 # ── le décor derrière la caméra (il porte des ombres) ──
 boite('en_face_immeubles_g', -60, 21, -16, -8, 0, 16, GRIS, 'fond')        # une rue perpendiculaire laisse passer
@@ -409,6 +416,14 @@ if 'distributeur' in VUES:                                       # depuis le tro
     d = Vector((-5.62, 11.65, 1.15)) - c14.location; c14.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c14
     rend('14-distributeur', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'cones' in VUES:                                              # depuis la route, à hauteur d'enfant, vers les cônes
+    bpy.ops.object.camera_add(location=(-2.05, 5.0, 0.85))
+    c15 = bpy.context.object; c15.data.lens = 32
+    d = Vector((-3.4, 7.0, 0.3)) - c15.location; c15.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c15
+    rend('15-cones', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
