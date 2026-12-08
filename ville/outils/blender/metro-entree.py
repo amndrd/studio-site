@@ -234,6 +234,16 @@ if BARRIERE != 'gris':
     barriere.barriere(BARRIERE, col('barriere'), x0=-7.4, x1=-3.88, y=8.1, z_sol=TROTTOIR, nom='gauche', bout='x1')
     barriere.barriere(BARRIERE, col('barriere'), x0=4.42, x1=9.0, y=7.43, z_sol=TROTTOIR, nom='droite', bout='x0')
 
+# ── le poteau du trottoir, à droite de l'entrée (ville/outils/blender/poteau.py) : A le lampadaire du trottoir (comme la référence),
+# B le lampadaire de la rue commerçante, C le petit poteau d'arrivée électrique. Placé par son pied dans la référence (x = 3,98,
+# y = 7,30, à 33 cm de la bordure) ; le mât étagé de la référence est le même dans les trois. Le dos (la trappe, les plaques) est
+# tourné à l'opposé de la caméra de la référence.
+POTEAU = ARGS.get('poteau', 'A')                                # à choisir : A, B, C ; ou gris (le volume)
+if POTEAU != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['poteau_electrique'], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import poteau
+    poteau.poteau(POTEAU, col('poteau'), x=3.98, y=7.30, z_sol=TROTTOIR, dos_angle=math.degrees(math.atan2(7.30, 3.98)))
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -373,6 +383,14 @@ if 'barriere' in VUES:                                          # depuis la rout
     d = Vector((-4.5, 8.1, 0.62)) - c12.location; c12.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c12
     rend('12-barriere', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'poteau' in VUES:                                            # depuis la rue, vers le poteau entier
+    bpy.ops.object.camera_add(location=(1.6, 2.8, 1.6))
+    c13 = bpy.context.object; c13.data.lens = 18
+    d = Vector((3.95, 7.1, 2.9)) - c13.location; c13.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c13
+    rend('13-poteau', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
