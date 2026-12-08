@@ -5,6 +5,7 @@
 #   C  le gaz : la face du chauffe-eau (Nagi), le cadran du compteur de gaz (Hotaru Gas), l'étiquette jaune du tuyau.
 # Écrit ville/textures/compteurs/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/compteurs_faces.py
+# Retenu le 08/12 : A, l'étiquette d'aluminium du gestionnaire (les faces de B et C restent dans le kit).
 import subprocess
 from pathlib import Path
 

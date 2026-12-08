@@ -258,7 +258,7 @@ if RIDEAU_G != 'gris':
 
 # ── les boîtiers, les gaines et les câbles du mur de gauche (ville/outils/blender/compteurs.py) : A comme la référence, B les
 # compteurs électriques, C le gaz (le chauffe-eau, le compteur de gaz). Relevés pièce par pièce sur la référence.
-COMPTEURS = ARGS.get('compteurs', 'A')                          # à choisir : A, B, C ; ou gris (les volumes)
+COMPTEURS = ARGS.get('compteurs', 'A')                          # A retenu le 08/12 ; ou B, C ; ou gris (les volumes)
 if COMPTEURS != 'gris':
     for n in ('gauche_compteur_1', 'gauche_compteur_2', 'gauche_gaine_-4.45', 'gauche_gaine_-3.75'):
         bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)

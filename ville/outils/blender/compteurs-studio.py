@@ -1,5 +1,5 @@
 # La ville, le kit : les boîtiers, les gaines et les câbles du mur de gauche au studio (à leur place de la scène : la façade en y = 12).
-# usage : Blender -b --factory-startup -P compteurs-studio.py -- out=<dossier> [variantes=A,B,C] [vues=ensemble,haut,bas]
+# usage : Blender -b --factory-startup -P compteurs-studio.py -- out=<dossier> [variantes=A] [vues=ensemble,haut,bas]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compteurs as cp, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/compteurs'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/compteurs'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'ensemble,haut,bas').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

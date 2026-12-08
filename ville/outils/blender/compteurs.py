@@ -19,6 +19,7 @@
 #      C2 la prise étanche du chauffe-eau ; les câbles du haut entrent dans le mur par un fourreau.
 # Les faces imprimées viennent de ville/textures/compteurs/<variante> (ville/outils/compteurs_faces.py). Tout est inventé.
 # usage : import compteurs ; compteurs.compteurs('A', coll)
+# Retenu le 08/12 : A, les coffrets gris, les gaines sombres, les deux câbles qui pendent devant la gaine (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl                                           # le matériau sali, les tubes
