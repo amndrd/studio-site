@@ -215,6 +215,14 @@ if PILIER != 'gris':
                   eviter=((3.60, 4.24, 3.10, 3.40), (3.70, 3.98, 2.55, 3.05), (3.28, 3.37, 3.84, 5.28)))   # la sortie de secours, le volume du
                                                                  # haut-parleur, la goulotte de la clim au-dessus de l'auvent
 
+# ── l'armoire brune de l'immeuble de droite, entre le pilier et le rideau de fer (ville/outils/blender/armoire.py) : A le distributeur
+# du parking à vélos (comme la référence), B le téléphone public, C l'armoire à incendie. Elle est à 2 cm du mur, sur ses pattes.
+ARMOIRE = ARGS.get('armoire', 'A')                              # à choisir : A, B, C ; ou gris (le volume)
+if ARMOIRE != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['droite_meuble_brun'], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import armoire
+    armoire.armoire(ARMOIRE, col('armoire'), x0=4.63, x1=5.09, y_face=FACADE - 0.36, y_mur=FACADE, z_sol=TROTTOIR)
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -338,6 +346,14 @@ if 'pilier' in VUES:                                            # depuis le trot
     d = Vector((4.0, 12.0, 2.35)) - c10.location; c10.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c10
     rend('10-pilier', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'armoire' in VUES:                                           # depuis le trottoir, vers l'armoire brune
+    bpy.ops.object.camera_add(location=(3.75, 9.7, TROTTOIR + 1.45))
+    c11 = bpy.context.object; c11.data.lens = 26
+    d = Vector((4.9, 11.8, 1.0)) - c11.location; c11.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c11
+    rend('11-armoire', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:

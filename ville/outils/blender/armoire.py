@@ -8,7 +8,7 @@
 #   B  le téléphone public : une niche haute sous la visière, éclairée par un tube ; le téléphone vert (son combiné sur sa
 #      fourche, le cordon armé, le clavier), le mode d'emploi au fond, une tablette ; la porte du coffre à pièces dessous.
 #   C  l'armoire à incendie (un poteau d'incendie extérieur, peint comme l'immeuble) : la lampe rouge sur la visière, une porte
-#      vitrée en haut sur le tuyau plié et la lance, le triangle rouge, FIRE HOSE, la vignette de contrôle, la poignée.
+#      vitrée en haut sur le dévidoir rouge, le tuyau enroulé et la lance, le triangle rouge, FIRE HOSE, la vignette de contrôle, la poignée.
 # Les faces imprimées viennent de ville/textures/armoire/<variante>/ (ville/outils/armoire_faces.py) : une face transparente est
 # imprimée sur la peinture, sous la crasse.
 # usage : import armoire ; armoire.armoire('A', coll, x0=4.63, x1=5.09, y_face=11.64, y_mur=12.0, z_sol=0.15)
@@ -84,7 +84,7 @@ def imprime(nom, var, face, couleur, rough=0.45, metal=0.0, sale=None, coulures=
     nt.links.new(im.outputs['Color'], hs.inputs['Color'])
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[6].default_value = (*couleur, 1)
     nt.links.new(im.outputs['Alpha'], mx.inputs['Factor']); nt.links.new(hs.outputs['Color'], mx.inputs[7])
-    premier = [n for n in nt.nodes if n.type == 'MIX' and n is not mx and n.data_type == 'RGBA' and not n.inputs[6].is_linked]
+    premier = [n for n in nt.nodes if n.type == 'MIX' and n.name != mx.name and n.data_type == 'RGBA' and not n.inputs[6].is_linked]   # (par le nom : bpy rend un nouvel objet à chaque accès)
     if premier: nt.links.new(mx.outputs[2], premier[0].inputs[6])
     else: nt.links.new(mx.outputs[2], b.inputs['Base Color'])
     if emit:                                       # un écran rétroéclairé : l'image seule s'allume
@@ -129,7 +129,7 @@ def mats(var):
         M['plaque_porte'] = imprime('ar_B_plaque_porte', 'B', 'face', (0.6, 0.6, 0.58), 0.4, 0.6)
     else:
         M['lampe'] = mt('ar_C_lampe', (0.9, 0.05, 0.03), 0.15, emit=3.0)
-        M['toile'] = mt('ar_C_toile', (0.6, 0.55, 0.45), 0.85, sale=((0.35, 0.3, 0.22), 0.4))
+        M['toile'] = mt('ar_C_tuyau', (0.72, 0.7, 0.64), 0.6, sale=((0.4, 0.38, 0.33), 0.35))                  # le tuyau semi-rigide
         M['laiton'] = mt('ar_C_laiton', (0.6, 0.42, 0.16), 0.3, 1.0, sale=((0.25, 0.18, 0.08), 0.35))
         M['rouge'] = mt('ar_C_rouge', (0.5, 0.03, 0.02), 0.4)
         M['plaque_porte'] = imprime('ar_C_plaque_porte', 'C', 'face', (0.6, 0.6, 0.58), 0.4, 0.6)
@@ -257,7 +257,7 @@ def armoire(var, coll, x0=4.63, x1=5.09, y_face=11.64, y_mur=12.0, z_sol=0.15, p
         G.boite(M['tube'], e0 + 0.03, e1 - 0.03, yf + 0.013, yf + 0.029, zt - 0.02, zt - 0.003)                  # le tube sous la visière
         G.boite(M['noir'], e0 + 0.02, e1 - 0.02, yf + 0.01, yf + 0.032, zt - 0.003, zt)
         # le téléphone : sa façade imprimée, son dessus en pente, le clavier en relief
-        tx0, tx1, tz0, tz1 = xm - 0.07, xm + 0.13, zn0 + 0.29, zn0 + 0.61
+        tx0, tx1, tz0, tz1 = xm - 0.07, xm + 0.13, zn0 + 0.10, zn0 + 0.42
         ty = yn - 0.11
         Gi.boite(M['telephone'], (tx0, tx1, tz0, tz1), tx0, tx1, ty, yn - 0.002, tz0, tz1)
         G.prisme(M['vert'], [(ty, tz1), (yn - 0.002, tz1), (yn - 0.002, tz1 + 0.05), (ty + 0.03, tz1 + 0.02)], tx0, tx1, axe='x')
@@ -302,19 +302,22 @@ def armoire(var, coll, x0=4.63, x1=5.09, y_face=11.64, y_mur=12.0, z_sol=0.15, p
         for px in (52, 358): G.tour(M['inox'], (X(px), yd - 0.0015, Z(1257)), (0, -1, 0), [(0.003, 0), (0.0, 0.0015)], n=8)
         serrure(G, M, X(388), yd, Z(700))
         charnieres(G, M, xd0, yd, yf, (zd0 + 0.12, zd1 - 0.3))
-        # dedans, derrière la vitre : la barre, le tuyau plat plié en boucles, la lance en laiton
-        yi = yf + 0.12; zr = wz1 - 0.06                                              # l'axe de la barre
-        G.cyl(M['inox'], (x0 + 0.028, yi, zr), (x1 - 0.028, yi, zr), 0.012, 16)
-        for k in range(3):
-            a = w0 + 0.012 + k * 0.074; b = a + 0.065
-            prof_ = arc(yi, zr, 0.012, math.pi, 0, 10) + arc(yi, zr, 0.018, 0, math.pi, 10)          # le pli sur la barre
-            G.prisme(M['toile'], prof_, a, b, axe='x', lisses=set(range(0, 10)) | set(range(11, 21)))
-            for yy in (yi - 0.018, yi + 0.012):
-                G.boite(M['toile'], a, b, yy, yy + 0.006, zd0 + 0.25 + 0.02 * k, zr)
-        xh = w1 - 0.05
-        G.barre(M['inox'], (xh, yi - 0.0115, zr + 0.004), (xh, yi - 0.07, zr - 0.0195), 0.012, 0.003, (0, 0, 1))   # le crochet
-        G.tour(M['laiton'], (xh, yi - 0.07, zr - 0.02), (0, 0, -1),
-               [(0.0, 0), (0.03, 0), (0.03, 0.03), (0.024, 0.035), (0.02, 0.05), (0.013, 0.2), (0.011, 0.23), (0.0, 0.23)], n=24)
+        # dedans, derrière la vitre : le dévidoir rouge (son flasque, son moyeu, son axe dans le fond), le tuyau semi-rigide enroulé
+        # en deux couches, son bout qui monte vers la lance en laiton, couchée sur son agrafe sous le plafond de l'armoire
+        yi, zc = yf + 0.12, wz0 - 0.02
+        G.tour(M['rouge'], (xm, yi + 0.026, zc), (0, 1, 0), [(0.0, 0), (0.185, 0), (0.185, 0.004), (0.0, 0.004)], n=48)      # le flasque
+        G.tour(M['rouge'], (xm, yi - 0.026, zc), (0, 1, 0), [(0.0, 0), (0.06, 0), (0.06, 0.052), (0.0, 0.052)], n=32)        # le moyeu
+        G.cyl(M['inox'], (xm, yi + 0.03, zc), (xm, yb - 0.02, zc), 0.016, 16)                                               # l'axe
+        cl.RACINE[0] = racine
+        for k, r in enumerate((0.073, 0.098, 0.123, 0.148, 0.172)):
+            for j, yy in enumerate((yi + 0.0125, yi - 0.0125)):
+                cl.anneau(f'armoire_C_spire_{k}_{j}', (xm, yy, zc), r, 0.0122, M['toile'], coll, n=72)
+        zl = wz1 - 0.07                                                              # la lance, couchée sous le plafond
+        cl.tube('armoire_C_tuyau', [(xm - 0.172 * math.cos(0.9), yi - 0.0125, zc + 0.172 * math.sin(0.9)), (xm - 0.125, yi - 0.03, zc + 0.19),
+                                    (xm - 0.1, yi - 0.04, zl), (xm - 0.04, yi - 0.04, zl)], 0.0122, M['toile'], coll)
+        G.tour(M['laiton'], (xm - 0.04, yi - 0.04, zl), (1, 0, 0),
+               [(0.0, 0), (0.026, 0), (0.026, 0.03), (0.02, 0.035), (0.017, 0.05), (0.011, 0.18), (0.01, 0.2), (0.0, 0.2)], n=24)
+        G.boite(M['inox'], xm + 0.06, xm + 0.075, yi - 0.042, yi - 0.038, zl + 0.0165, zd1 - 0.003)                         # l'agrafe
         # la lampe rouge, sur la face de la visière, à droite de la plaque
         lx, lz = x1 - 0.065, zt + 0.08
         G.tour(M['peinture'], (lx, ya, lz), (0, -1, 0), [(0.0, 0), (0.045, 0), (0.045, 0.012), (0.0, 0.012)], n=28)
