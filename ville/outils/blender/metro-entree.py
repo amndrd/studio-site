@@ -244,6 +244,16 @@ if POTEAU != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import poteau
     poteau.poteau(POTEAU, col('poteau'), x=3.98, y=7.30, z_sol=TROTTOIR, dos_angle=math.degrees(math.atan2(7.30, 3.98)))
 
+# ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
+# (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
+# B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
+# la face de A à y = 11,70 (B et C, plus profonds, avancent) ; le dos à 1,5 cm du mur.
+DISTRIBUTEUR = ARGS.get('distributeur', 'A')                    # à choisir : A, B, C ; ou gris (le volume)
+if DISTRIBUTEUR != 'gris':
+    for n in ('gauche_distributeur', 'gauche_distributeur_ecran'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import distributeur
+    distributeur.distributeur(DISTRIBUTEUR, col('distributeur'), x0=-6.04, x1=-5.21, y_mur=FACADE, z_sol=TROTTOIR)
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -391,6 +401,14 @@ if 'poteau' in VUES:                                            # depuis la rue,
     d = Vector((3.95, 7.1, 2.9)) - c13.location; c13.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c13
     rend('13-poteau', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'distributeur' in VUES:                                       # depuis le trottoir, derrière la barrière, vers le distributeur
+    bpy.ops.object.camera_add(location=(-3.55, 9.35, TROTTOIR + 1.5))
+    c14 = bpy.context.object; c14.data.lens = 24
+    d = Vector((-5.62, 11.65, 1.15)) - c14.location; c14.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c14
+    rend('14-distributeur', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
