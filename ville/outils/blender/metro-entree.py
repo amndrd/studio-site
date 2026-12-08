@@ -244,6 +244,18 @@ if POTEAU != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import poteau
     poteau.poteau(POTEAU, col('poteau'), x=3.98, y=7.30, z_sol=TROTTOIR, dos_angle=math.degrees(math.atan2(7.30, 3.98)))
 
+# ── le rideau de fer de l'immeuble de gauche et son coffre mince (ville/outils/blender/rideau_gauche.py) : A comme la référence (gris,
+# un throw-up rouge repeint à moitié), B le rideau peint du marchand de vélos, C le rideau à grille et la boutique derrière. La
+# référence n'en montre que le bout droit : la coulisse en x = −6,32, le coffre de 2,60 à 2,76 m au-dessus du trottoir.
+RIDEAU_G = ARGS.get('rideau_gauche', 'A')                       # à choisir : A, B, C ; ou gris (les volumes)
+if RIDEAU_G != 'gris':
+    for n in ('gauche_rideau', 'gauche_rideau_coffre'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rideau_gauche
+    rideau_gauche.rideau_gauche(RIDEAU_G, col('rideau_gauche'), y_mur=FACADE, z_sol=TROTTOIR)
+    if RIDEAU_G == 'C':
+        import climatiseurs as cl_
+        cl_.trou(bpy.data.objects['gauche_immeuble'], rideau_gauche.ouverture(col('rideau_gauche'), y_mur=FACADE, z_sol=TROTTOIR))
+
 # ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
@@ -424,6 +436,14 @@ if 'cones' in VUES:                                              # depuis la rou
     d = Vector((-3.4, 7.0, 0.3)) - c15.location; c15.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c15
     rend('15-cones', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'rideau_gauche' in VUES:                                      # depuis le trottoir, derrière la barrière, vers le rideau de gauche
+    bpy.ops.object.camera_add(location=(-5.0, 8.55, TROTTOIR + 1.5))
+    c16 = bpy.context.object; c16.data.lens = 22
+    d = Vector((-7.55, 11.9, 1.6)) - c16.location; c16.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c16
+    rend('16-rideau-gauche', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
