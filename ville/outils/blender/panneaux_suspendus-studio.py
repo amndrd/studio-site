@@ -1,15 +1,15 @@
 # La ville, le kit : les enseignes suspendues et le bandeau brun au studio, à leur place de la scène : la façade de l'immeuble de
 # gauche (y = 12) jusqu'à l'angle (x = −2,92), le trottoir ; les boîtiers et leurs gaines (variante A), où le bandeau s'interrompt.
-# usage : Blender -b --factory-startup -P panneaux_suspendus-studio.py -- out=<dossier> [variantes=A,B,C]
-#         [vues=biais,dessous,gauche,detail] [res=1600] [samples=96]
+# usage : Blender -b --factory-startup -P panneaux_suspendus-studio.py -- out=<dossier> [variantes=A]
+#         [vues=biais,dessous,gauche,detail,pres] [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import panneaux_suspendus as ps, compteurs, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/panneaux_suspendus'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
-VUES = ARGS.get('vues', 'biais,dessous,gauche,detail').split(',')
+OUT = ARGS.get('out', '/tmp/panneaux_suspendus'); VARS = ARGS.get('variantes', 'A').split(',')
+VUES = ARGS.get('vues', 'biais,dessous,gauche,detail,pres').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
@@ -54,6 +54,7 @@ VUESPEC = {   # caméra, cible, focale
     'dessous': ((-3.3, 9.8, 1.65), (-5.4, 11.6, 3.85), 20),     # sous les enseignes : les potences, les dessous, le bandeau
     'gauche': ((-9.6, 7.6, 2.2), (-5.9, 10.4, 3.75), 26),       # depuis la gauche : les faces −x
     'detail': ((-3.65, 10.7, 3.45), (-4.75, 11.9, 3.86), 28),   # de près : la potence, le bloc, le bandeau coupé à la gaine
+    'pres': ((-4.42, 11.02, 3.52), (-4.93, 11.55, 3.76), 32),     # tout près : le bout de l'enseigne, le treillis, ses platines boulonnées
 }
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); studio.objects.link(cam); sc.camera = cam
 os.makedirs(OUT, exist_ok=True)

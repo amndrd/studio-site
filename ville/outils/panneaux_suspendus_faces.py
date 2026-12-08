@@ -9,6 +9,7 @@
 #   C  de vieilles enseignes de tôle peinte, sans lumière : la peinture lettrée à la main, passée, la rouille (SVG).
 # Écrit ville/textures/panneaux_suspendus/<variante>/<face>.png.
 # usage : python3 ville/outils/panneaux_suspendus_faces.py
+# Retenu le 08/12 : A, les afficheurs à LED (les faces de B et C restent dans le kit).
 import subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw

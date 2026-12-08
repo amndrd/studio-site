@@ -11,9 +11,12 @@
 #   A  comme la référence : des afficheurs à LED cyan dans des caisses d'acier brun sombre.
 #   B  des caissons lumineux : le cadre d'aluminium, l'acrylique imprimé éclairé de l'intérieur.
 #   C  de vieilles enseignes de tôle peinte, plus minces, sans lumière ; la peinture passée, la rouille.
-# Les potences, les blocs (les alimentations) et le bandeau sont les mêmes dans les trois. Les faces viennent de
+# Les potences, les pieds (les alimentations) et le bandeau sont les mêmes dans les trois. Les faces viennent de
 # ville/textures/panneaux_suspendus/<variante> (ville/outils/panneaux_suspendus_faces.py). Tout est inventé.
 # usage : import panneaux_suspendus as ps ; ps.panneaux_suspendus('A', coll, y_mur=12.0) ; ps.bandeau(coll, y_mur=12.0)
+# Retenu le 08/12 : A, les afficheurs à LED cyan (le défaut de la scène), avec le bandeau ; la potence retravaillée à la demande :
+# le treillis à la hauteur de l'enseigne, ses platines boulonnées au pied et au bout de la caisse, la croix, les soudures, le
+# pied et sa platine chevillée, plus de câble qui pend. B et C restent dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl
@@ -39,7 +42,7 @@ def imprime(*a, **k):
 def mats(var):
     mt = cl.materiau; crasse = ((0.14, 0.12, 0.1), 0.4)
     M = dict(noir=mt('ps_noir', (0.012, 0.012, 0.013), 0.5), acier=mt('ps_acier', (0.5, 0.5, 0.49), 0.35, 0.9),
-             galva=mt('ps_galva', (0.36, 0.355, 0.345), 0.5, 0.8, sale=crasse, coulures=0.4, rouille=((0.2, 0.1, 0.05), 0.3)),
+             galva=mt('ps_galva', (0.52, 0.52, 0.5), 0.42, 0.75, sale=((0.14, 0.12, 0.1), 0.3), coulures=0.25),
              bloc=mt('ps_bloc', (0.05, 0.047, 0.047), 0.45, 0.4, sale=crasse, coulures=0.4),
              gaine=mt('ps_gaine', (0.02, 0.02, 0.022), 0.55))
     if var == 'A':
@@ -56,37 +59,65 @@ def mats(var):
     M['bandeau'] = mt('ps_bandeau', (0.11, 0.05, 0.04), 0.5, 0.3, sale=((0.08, 0.06, 0.05), 0.35), coulures=0.5)
     return M
 
+def boulon(G, M, c, d, tete=0.0075, rondelle=0.0105, sortie=True):
+    """Un boulon vu de son côté : la rondelle, la tête (ou l'écrou) six pans, le bout du filet ; c sur la face, d la normale."""
+    x, y, z = c; dx, dy, dz = d
+    p = lambda k: (x + dx * k, y + dy * k, z + dz * k)
+    G.cyl(M['acier'], p(0), p(0.002), rondelle, 16)
+    G.cyl(M['acier'], p(0.002), p(0.0085), tete, 6)
+    if sortie: G.cyl(M['acier'], p(0.0085), p(0.0135), tete * 0.62, 12)
+
+def cordons(G, m, x0, x1, z0, z1, yf, s, w=0.004, haut=True, bas=True):
+    """Les cordons de soudure d'un tube sur une platine (la face à y = yf, le tube vers s = ±1)."""
+    if haut: G.prisme(m, [(yf, z1), (yf + s * w, z1), (yf, z1 + w)], x0, x1, axe='x')
+    if bas: G.prisme(m, [(yf, z0), (yf, z0 - w), (yf + s * w, z0)], x0, x1, axe='x')
+    G.prisme(m, [(x1, yf), (x1 + w, yf), (x1, yf + s * w)], z0, z1, axe='z')
+    G.prisme(m, [(x0, yf), (x0, yf + s * w), (x0 - w, yf)], z0, z1, axe='z')
+
 def potence(G, M, xc, y_mur, coll):
-    """Le bloc contre le mur (l'alimentation, sur sa platine chevillée) et le treillis de fers ronds jusqu'au bout de l'enseigne."""
-    G.boite(M['bloc'], xc - 0.09, xc + 0.09, y_mur - 0.012, y_mur, 3.52, 3.93)                 # la platine
+    """La potence, comme on la fabrique : contre le mur une platine chevillée et le pied (un caisson soudé qui loge
+    l'alimentation, son capot vissé de chaque côté) ; le treillis à la hauteur de l'enseigne (deux membrures de tube carré, un
+    montant à chaque bout, une croix de fers ronds), soudé sur deux platines : l'une boulonnée au pied, l'autre au bout de
+    l'enseigne. Le câble passe dans la membrure basse, rien ne pend."""
+    T, B = M['galva'], M['bloc']
+    zc = (ZB + ZT) / 2
+    # la platine murale, ses quatre chevilles
+    G.boite(B, xc - 0.09, xc + 0.09, y_mur - 0.012, y_mur, 3.47, 4.04)
     for dx in (-0.065, 0.065):
-        for z in (3.55, 3.90):                                                                   # les chevilles, leurs écrous
-            G.cyl(M['acier'], (xc + dx, y_mur - 0.012, z), (xc + dx, y_mur - 0.026, z), 0.008, 6)
-            G.cyl(M['acier'], (xc + dx, y_mur - 0.026, z), (xc + dx, y_mur - 0.032, z), 0.0045, 10)
-    G.boite(M['bloc'], xc - 0.04, xc + 0.04, Y_BLOC, y_mur - 0.012, 3.55, 3.87)                 # le bloc
-    G.boite(M['bloc'], xc - 0.043, xc + 0.043, Y_BLOC - 0.004, Y_BLOC + 0.02, 3.547, 3.873)    # la lèvre du couvercle
-    for z in (3.64, 3.81):
-        G.cyl(M['acier'], (xc + 0.043, Y_BLOC + 0.008, z), (xc + 0.047, Y_BLOC + 0.008, z), 0.005, 8)   # les vis du couvercle
-    # le treillis : deux membrures carrées, des diagonales en fers ronds, une plaque à chaque bout
-    y0, y1 = YE + 0.012, Y_BLOC - 0.004
-    G.boite(M['galva'], xc - 0.02, xc + 0.02, y0, y1, 3.82, 3.86)
-    G.boite(M['galva'], xc - 0.02, xc + 0.02, y0, y1, 3.56, 3.60)
-    n = 3; pas = (y1 - y0 - 0.02) / n
-    for k in range(n + 1):
-        ya = y0 + 0.01 + k * pas
-        if k < n:
-            yb = ya + pas
-            a, b = ((ya, 3.595), (yb, 3.825)) if k % 2 == 0 else ((ya, 3.825), (yb, 3.595))     # soudées dans les membrures
-            G.cyl(M['galva'], (xc, a[0], a[1]), (xc, b[0], b[1]), 0.011, 10)
-    G.boite(M['galva'], xc - 0.045, xc + 0.045, YE, YE + 0.012, 3.56, ZT)                      # la plaque du bout, boulonnée
-    for dx in (-0.03, 0.03):
-        for z in (3.58, 3.89):
-            G.cyl(M['acier'], (xc + dx, YE + 0.012, z), (xc + dx, YE + 0.022, z), 0.007, 6)
-    # le câble de l'enseigne : du dessous du bloc, le long de la membrure basse, dans la plaque du bout
-    G.cyl(M['gaine'], (xc - 0.028, Y_BLOC + 0.04, 3.55), (xc - 0.028, Y_BLOC + 0.04, 3.53), 0.009, 10)     # le presse-étoupe
-    cl.tube('ps_cable', [(xc - 0.028, Y_BLOC + 0.04, 3.535), (xc - 0.028, Y_BLOC + 0.015, 3.522), (xc - 0.028, Y_BLOC - 0.06, 3.535),
-                         (xc - 0.028, YE + 0.06, 3.545), (xc - 0.028, YE + 0.028, 3.56), (xc - 0.028, YE + 0.012, 3.57)],
-            0.0065, M['gaine'], coll)
+        for z in (3.50, 4.01): boulon(G, M, (xc + dx, y_mur - 0.012, z), (0, -1, 0), tete=0.0095, rondelle=0.014)
+    # le pied : le caisson, ses capots, sa platine avant
+    y_p = Y_BLOC + 0.012
+    G.boite(B, xc - 0.045, xc + 0.045, y_p, y_mur - 0.012, ZB, ZT)
+    for sx in (-1, 1):
+        xa = xc + sx * 0.045; xb_ = xa + sx * 0.002
+        G.boite(B, min(xa, xb_), max(xa, xb_), y_p + 0.025, y_mur - 0.03, ZB + 0.025, ZT - 0.025)
+        for y in (y_p + 0.04, y_mur - 0.045):
+            for z in (ZB + 0.04, ZT - 0.04): G.cyl(M['acier'], (xb_, y, z), (xb_ + sx * 0.0025, y, z), 0.0042, 12)
+    G.boite(B, xc - 0.075, xc + 0.075, Y_BLOC, y_p, 3.575, 3.935)
+    # le treillis : ses deux platines, les membrures, les montants, la croix
+    G.boite(T, xc - 0.075, xc + 0.075, Y_BLOC - 0.012, Y_BLOC, 3.575, 3.935)                  # contre le pied
+    G.boite(T, xc - 0.06, xc + 0.06, YE, YE + 0.012, ZB, ZT)                                    # contre l'enseigne
+    ya, yb = YE + 0.012, Y_BLOC - 0.012
+    for z0 in (3.61, 3.86):
+        G.boite(T, xc - 0.02, xc + 0.02, ya, yb, z0, z0 + 0.04)
+        cordons(G, T, xc - 0.02, xc + 0.02, z0, z0 + 0.04, ya, 1); cordons(G, T, xc - 0.02, xc + 0.02, z0, z0 + 0.04, yb, -1)
+    for y0, y1, yf, s in ((ya, ya + 0.04, ya, 1), (yb - 0.04, yb, yb, -1)):
+        G.boite(T, xc - 0.02, xc + 0.02, y0, y1, 3.65, 3.86)
+        cordons(G, T, xc - 0.02, xc + 0.02, 3.65, 3.86, yf, s, haut=False, bas=False)
+    pa, pb = ya + 0.04, yb - 0.04                                                               # le panneau entre les montants
+    L = math.hypot(pb - pa, 0.21); uy, uz = (pb - pa) / L * 0.004, 0.21 / L * 0.004
+    for sx, (za, zb) in ((-1, (3.65, 3.86)), (1, (3.86, 3.65))):
+        s = 1 if zb > za else -1
+        G.cyl(T, (xc + sx * 0.0085, pa - uy, za - s * uz), (xc + sx * 0.0085, pb + uy, zb + s * uz), 0.008, 12)
+    G.cyl(T, (xc - 0.0085, (pa + pb) / 2, 3.755), (xc + 0.0085, (pa + pb) / 2, 3.755), 0.0065, 12)   # soudées à la croisée
+    # les boulons : six entre les platines du pied, six dans le bout de l'enseigne
+    for dx in (-0.058, 0.058):
+        for z in (3.595, zc, 3.915):
+            boulon(G, M, (xc + dx, Y_BLOC - 0.012, z), (0, -1, 0), tete=0.0095, rondelle=0.0115, sortie=False)
+            boulon(G, M, (xc + dx, y_p, z), (0, 1, 0), tete=0.0095, rondelle=0.0115)
+    for dx in (-0.042, 0.042):
+        for z in (ZB + 0.025, zc, ZT - 0.025):
+            boulon(G, M, (xc + dx, YE + 0.012, z), (0, 1, 0), tete=0.0075, rondelle=0.0095, sortie=False)
 
 def enseigne(G, M, var, n, xs, coll, racine):
     """La caisse, sa face à chaque côté (la même image, à l'endroit des deux côtés)."""
@@ -109,6 +140,9 @@ def enseigne(G, M, var, n, xs, coll, racine):
         G.boite(c, x0, x1, YN, YN + r, ZB + r, ZT - r); G.boite(c, x0, x1, YE - r, YE, ZB + r, ZT - r)
     for f, x0, x1 in (('+x', xs - 0.006, xs - 0.005), ('-x', xb + 0.005, xb + 0.006)):
         poteau.plaque(f'ps_{var}_face_{n}_{f}', M[f'face_{n}'], x0, x1, YN + r, YE - r, ZB + r, ZT - r, (f,), coll, racine)
+    G.boite(c, xb + 0.004, xs - 0.004, YN - 0.002, YN, ZB + 0.004, ZT - 0.004)   # le capot du bout, côté rue, vissé
+    for dx in (0.022, e - 0.022):
+        for z in (ZB + 0.03, ZT - 0.03): G.cyl(M['acier'], (xb + dx, YN - 0.002, z), (xb + dx, YN - 0.0045, z), 0.004, 12)
     for y in (YN + 0.3, (YN + YE) / 2, YE - 0.3):                   # les trous d'écoulement, dessous
         G.cyl(M['noir'], (xs - e / 2, y, ZB - 0.0005), (xs - e / 2, y, ZB + 0.002), 0.006, 10)
     if var == 'B':                                                  # le joint du capot, sur le dessus et le dessous

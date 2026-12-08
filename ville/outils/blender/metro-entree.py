@@ -285,8 +285,8 @@ if PLAN_Q != 'gris':
 # Bar Kurage à −5,69, Mahjong Haku à −6,57, de y = 9,18 à 11,33, de z = 3,60 à 3,91) ; le bandeau à z = 4,13–4,21 sur toute la
 # façade, coupé où passent les gaines des boîtiers. A comme la référence (des afficheurs à LED cyan), B des caissons lumineux,
 # C de vieilles enseignes de tôle peinte.
-PANNEAUX_S = ARGS.get('panneaux_suspendus', 'A')                 # à choisir : A, B, C ; ou gris (le volume)
-BANDEAU = ARGS.get('bandeau', 'oui')                             # oui, ou non
+PANNEAUX_S = ARGS.get('panneaux_suspendus', 'A')                 # A retenu le 08/12, la potence retravaillée ; ou B, C, ou gris (le volume)
+BANDEAU = ARGS.get('bandeau', 'oui')                             # oui (retenu le 08/12, avec A), ou non
 if PANNEAUX_S != 'gris' or BANDEAU == 'oui':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import panneaux_suspendus
 if PANNEAUX_S != 'gris':
