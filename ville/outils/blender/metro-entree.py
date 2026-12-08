@@ -280,6 +280,21 @@ if PLAN_Q != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan_quartier
     plan_quartier.plan_quartier(PLAN_Q, col('plan_quartier'), z_sol=TROTTOIR)
 
+# ── les enseignes suspendues de l'immeuble de gauche et le bandeau brun de sa façade (ville/outils/blender/panneaux_suspendus.py) :
+# relevées sur la référence, perpendiculaires à la façade, chacune au bout d'une potence en treillis (Karaoke Utage à x = −4,86,
+# Bar Kurage à −5,69, Mahjong Haku à −6,57, de y = 9,18 à 11,33, de z = 3,60 à 3,91) ; le bandeau à z = 4,13–4,21 sur toute la
+# façade, coupé où passent les gaines des boîtiers. A comme la référence (des afficheurs à LED cyan), B des caissons lumineux,
+# C de vieilles enseignes de tôle peinte.
+PANNEAUX_S = ARGS.get('panneaux_suspendus', 'A')                 # à choisir : A, B, C ; ou gris (le volume)
+BANDEAU = ARGS.get('bandeau', 'oui')                             # oui, ou non
+if PANNEAUX_S != 'gris' or BANDEAU == 'oui':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import panneaux_suspendus
+if PANNEAUX_S != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['gauche_panneaux_suspendus'], do_unlink=True)
+    panneaux_suspendus.panneaux_suspendus(PANNEAUX_S, col('panneaux_suspendus'), y_mur=FACADE)
+if BANDEAU == 'oui':
+    panneaux_suspendus.bandeau(col('bandeau_brun'), y_mur=FACADE)
+
 # ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
@@ -492,6 +507,13 @@ if 'plan_quartier' in VUES:                                     # depuis le trot
     d = Vector((-2.85, 12.0, 1.6)) - c19.location; c19.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c19
     rend('19-plan-quartier', RES, round(RES * 0.5625))
+
+if 'panneaux_suspendus' in VUES:                                # depuis le trottoir, vers les enseignes suspendues et le bandeau
+    bpy.ops.object.camera_add(location=(-0.9, 7.7, TROTTOIR + 1.45))
+    c20 = bpy.context.object; c20.data.lens = 24
+    d = Vector((-5.3, 11.0, 3.55)) - c20.location; c20.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c20
+    rend('20-panneaux-suspendus', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
