@@ -272,6 +272,14 @@ if GRAFFITI != 'aucun':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import graffiti_mur
     graffiti_mur.graffiti_mur(GRAFFITI, col('graffiti'), y_mur=FACADE)
 
+# ── le plan du quartier, à l'angle de l'immeuble de gauche et de l'entrée (ville/outils/blender/plan_quartier.py) : perpendiculaire
+# à la façade, la face vers l'entrée ; A la vitrine sur pieds (comme la référence), B le totem lumineux, C le vieux plan peint.
+PLAN_Q = ARGS.get('plan_quartier', 'A')                         # à choisir : A, B, C ; ou gris (le bloc)
+if PLAN_Q != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['gauche_plan_du_quartier'], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan_quartier
+    plan_quartier.plan_quartier(PLAN_Q, col('plan_quartier'), z_sol=TROTTOIR)
+
 # ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
@@ -476,6 +484,14 @@ if 'graffiti' in VUES:                                          # depuis le trot
     d = Vector((-4.15, 11.95, 1.4)) - c18.location; c18.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c18
     rend('18-graffiti', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'plan_quartier' in VUES:                                     # depuis le trottoir, vers le plan du quartier à l'angle de l'entrée
+    bpy.ops.object.camera_add(location=(-0.5, 8.4, TROTTOIR + 1.45))
+    c19 = bpy.context.object; c19.data.lens = 24
+    d = Vector((-2.85, 12.0, 1.6)) - c19.location; c19.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c19
+    rend('19-plan-quartier', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:

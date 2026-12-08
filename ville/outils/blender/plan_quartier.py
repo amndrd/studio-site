@@ -1,0 +1,130 @@
+# La ville, le kit : le plan du quartier (scène 1, l'entrée du métro), à l'angle de l'immeuble de gauche et de l'entrée.
+# Relevé sur la référence (736 × 345, la caméra en (0, 0, 1,15), f = 613,3 px) : un panneau blanc à bandeau sombre, de px 191,7 à
+# 223,5 ; ses bords haut et bas fuient vers le point de fuite (354 ; 172,5) : il est perpendiculaire à la façade, la face tournée
+# vers l'entrée (+x). Son chant gauche, sombre, se voit de px 190,8 à 195 (7 cm de profondeur). Posé à x = −2,832 (le devant du
+# cadre ; le mur de l'entrée est à −2,92), il va de y = 10,92 à 13,29 et de z = 1,22 à 2,185 : 2,37 × 0,965 m, dont 1,08 m devant
+# l'angle, sur le trottoir. L'image du plan, 2,30 × 0,89 m, dans le cadre.
+#   A  comme la référence : la vitrine d'aluminium sur deux pieds, la vitre, le plan imprimé, les serrures.
+#   B  le totem lumineux : le même plan rétroéclairé, le corps gris sombre jusqu'au trottoir, la face du socle imprimée.
+#   C  le vieux plan peint de l'association du quartier : la tôle dans son cadre de cornières vertes, sur deux poteaux, sous un
+#      petit toit de tôle ; les plaques des commerçants en bas.
+# Les faces imprimées viennent de ville/textures/plan_quartier/<variante> (ville/outils/plan_quartier_faces.py). Tout est inventé.
+# usage : import plan_quartier ; plan_quartier.plan_quartier('A', coll, z_sol=0.15)
+import bpy, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import climatiseurs as cl
+import armoire
+from armoire import G4
+import poteau
+
+TEXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'plan_quartier')
+XF, Y0, Y1, Z0, Z1 = -2.832, 10.92, 13.29, 1.22, 2.185              # le devant du cadre, ses bords
+CY, CZ = 0.035, 0.0375                                              # la largeur du cadre : sur les côtés, en haut et en bas
+X_MUR = -2.92                                                       # le mur de l'entrée (pour y > 12)
+
+def imprime(*a, **k):
+    """armoire.imprime, avec les textures du plan."""
+    avant, armoire.TEXTURES = armoire.TEXTURES, TEXTURES
+    try: return armoire.imprime(*a, **k)
+    finally: armoire.TEXTURES = avant
+
+def mats(var):
+    mt = cl.materiau; crasse = ((0.16, 0.14, 0.12), 0.4)
+    M = dict(noir=mt('pq_noir', (0.012, 0.012, 0.013), 0.5), acier=mt('pq_acier', (0.5, 0.5, 0.49), 0.35, 0.9),
+             joint=mt('pq_joint', (0.025, 0.025, 0.027), 0.6))
+    if var == 'A':
+        M['alu'] = mt('pq_A_alu', (0.56, 0.57, 0.58), 0.32, 0.9, sale=crasse, coulures=0.25)
+        M['fond'] = mt('pq_A_fond', (0.12, 0.125, 0.13), 0.5, 0.3, sale=crasse)
+        M['pied'] = mt('pq_A_pied', (0.07, 0.074, 0.08), 0.45, 0.4, sale=crasse, coulures=0.3)
+        M['carte'] = imprime('pq_A_carte', 'A', 'carte', (0.92, 0.92, 0.9), 0.35)
+        M['verre'] = vitre('pq_vitre')
+    elif var == 'B':
+        M['corps'] = mt('pq_B_corps', (0.055, 0.058, 0.064), 0.4, 0.5, sale=crasse, coulures=0.3)
+        M['carte'] = imprime('pq_B_carte', 'B', 'carte', (0.92, 0.92, 0.9), 0.3, emit=1.6)
+        M['socle'] = imprime('pq_B_socle', 'B', 'socle', (0.055, 0.058, 0.064), 0.4, 0.3, sale=((0.09, 0.085, 0.08), 0.15))
+        M['diffuseur'] = mt('pq_B_diffuseur', (0.9, 0.92, 0.95), 0.08)
+    else:
+        rouille = ((0.2, 0.1, 0.05), 0.35)
+        M['vert'] = mt('pq_C_vert', (0.04, 0.12, 0.075), 0.55, 0.2, sale=crasse, coulures=0.5, rouille=rouille)
+        M['tole'] = mt('pq_C_tole', (0.42, 0.41, 0.38), 0.55, 0.3, sale=crasse, coulures=0.5, rouille=rouille)
+        M['toit'] = mt('pq_C_toit', (0.06, 0.15, 0.1), 0.5, 0.3, sale=((0.18, 0.16, 0.13), 0.55), coulures=0.6, rouille=rouille)
+        M['carte'] = imprime('pq_C_carte', 'C', 'carte', (0.9, 0.86, 0.76), 0.6, sale=((0.3, 0.27, 0.22), 0.3))
+        M['beton'] = mt('pq_C_beton', (0.22, 0.215, 0.2), 0.85, sale=crasse)
+    return M
+
+def vitre(nom):
+    """Une vitre mince : presque transparente, un léger reflet (la vitre transmissive d'EEVEE voilait le plan vu de biais)."""
+    m = cl.materiau(nom, (0.86, 0.9, 0.9), 0.03)
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Alpha'].default_value = 0.1; b.inputs['Specular IOR Level'].default_value = 0.35
+    try: m.surface_render_method = 'DITHERED'
+    except AttributeError: m.blend_method = 'HASHED'
+    return m
+
+def plaque(nom, m, x0, x1, y0, y1, z0, z1, coll, racine):
+    """Une image posée sur la face +x (vue depuis l'entrée)."""
+    return poteau.plaque(nom, m, x0, x1, y0, y1, z0, z1, ('+x',), coll, racine)
+
+def cadre(G, m, xa, xb, y0, y1, z0, z1, cy, cz):
+    """Les quatre barres d'un cadre dans le plan y-z, de xa à xb en profondeur."""
+    G.boite(m, xa, xb, y0, y1, z1 - cz, z1); G.boite(m, xa, xb, y0, y1, z0, z0 + cz)
+    G.boite(m, xa, xb, y0, y0 + cy, z0 + cz, z1 - cz); G.boite(m, xa, xb, y1 - cy, y1, z0 + cz, z1 - cz)
+
+def pied(G, M, y, z_sol, z_haut, xc):
+    """Un pied de tube carré de 60 mm sur sa platine boulonnée (étroite : le mur de l'entrée est à 2 cm)."""
+    G.boite(M['pied'], xc - 0.03, xc + 0.03, y - 0.03, y + 0.03, z_sol + 0.008, z_haut)
+    G.boite(M['pied'], xc - 0.045, xc + 0.045, y - 0.095, y + 0.095, z_sol, z_sol + 0.008)
+    for dy in (-0.068, 0.068):
+        G.cyl(M['acier'], (xc, y + dy, z_sol + 0.008), (xc, y + dy, z_sol + 0.016), 0.008, 6)
+
+def plan_quartier(var, coll, z_sol=0.15):
+    M = mats(var); G = G4()
+    racine = bpy.data.objects.new(f'plan_quartier_{var}', None); coll.objects.link(racine); cl.RACINE[0] = racine
+    ya, yb, za, zb = Y0 + CY, Y1 - CY, Z0 + CZ, Z1 - CZ                  # l'image
+    if var == 'A':
+        XB = X_MUR + 0.015                                              # le dos de la vitrine, à 1,5 cm du mur de l'entrée
+        G.boite(M['fond'], XB, XB + 0.012, Y0, Y1, Z0, Z1)              # le fond
+        cadre(G, M['alu'], XB + 0.012, -2.846, Y0, Y1, Z0, Z1, CY, CZ)  # le corps du cadre, derrière la vitre
+        cadre(G, M['alu'], -2.846, -2.840, Y0, Y1, Z0, Z1, 0.025, 0.0275)   # le pourtour de la vitre
+        cadre(G, M['alu'], -2.840, XF, Y0, Y1, Z0, Z1, CY, CZ)          # la lèvre de devant, qui tient la vitre
+        G.boite(M['verre'], -2.846, -2.840, Y0 + 0.025, Y1 - 0.025, Z0 + 0.0275, Z1 - 0.0275)     # la vitre
+        plaque('plan_quartier_A_carte', M['carte'], -2.876, -2.874, ya, yb, za, zb, coll, racine)   # le plan, 2,8 cm derrière
+        G.boite(M['fond'], XB + 0.012, -2.876, ya, yb, za, zb)          # le support du plan
+        G.boite(M['alu'], XB - 0.004, XF + 0.012, Y0 - 0.012, Y1 + 0.012, Z1, Z1 + 0.012)   # le chapeau, qui déborde devant
+        for y in (Y0 + 0.5, Y1 - 0.5):                                  # les deux serrures, sur la lèvre du bas
+            G.cyl(M['acier'], (XF, y, Z0 + CZ / 2), (XF + 0.004, y, Z0 + CZ / 2), 0.008, 12)
+            G.boite(M['noir'], XF + 0.004, XF + 0.0045, y - 0.0012, y + 0.0012, Z0 + CZ / 2 - 0.004, Z0 + CZ / 2 + 0.004)
+        xc = (XB + XF) / 2
+        for y in (Y0 + 0.28, Y1 - 0.28):
+            pied(G, M, y, z_sol, Z0, xc)
+    elif var == 'B':
+        XB = X_MUR + 0.012                                              # le corps, du trottoir au haut du plan
+        G.boite(M['corps'], XB, XF, Y0, Y1, z_sol + 0.04, Z0 - 0.01)    # le socle (sa face imprimée dessus)
+        G.boite(M['noir'], XB + 0.01, XF - 0.01, Y0 + 0.01, Y1 - 0.01, z_sol, z_sol + 0.04)    # le joint creux au pied
+        G.boite(M['corps'], XB, XF, Y0, Y1, Z0 - 0.01, za); G.boite(M['corps'], XB, XF, Y0, Y1, zb, Z1)    # le cadre du caisson lumineux
+        G.boite(M['corps'], XB, XF, Y0, ya, za, zb); G.boite(M['corps'], XB, XF, yb, Y1, za, zb)
+        G.boite(M['corps'], XB, -2.85, ya, yb, za, zb)                  # le fond du caisson
+        G.boite(M['diffuseur'], -2.85, -2.836, ya, yb, za, zb)          # le diffuseur
+        plaque('plan_quartier_B_carte', M['carte'], -2.836, -2.8355, ya, yb, za, zb, coll, racine)
+        plaque('plan_quartier_B_socle', M['socle'], XF, XF + 0.0005, Y0, Y1, z_sol + 0.04, Z0 - 0.01, coll, racine)
+        G.boite(M['corps'], XB - 0.002, XF + 0.006, Y0 - 0.006, Y1 + 0.006, Z1, Z1 + 0.014)   # le chapeau
+    else:
+        XS = -2.866                                                     # la tôle peinte, ses cornières devant
+        G.boite(M['tole'], XS, XS + 0.004, Y0, Y1, Z0, Z1)
+        cadre(G, M['vert'], XS + 0.004, -2.838, Y0, Y1, Z0, Z1, CY, CZ)
+        plaque('plan_quartier_C_carte', M['carte'], XS + 0.004, XS + 0.0045, ya, yb, za, zb, coll, racine)
+        # les deux poteaux ronds derrière la tôle, scellés dans le trottoir, et leurs colliers
+        xp, r = -2.893, 0.022
+        z_toit = lambda x: 2.266 - (x + 2.915) * (0.055 / 0.215)        # le dessous du toit
+        for y in (Y0 + 0.30, Y1 - 0.30):
+            G.cyl(M['vert'], (xp, y, z_sol + 0.02), (xp, y, z_toit(xp + r) - 0.002), r, 16)
+            G.cyl(M['beton'], (xp, y, z_sol), (xp, y, z_sol + 0.02), 0.06, 16)                # le scellement
+            for z in (Z0 + 0.12, Z1 - 0.12):                                                 # les colliers qui tiennent la tôle
+                G.anneau(M['vert'], (xp, y, 0), (0, 0, 1), r + 0.0005, r + 0.0045, z - 0.02, z + 0.02)
+                G.boite(M['vert'], xp + r + 0.0045, XS, y - 0.012, y + 0.012, z - 0.02, z + 0.02)   # la patte, jusqu'à la tôle
+                G.cyl(M['acier'], (XS + 0.004, y, z), (XS + 0.012, y, z), 0.007, 6)        # le boulon
+        # le petit toit de tôle, en pente vers l'entrée
+        G.prisme(M['toit'], [(-2.915, 2.266), (-2.70, 2.211), (-2.70, 2.215), (-2.915, 2.270)], Y0 - 0.06, Y1 + 0.06, axe='y')
+        G.boite(M['toit'], -2.700, -2.694, Y0 - 0.06, Y1 + 0.06, 2.191, 2.215)                  # son rebord, devant
+    G.objets(coll, f'plan_quartier_{var}', racine, biseau=0.0012)
+    return racine
