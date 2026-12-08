@@ -275,10 +275,11 @@ if GRAFFITI != 'aucun':
 # ── le plan du quartier, à l'angle de l'immeuble de gauche et de l'entrée (ville/outils/blender/plan_quartier.py) : perpendiculaire
 # à la façade, la face vers l'entrée ; A la vitrine sur pieds (comme la référence), B le totem lumineux, C le vieux plan peint.
 PLAN_Q = ARGS.get('plan_quartier', 'A')                         # à choisir : A, B, C ; ou gris (le bloc)
+PLAN_POSE = ARGS.get('plan_pose', 'pieds')                      # pieds (où le met la référence), ou mur (reculé contre le mur de l'entrée)
 if PLAN_Q != 'gris':
     bpy.data.objects.remove(bpy.data.objects['gauche_plan_du_quartier'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan_quartier
-    plan_quartier.plan_quartier(PLAN_Q, col('plan_quartier'), z_sol=TROTTOIR)
+    plan_quartier.plan_quartier(PLAN_Q, col('plan_quartier'), z_sol=TROTTOIR, pose=PLAN_POSE)
 
 # ── les enseignes suspendues de l'immeuble de gauche et le bandeau brun de sa façade (ville/outils/blender/panneaux_suspendus.py) :
 # relevées sur la référence, perpendiculaires à la façade, chacune au bout d'une potence en treillis (Karaoke Utage à x = −4,86,
