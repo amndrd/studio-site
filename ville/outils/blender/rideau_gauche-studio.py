@@ -1,5 +1,5 @@
 # La ville, le kit : le rideau de fer de gauche au studio (à sa place de la scène : la façade en y = 12, le trottoir, la route).
-# usage : Blender -b --factory-startup -P rideau_gauche-studio.py -- out=<dossier> [variantes=A,B,C] [vues=face,biais,detail]
+# usage : Blender -b --factory-startup -P rideau_gauche-studio.py -- out=<dossier> [variantes=A] [vues=face,biais,detail]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rideau_gauche as rg, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/rideau_gauche'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/rideau_gauche'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'face,biais,detail').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

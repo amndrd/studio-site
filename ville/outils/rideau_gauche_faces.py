@@ -7,6 +7,7 @@
 #   C  le rideau à grille de tubes n'a pas de peinture.
 # Écrit ville/textures/rideau/gauche_<variante>/b1.png (avec faces.html), par ville/outils/faces.mjs (data-transparent).
 # usage : python3 ville/outils/rideau_gauche_faces.py
+# Retenu le 08/12 : A, le throw-up rouge repeint à moitié (la peinture de B reste dans le kit).
 import random, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

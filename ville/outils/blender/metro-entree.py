@@ -247,7 +247,7 @@ if POTEAU != 'gris':
 # ── le rideau de fer de l'immeuble de gauche et son coffre mince (ville/outils/blender/rideau_gauche.py) : A comme la référence (gris,
 # un throw-up rouge repeint à moitié), B le rideau peint du marchand de vélos, C le rideau à grille et la boutique derrière. La
 # référence n'en montre que le bout droit : la coulisse en x = −6,32, le coffre de 2,60 à 2,76 m au-dessus du trottoir.
-RIDEAU_G = ARGS.get('rideau_gauche', 'A')                       # à choisir : A, B, C ; ou gris (les volumes)
+RIDEAU_G = ARGS.get('rideau_gauche', 'A')                       # A retenu le 08/12 ; ou B, C ; ou gris (les volumes)
 if RIDEAU_G != 'gris':
     for n in ('gauche_rideau', 'gauche_rideau_coffre'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rideau_gauche

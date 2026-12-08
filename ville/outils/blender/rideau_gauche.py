@@ -10,6 +10,7 @@
 #      fermée, dans la pénombre (la vitrine en aluminium, sa porte, deux affiches, le comptoir, une étagère, une veilleuse).
 #      L'ouverture de la façade : ouverture() rend la boîte à creuser (booléen) dans le mur, par la scène ou le studio.
 # usage : import rideau_gauche as rg ; rg.rideau_gauche('A', coll) ; pour C : cl.trou(mur, rg.ouverture(coll))
+# Retenu le 08/12 : A, le rideau gris et le throw-up rouge repeint à moitié (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl
