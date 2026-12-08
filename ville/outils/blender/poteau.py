@@ -13,6 +13,7 @@
 # Le mât est construit autour de son axe, la rue vers −y ; le dos (la trappe, les plaques) est tourné de `dos` degrés
 # (90 = +y), pour le cacher de la caméra de la référence.
 # usage : import poteau ; poteau.poteau('A', coll, x=3.98, y=7.30, z_sol=0.15, dos=61.4)
+# Retenu le 08/12 : A, le lampadaire du trottoir (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

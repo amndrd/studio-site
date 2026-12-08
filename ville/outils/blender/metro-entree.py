@@ -238,7 +238,7 @@ if BARRIERE != 'gris':
 # B le lampadaire de la rue commerçante, C le petit poteau d'arrivée électrique. Placé par son pied dans la référence (x = 3,98,
 # y = 7,30, à 33 cm de la bordure) ; le mât étagé de la référence est le même dans les trois. Le dos (la trappe, les plaques) est
 # tourné à l'opposé de la caméra de la référence.
-POTEAU = ARGS.get('poteau', 'A')                                # à choisir : A, B, C ; ou gris (le volume)
+POTEAU = ARGS.get('poteau', 'A')                                # A retenu le 08/12 ; ou B, C ; ou gris (le volume)
 if POTEAU != 'gris':
     bpy.data.objects.remove(bpy.data.objects['poteau_electrique'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import poteau

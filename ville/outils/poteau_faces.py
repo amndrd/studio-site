@@ -6,6 +6,7 @@
 #   C  la plaque du poteau d'arrivée (Hakoniwa Power, son numéro) et la plaque jaune « danger, haute tension ».
 # Écrit ville/textures/poteau/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/poteau_faces.py
+# Retenu le 08/12 : A, la plaque du lampadaire (les faces de B et C restent dans le kit).
 import subprocess
 from pathlib import Path
 

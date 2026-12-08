@@ -1,5 +1,5 @@
 # La ville, le kit : le poteau au studio (à ses mesures réelles, sur le trottoir ; la rue vers −y, le dos vers +y).
-# usage : Blender -b --factory-startup -P poteau-studio.py -- out=<dossier> [variantes=A,B,C] [vues=entier,tete,bas]
+# usage : Blender -b --factory-startup -P poteau-studio.py -- out=<dossier> [variantes=A] [vues=entier,tete,bas]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import poteau as po, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/poteau'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/poteau'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'entier,tete,bas').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 
