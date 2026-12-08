@@ -6,7 +6,7 @@
 #   2. hors de la scène : ce fichier, lancé seul, lit ces couches et compose les styles avec numpy, sans refaire le rendu.
 # usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> vues=camera res=2944 couches=oui
 #         Blender -b --factory-startup -P rendu_2d.py -- couches=<dossier>/couches/1-camera out=<dossier> [styles=1,2,3,5]
-#                 [detail=x0,y0,x1,y1] [actuel=<le rendu habituel, au double>]
+#                 [detail=x0,y0,x1,y1] [actuel=<le rendu habituel, au double>] [suite=oui : un dossier de couches par image]
 # Rendus du 08/12 : ville/scenes/1-entree-du-metro/rendus/22-style-2d (detail=820,300,2120,1000).
 import bpy, json, math, os, sys
 import numpy as np
@@ -127,8 +127,11 @@ def couches(sc, dossier):
     soleil = next(o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN')   # le style a besoin du soleil
     d = soleil.matrix_world.to_quaternion() @ Vector((0, 0, -1))                              # (sa direction, sa couleur)
     os.makedirs(dossier, exist_ok=True)
+    bpy.context.view_layer.update(); cam = sc.camera                            # et la caméra, à jour (pour le ciel peint)
     with open(os.path.join(dossier, 'soleil.json'), 'w') as f:
-        json.dump({'direction': list(d), 'couleur': list(soleil.data.color), 'energie': soleil.data.energy}, f)
+        json.dump({'direction': list(d), 'couleur': list(soleil.data.color), 'energie': soleil.data.energy,
+                   'camera': {'matrice': [list(r) for r in cam.matrix_world], 'focale': cam.data.lens,
+                              'capteur': cam.data.sensor_width, 'decalage': [cam.data.shift_x, cam.data.shift_y]}}, f)
 
 # ───────────────────────── 2. les styles ─────────────────────────
 def lire(dossier, nom):
@@ -249,6 +252,8 @@ class Vue:
         self.ID = c['ident'][..., 0]; self.metal = c['metal'][..., 0]; self.texte = c['texte'][..., 0]
         self.pinceau = c['pinceau'][..., 0]; self.tache = c['tache'][..., 0]
         self.diff = c['DiffDir'][..., :3]
+        self.vers_soleil = Ld / np.linalg.norm(Ld)
+        self.dir = directions(sol['camera'], self.w, self.h) if 'camera' in sol else None
 
     def aretes(self, s_z=0.02, s_n=0.25, objets=True):
         """Les arêtes : ruptures de profondeur (le laplacien de 1/z, nul sur un plan), plis des normales, bords des objets."""
@@ -268,6 +273,55 @@ class Vue:
         return np.where(zn < distances[0], r0, np.where(zn < distances[1], r1, r2))
 
 def couleur(*c): return np.array(c, np.float32)
+
+def directions(cam, w, h):
+    """La direction (dans le monde) que regarde chaque pixel, d'après la caméra (capteur ajusté en largeur)."""
+    M = np.array(cam['matrice'], np.float32)[:3, :3]; f, S = cam['focale'], cam['capteur']; sx, sy = cam['decalage']
+    x = ((np.arange(w, dtype=np.float32) + 0.5) / w - 0.5 + sx) * S
+    y = ((0.5 - (np.arange(h, dtype=np.float32) + 0.5) / h) * h / w + sy) * S
+    X, Y = np.meshgrid(x, y)
+    d = np.stack([X, Y, np.full_like(X, -f)], -1) @ M.T
+    return d / np.linalg.norm(d, axis=-1, keepdims=True)
+
+_TABLES = {}
+def bruit_valeur(u, v, graine):
+    """Un bruit de valeurs lissé, à deux dimensions (une table de 256 × 256 répétée)."""
+    if graine not in _TABLES: _TABLES[graine] = np.random.default_rng(graine).random((256, 256)).astype(np.float32)
+    T = _TABLES[graine]; i, j = np.floor(u), np.floor(v); fu, fv = u - i, v - j
+    i = i.astype(np.int64) & 255; j = j.astype(np.int64) & 255; i1, j1 = (i + 1) & 255, (j + 1) & 255
+    fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv)
+    a, b, c, d = T[i, j], T[i1, j], T[i, j1], T[i1, j1]
+    return a + (b - a) * fu + (c - a) * fv + (a - b - c + d) * fu * fv
+
+def fbm(u, v, octaves=5, graine=11):
+    s, amp, tot = 0.0, 0.5, 0.0
+    for o in range(octaves):
+        s = s + amp * bruit_valeur(u * 2 ** o + 17.3 * o, v * 2 ** o - 9.1 * o, graine + o); tot += amp; amp *= 0.5
+    return s / tot
+
+def ciel(v):
+    """Le ciel peint de fin d'après-midi : un dégradé du blanc chaud de l'horizon au bleu franc du zénith, la lueur du soleil
+    bas, des cumulus éclairés par le côté (crème au soleil, lavande à l'ombre). Calculé d'après la direction de chaque pixel :
+    il reste fixe quand la caméra avance. Rend la couleur, et le poids du ciel (nul sous l'horizon : le bout du couloir)."""
+    d = v.dir; el = np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1)))
+    c = mel(couleur(0.99, 0.91, 0.82), couleur(0.70, 0.83, 0.98), lisse(0, 16, el))
+    c = mel(c, couleur(0.30, 0.53, 0.92), lisse(12, 75, el))
+    s = v.vers_soleil
+    lueur_s = lisse(0.55, 1.0, np.sum(d * s, -1)) ** 2
+    c = c + lueur_s[..., None] * couleur(0.35, 0.18, 0.02)
+    dz = np.maximum(d[..., 2], 0.04)                                           # les nuages : une couche plane, vue en perspective
+    u, w_ = d[..., 0] / dz * 0.55, d[..., 1] / dz * 0.55
+    wu, wv = fbm(u * 0.5 + 3.1, w_ * 0.5, 3, 31), fbm(u * 0.5, w_ * 0.5 - 7.7, 3, 41)   # (déformées, pour des formes rondes)
+    u, w_ = u + 1.2 * wu, w_ + 1.2 * wv
+    dens = fbm(u, w_, 5, 11)
+    s2 = s[:2] / max(np.linalg.norm(s[:2]), 1e-6)
+    dens_s = fbm(u + s2[0] * 0.09, w_ + s2[1] * 0.09, 5, 11)                    # plus clair du côté du soleil
+    eclaire = np.clip((dens - dens_s) * 9 + 0.45, 0, 1)
+    couv = lisse(0.53, 0.60, dens) * lisse(7, 22, el)
+    nuage = mel(couleur(0.80, 0.79, 0.93), couleur(1.0, 0.93, 0.80), eclaire)
+    nuage = mel(nuage, nuage * couleur(0.93, 0.92, 0.98), lisse(0.62, 0.8, dens))   # le cœur un peu plus sombre
+    c = mel(c, nuage, couv)
+    return c, lisse(3, 9, el)
 
 def ambiance(v, ciel, rebond, k_ao=0.3):
     """La lumière de l'ombre : le ciel sur ce qui regarde en haut, le rebond chaud du trottoir sur ce qui regarde en bas,
@@ -303,7 +357,9 @@ def style_1(v):
     c += flou(sol[..., None] * a * couleur(1.0, 0.7, 0.4), 10) * 0.12           # la lumière qui bave un peu sur l'ombre
     c = mel(c, v.P * 1.06 + 0.03, v.wE)                                        # les écrans, les caissons lumineux
     c += lueur(v, 14, 0.35)
-    c = fond_et_verre(v, c, couleur(0.88, 0.95, 1.0), couleur(0.84, 0.93, 1.0), 0.45)
+    fond = couleur(0.88, 0.95, 1.0)                                             # le bout du couloir, éclairé
+    if v.dir is not None: ciel_c, poids = ciel(v); fond = mel(fond, ciel_c, poids)   # et le ciel peint au-dessus de l'horizon
+    c = fond_et_verre(v, c, fond, couleur(0.84, 0.93, 1.0), 0.45)
     t = v.trait(v.aretes(s_z=0.04, s_n=0.5, objets=False), (1, 1, 1))
     c = mel(c, c * couleur(0.55, 0.55, 0.72), t * 0.55)                         # un liseré plus sombre, de la couleur de l'objet
     c += couchant(v, 0.12)
@@ -403,6 +459,13 @@ if __name__ == '__main__':
         if box: ecrire(c[box[1]:box[3], box[0]:box[2]], os.path.join(OUT, f'{nom}-detail.png'))
         print('écrit', nom)
     if 'actuel' in ARGS: sortir(lire_png(ARGS['actuel']), '0-actuel')
-    v = Vue(D)
-    for k in ARGS.get('styles', '1,2,3,5').split(','):
-        nom, f = STYLES[k]; sortir(f(v), f'{k}-{nom}')
+    if ARGS.get('suite') == 'oui':                                    # une suite d'images : un dossier de couches par image
+        for img in sorted(x for x in os.listdir(D) if os.path.isdir(os.path.join(D, x))):
+            v = Vue(os.path.join(D, img))
+            for k in ARGS.get('styles', '1').split(','):
+                nom, f = STYLES[k]; ecrire(reduire(f(v)), os.path.join(OUT, f'{k}-{nom}-{img}.png'))
+            print('image', img)
+    else:
+        v = Vue(D)
+        for k in ARGS.get('styles', '1,2,3,5').split(','):
+            nom, f = STYLES[k]; sortir(f(v), f'{k}-{nom}')
