@@ -2,7 +2,7 @@
 # Repère : x vers la droite, y en profondeur (la façade est à y = 12 m), z vers le haut ; la route à z = 0, le trottoir à z = 0,15.
 # Mesures tirées de la référence (736 × 345) : horizon à y≈174 px, point de fuite à x≈354 px ; caméra à 1,0 m au-dessus du trottoir,
 # focale 30 mm (capteur 36 mm), trottoir de 5 m, façade à 12 m de la caméra. Voir ville/scenes/1-entree-du-metro/mesures.md.
-# usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32]
+# usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32] [couches=oui]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -351,9 +351,13 @@ for attr in ('use_shadows', 'use_raytracing'):
 sc.render.film_transparent = False
 sc.view_settings.view_transform = 'AgX'
 sc.render.image_settings.file_format = 'PNG'
+COUCHES = ARGS.get('couches')                                     # oui : le rendu 2D, chaque vue écrit aussi ses couches en EXR
+if COUCHES:                                                      # dans <out>/couches/<vue> (voir rendu_2d.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rendu_2d; rendu_2d.preparer(sc)
 
 def rend(nom, rx, ry):
     sc.render.resolution_x, sc.render.resolution_y = rx, ry; sc.render.resolution_percentage = 100
+    if COUCHES: rendu_2d.couches(sc, f'{OUT}/couches/{nom}')
     sc.render.filepath = f'{OUT}/{nom}.png'; bpy.ops.render.render(write_still=True)
 
 if 'camera' in VUES:
