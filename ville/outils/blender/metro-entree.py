@@ -223,6 +223,17 @@ if ARMOIRE != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import armoire
     armoire.armoire(ARMOIRE, col('armoire'), x0=4.63, x1=5.09, y_face=FACADE - 0.36, y_mur=FACADE, z_sol=TROTTOIR)
 
+# ── les barrières piétonnes du trottoir (ville/outils/blender/barriere.py) : A comme la référence (tube gris clair, barreaux), B la
+# barrière verte de Tokyo et sa plaque, C la glissière en tubes blancs. Deux barrières, placées par leurs pieds dans la référence :
+# à gauche devant le distributeur (y = 8,1, le bout cintré en x = −3,88), à droite à côté du poteau électrique (y = 7,43, x ≥ 4,42).
+BARRIERE = ARGS.get('barriere', 'A')                            # à choisir : A, B, C ; ou gris (les volumes)
+if BARRIERE != 'gris':
+    for o in [o for o in bpy.data.objects if o.name.startswith(('barriere_g_', 'barriere_d_'))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import barriere
+    barriere.barriere(BARRIERE, col('barriere'), x0=-7.4, x1=-3.88, y=8.1, z_sol=TROTTOIR, nom='gauche', bout='x1')
+    barriere.barriere(BARRIERE, col('barriere'), x0=4.42, x1=9.0, y=7.43, z_sol=TROTTOIR, nom='droite', bout='x0')
+
 # ── les cônes ──
 for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
     cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)
@@ -354,6 +365,14 @@ if 'armoire' in VUES:                                           # depuis le trot
     d = Vector((4.9, 11.8, 1.0)) - c11.location; c11.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c11
     rend('11-armoire', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'barriere' in VUES:                                          # depuis la route, vers la barrière de gauche et son bout cintré
+    bpy.ops.object.camera_add(location=(-2.2, 4.9, 1.55))
+    c12 = bpy.context.object; c12.data.lens = 26
+    d = Vector((-4.5, 8.1, 0.62)) - c12.location; c12.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c12
+    rend('12-barriere', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
