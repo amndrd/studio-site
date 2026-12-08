@@ -256,6 +256,15 @@ if RIDEAU_G != 'gris':
         import climatiseurs as cl_
         cl_.trou(bpy.data.objects['gauche_immeuble'], rideau_gauche.ouverture(col('rideau_gauche'), y_mur=FACADE, z_sol=TROTTOIR))
 
+# ── les boîtiers, les gaines et les câbles du mur de gauche (ville/outils/blender/compteurs.py) : A comme la référence, B les
+# compteurs électriques, C le gaz (le chauffe-eau, le compteur de gaz). Relevés pièce par pièce sur la référence.
+COMPTEURS = ARGS.get('compteurs', 'A')                          # à choisir : A, B, C ; ou gris (les volumes)
+if COMPTEURS != 'gris':
+    for n in ('gauche_compteur_1', 'gauche_compteur_2', 'gauche_gaine_-4.45', 'gauche_gaine_-3.75'):
+        bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import compteurs
+    compteurs.compteurs(COMPTEURS, col('compteurs'), y_mur=FACADE)
+
 # ── le distributeur de gauche, contre l'immeuble de gauche, entre le rideau de fer et les compteurs
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
@@ -444,6 +453,14 @@ if 'rideau_gauche' in VUES:                                      # depuis le tro
     d = Vector((-7.55, 11.9, 1.6)) - c16.location; c16.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c16
     rend('16-rideau-gauche', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'compteurs' in VUES:                                         # depuis le trottoir, vers les boîtiers du mur de gauche
+    bpy.ops.object.camera_add(location=(-3.1, 9.7, TROTTOIR + 1.5))
+    c17 = bpy.context.object; c17.data.lens = 20
+    d = Vector((-4.35, 11.9, 3.0)) - c17.location; c17.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c17
+    rend('17-compteurs', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:

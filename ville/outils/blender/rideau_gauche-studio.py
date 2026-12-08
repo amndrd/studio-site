@@ -1,4 +1,4 @@
-# La ville, le kit : le les cônes au studio (à leurs places de la scène : la route, la bordure, le trottoir).
+# La ville, le kit : le rideau de fer de gauche au studio (à sa place de la scène : la façade en y = 12, le trottoir, la route).
 # usage : Blender -b --factory-startup -P rideau_gauche-studio.py -- out=<dossier> [variantes=A,B,C] [vues=face,biais,detail]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
