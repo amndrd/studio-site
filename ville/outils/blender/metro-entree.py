@@ -273,9 +273,10 @@ if GRAFFITI != 'aucun':
     graffiti_mur.graffiti_mur(GRAFFITI, col('graffiti'), y_mur=FACADE)
 
 # ── le plan du quartier, à l'angle de l'immeuble de gauche et de l'entrée (ville/outils/blender/plan_quartier.py) : perpendiculaire
-# à la façade, la face vers l'entrée ; A la vitrine sur pieds (comme la référence), B le totem lumineux, C le vieux plan peint.
-PLAN_Q = ARGS.get('plan_quartier', 'A')                         # à choisir : A, B, C ; ou gris (le bloc)
-PLAN_POSE = ARGS.get('plan_pose', 'pieds')                      # pieds (où le met la référence), ou mur (reculé contre le mur de l'entrée)
+# à la façade, la face vers l'entrée ; A la vitrine (comme la référence), B le totem lumineux, C le vieux plan peint. Retenu le
+# 08/12 : A, contre le mur de l'entrée dès l'angle (la référence le met 1,08 m devant, sans rien pour le tenir).
+PLAN_Q = ARGS.get('plan_quartier', 'A')                         # A retenu le 08/12 ; ou B, C, ou gris (le bloc)
+PLAN_POSE = ARGS.get('plan_pose', 'mur')                        # mur, retenu le 08/12 (reculé contre le mur de l'entrée) ; ou pieds (le relevé)
 if PLAN_Q != 'gris':
     bpy.data.objects.remove(bpy.data.objects['gauche_plan_du_quartier'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan_quartier

@@ -10,6 +10,7 @@
 #      commerçants qui l'ont payé en bas ; passé et usé.
 # Écrit ville/textures/plan_quartier/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/plan_quartier_faces.py
+# Retenu le 08/12 : A, le plan sous la vitre (les faces de B et C restent dans le kit).
 import math, random, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

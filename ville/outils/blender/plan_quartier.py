@@ -9,7 +9,10 @@
 #   C  le vieux plan peint de l'association du quartier : la tôle dans son cadre de cornières vertes, sur deux poteaux, sous un
 #      petit toit de tôle ; les plaques des commerçants en bas.
 # Les faces imprimées viennent de ville/textures/plan_quartier/<variante> (ville/outils/plan_quartier_faces.py). Tout est inventé.
-# usage : import plan_quartier ; plan_quartier.plan_quartier('A', coll, z_sol=0.15)
+# usage : import plan_quartier ; plan_quartier.plan_quartier('A', coll, z_sol=0.15, pose='mur')
+# Retenu le 08/12 : A, la vitrine d'aluminium, posée contre le mur de l'entrée (pose='mur', le défaut) : la référence la met devant
+# l'angle sans rien pour la tenir, et sur ses deux pieds elle paraissait à moitié collée au mur. 'pieds' (le relevé), B et C
+# restent dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl
@@ -78,7 +81,7 @@ def pied(G, M, y, z_sol, z_haut, xc):
     for dy in (-0.068, 0.068):
         G.cyl(M['acier'], (xc, y + dy, z_sol + 0.008), (xc, y + dy, z_sol + 0.016), 0.008, 6)
 
-def plan_quartier(var, coll, z_sol=0.15, pose='pieds'):
+def plan_quartier(var, coll, z_sol=0.15, pose='mur'):
     """pose : 'pieds', où la référence le met (1,08 m devant l'angle, A sur deux pieds) ; 'mur', le même panneau reculé dans
     l'entrée, à plat contre son mur dès l'angle (A sur quatre entretoises, sans pieds)."""
     M = mats(var); G = G4()
