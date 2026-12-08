@@ -7,6 +7,7 @@
 #   C  la consigne automatique : le bandeau rouge, le panneau de paiement, les numéros des portes, l'habillage du flanc.
 # Écrit ville/textures/distributeur/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/distributeur_faces.py
+# Retenu le 08/12 : A, l'automate de la gare (les faces de B et C restent dans le kit).
 import subprocess
 from pathlib import Path
 

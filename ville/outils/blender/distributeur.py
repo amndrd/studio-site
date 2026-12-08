@@ -16,6 +16,7 @@
 # B et C, plus profonds, avancent sur le trottoir ; les trois ont le dos à 1,5 cm du mur. Les faces imprimées viennent de
 # ville/textures/distributeur/<variante>/ (ville/outils/distributeur_faces.py).
 # usage : import distributeur ; distributeur.distributeur('A', coll, x0=-6.04, x1=-5.21, y_mur=12.0, z_sol=0.15)
+# Retenu le 08/12 : A, l'automate de la gare (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl                                           # le matériau sali, le booléen

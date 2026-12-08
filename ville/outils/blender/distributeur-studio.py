@@ -1,5 +1,5 @@
 # La ville, le kit : le distributeur au studio (à ses mesures réelles, contre un mur ; la face vers −y).
-# usage : Blender -b --factory-startup -P distributeur-studio.py -- out=<dossier> [variantes=A,B,C] [vues=entier,detail,bas]
+# usage : Blender -b --factory-startup -P distributeur-studio.py -- out=<dossier> [variantes=A] [vues=entier,detail,bas]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import distributeur as di, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/distributeur'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/distributeur'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'entier,detail,bas').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 

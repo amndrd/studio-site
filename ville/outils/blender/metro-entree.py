@@ -299,7 +299,7 @@ if BANDEAU == 'oui':
 # (ville/outils/blender/distributeur.py) : A l'automate de la gare (comme la référence : les billets, la recharge des cartes),
 # B le distributeur de boissons et sa poubelle de tri, C la consigne automatique. Placé par la référence : x de −6,04 à −5,21,
 # la face de A à y = 11,70 (B et C, plus profonds, avancent) ; le dos à 1,5 cm du mur.
-DISTRIBUTEUR = ARGS.get('distributeur', 'A')                    # à choisir : A, B, C ; ou gris (le volume)
+DISTRIBUTEUR = ARGS.get('distributeur', 'A')                    # A retenu le 08/12 ; ou B, C ; ou gris (le volume)
 if DISTRIBUTEUR != 'gris':
     for n in ('gauche_distributeur', 'gauche_distributeur_ecran'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import distributeur
