@@ -4,6 +4,7 @@
 #      de camphrier inventée), le nom du quartier, la consigne pour les vélos, le numéro de la barrière.
 # Écrit ville/textures/barriere/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/barriere_faces.py
+# Retenu le 08/12 : A, qui n'a pas de plaque (celle de B reste dans le kit).
 import subprocess
 from pathlib import Path
 

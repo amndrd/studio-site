@@ -11,6 +11,8 @@
 #      route sur des pattes boulonnées, cintrés vers le poteau au bout ; le poteau du bout porte des bandes rouges et blanches
 #      réfléchissantes et un catadioptre orange.
 # usage : barriere.barriere('A', coll, x0=-7.4, x1=-3.88, y=8.1, z_sol=0.15, nom='gauche', bout='x1')
+# Retenu le 08/12 : A, le tube gris clair et ses barreaux (le défaut de la scène, pour les deux barrières) ; B et C restent
+# dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl          # le matériau sali, les tubes
