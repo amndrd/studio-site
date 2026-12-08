@@ -5,6 +5,7 @@
 #   velo     sur le trottoir : NO BICYCLE PARKING, la direction du parking à vélos.
 # Écrit ville/textures/cones/C/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/cones_faces.py
+# Retenu le 08/12 : A, les cônes orange unis, qui n'ont pas de panneau (ceux de C restent dans le kit).
 import subprocess
 from pathlib import Path
 

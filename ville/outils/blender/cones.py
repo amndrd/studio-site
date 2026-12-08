@@ -9,6 +9,7 @@
 # Chaque cône est construit autour de son axe, puis posé (x, y, z) et tourné de `angle` degrés.
 # Les panneaux de C viennent de ville/textures/cones/C/ (ville/outils/cones_faces.py).
 # usage : import cones ; cones.cones('A', coll, [(x, y, z, angle, echelle, panneau), …])
+# Retenu le 08/12 : A, les cônes orange unis (le défaut de la scène) ; B et C restent dans le kit.
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl                                           # le matériau sali

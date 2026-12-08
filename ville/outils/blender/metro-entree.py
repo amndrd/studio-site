@@ -308,7 +308,7 @@ if DISTRIBUTEUR != 'gris':
 # ── les cônes (ville/outils/blender/cones.py) : A comme la référence (orange unis), B rouges à bandes blanches et leur lest,
 # C orange à bande, coiffés d'un panneau sur cône (NO PARKING, NO BICYCLES) et d'une lampe. Placés par la référence : deux sur la
 # route, hauts de 0,48 m, la base à 1 cm de la bordure ; un plus petit (0,41 m) sur le trottoir.
-CONES = ARGS.get('cones', 'A')                                  # à choisir : A, B, C ; ou gris (les volumes)
+CONES = ARGS.get('cones', 'A')                                  # A retenu le 08/12 ; ou B, C ; ou gris (les volumes)
 if CONES == 'gris':
     for i, (x, y, z) in enumerate(((-3.16, 6.78, 0), (-3.67, 6.70, 0), (-3.23, 7.57, TROTTOIR))):
         cylindre(f'cone_{i}', x, y, z, z + 0.5, 0.15, GRIS_C, 'mobilier', r2=0.02)

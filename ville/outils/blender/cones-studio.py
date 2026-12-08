@@ -1,5 +1,5 @@
 # La ville, le kit : le les cônes au studio (à leurs places de la scène : la route, la bordure, le trottoir).
-# usage : Blender -b --factory-startup -P cones-studio.py -- out=<dossier> [variantes=A,B,C] [vues=ensemble,proche,dessus]
+# usage : Blender -b --factory-startup -P cones-studio.py -- out=<dossier> [variantes=A] [vues=ensemble,proche,dessus]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cones as co, climatiseurs as cl
 
 ARGS = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
-OUT = ARGS.get('out', '/tmp/cones'); VARS = ARGS.get('variantes', 'A,B,C').split(',')
+OUT = ARGS.get('out', '/tmp/cones'); VARS = ARGS.get('variantes', 'A').split(',')
 VUES = ARGS.get('vues', 'ensemble,proche,dessus').split(',')
 RES = int(ARGS.get('res', 1600)); SAMPLES = int(ARGS.get('samples', 96))
 
