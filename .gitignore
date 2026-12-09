@@ -46,3 +46,7 @@ ville/**/recherche/**/*.jpg
 ville/**/recherche/**/*.jpeg
 ville/**/recherche/**/*.png
 ville/scenes/**/pages/*.png
+# les modèles 3D de tiers (Sketchfab…) : hors du dépôt ; seule la liste et ses crédits sont suivis
+ville/modeles/**/*
+!ville/modeles/**/
+!ville/modeles/**/liste.json
