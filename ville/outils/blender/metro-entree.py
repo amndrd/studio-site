@@ -6,7 +6,7 @@
 #         [trottoir=A|B|C : le kit du trottoir ; vues trottoir,trottoir_entree pour le voir de près]
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 #         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
-#         [descente=A|B|C : la descente derrière les portiques ; vues descente,descente_bas]
+#         [descente=D|A|B|C|gris : la descente derrière les portiques, D retenue le 09/12 ; vues descente,descente_bas]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -350,7 +350,7 @@ else:
 # demandé le 09/12 (une courte pente douce, puis le large escalier de A sous un plafond qui descend doucement). Elle commence au
 # palier après les portiques (y = 16) ; la peau des murs de l'entrée s'arrête là. L'intérieur est un « abri » : le rendu animé
 # l'assombrit et l'éclaire par ses lampes.
-DESCENTE = ARGS.get('descente', 'gris')                         # A, B, C, D (le mélange) ; gris (l'ancien escalier) reste le défaut jusqu'au choix
+DESCENTE = ARGS.get('descente', 'D')                            # D (le mélange) retenu le 09/12 ; ou A, B, C, ou gris (l'ancien escalier)
 if DESCENTE != 'gris':
     for o in [o for o in bpy.data.objects if o.name.startswith(('metro_marche_', 'metro_cage_', 'metro_plafond_pente', 'metro_neon_pente_'))]:
         bpy.data.objects.remove(o, do_unlink=True)
