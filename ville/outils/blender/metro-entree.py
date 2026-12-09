@@ -6,6 +6,7 @@
 #         [trottoir=A|B|C : le kit du trottoir ; vues trottoir,trottoir_entree pour le voir de près]
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 #         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
+#         [descente=A|B|C : la descente derrière les portiques ; vues descente,descente_bas]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -342,6 +343,19 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cones
     cones.cones(CONES, col('cones'), cones.poses_scene(CONES, BORDURE, TROTTOIR))
 
+# ── la descente derrière les portiques (ville/outils/blender/descente.py) : A comme la référence (un large escalier en deux volées,
+# le plafond sombre en pente, des réglettes en travers), B la pente douce (un couloir en rampe carrelé de blanc, puis un court
+# escalier), C les paliers (trois volées douces, le plafond par marches, une ligne de lumière à chaque ressaut). Elle commence au
+# palier après les portiques (y = 16) ; la peau des murs de l'entrée s'arrête là. L'intérieur est un « abri » : le rendu animé
+# l'assombrit et l'éclaire par ses lampes.
+DESCENTE = ARGS.get('descente', 'gris')                         # A, B, C ; gris (l'ancien escalier en volumes) reste le défaut jusqu'au choix
+if DESCENTE != 'gris':
+    for o in [o for o in bpy.data.objects if o.name.startswith(('metro_marche_', 'metro_cage_', 'metro_plafond_pente', 'metro_neon_pente_'))]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import descente, murs
+    murs.FIN_ENTREE[0] = descente.Y0
+    Y_FIN_DESCENTE = descente.descente(DESCENTE, col('descente'))
+
 # ── les murs : la peau des façades et des murs de l'entrée, ses joints modelés (ville/outils/blender/murs.py) : A comme la
 # référence (des panneaux de ciment, l'ALC beige du bloc du métro, l'enduit blanc à droite), B le carrelage (nichōgake sur
 # granit), C le béton brut (banches et cônes ; la tôle à côtes à droite). Les volumes reculent de 3 cm derrière la peau.
@@ -620,6 +634,24 @@ if 'plan' in VUES:                                              # depuis le trot
     d = Vector((-2.9, 12.6, 1.5)) - c28.location; c28.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c28
     rend('28-plan-quartier', RES, round(RES * 0.5625))
+
+if 'descente' in VUES:                                          # derrière les portiques, en haut de la descente, vers le bas
+    bpy.ops.object.camera_add(location=(1.15, 15.75, TROTTOIR + 1.55))
+    cv = bpy.context.object; cv.data.lens = 22; sc.camera = cv
+    Pd = descente.config(DESCENTE)['P'] if DESCENTE != 'gris' else None          # (on vise le bas, 80 cm au-dessus du dernier plat)
+    cible = Vector((0.0, Pd.y - 1.0, Pd.z + 0.8)) if Pd else Vector((0.0, 24.0, -2.6))
+    cv.rotation_euler = (cible - cv.location).to_track_quat('-Z', 'Y').to_euler()
+    rend('29-descente', RES, round(RES * 9 / 16))
+    sc.camera = cam
+
+if 'descente_bas' in VUES:                                      # en bas, tourné vers la sortie : les lumières remontent vers la rue
+    yb = (Y_FIN_DESCENTE if DESCENTE != 'gris' else 30.0) - 1.0
+    bpy.ops.object.camera_add(location=(1.5, yb + 0.4, -10.0))
+    cv = bpy.context.object; cv.data.lens = 20; sc.camera = cv
+    cv.location.z = (descente.config(DESCENTE)['P'].z if DESCENTE != 'gris' else -4.0) + 1.6      # 1,6 m au-dessus du dernier plat
+    cv.rotation_euler = (Vector((-0.3, 16.0, 1.6)) - cv.location).to_track_quat('-Z', 'Y').to_euler()
+    rend('30-descente-bas', RES, round(RES * 9 / 16))
+    sc.camera = cam
     sc.camera = cam
 
 if SAVE:

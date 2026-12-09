@@ -12,7 +12,8 @@ import bpy, json, math, os, sys
 import numpy as np
 from mathutils import Vector
 
-AOVS = (('propre', 'COLOR'), ('ident', 'VALUE'), ('metal', 'VALUE'), ('pinceau', 'VALUE'), ('tache', 'VALUE'), ('texte', 'VALUE'))
+AOVS = (('propre', 'COLOR'), ('ident', 'VALUE'), ('metal', 'VALUE'), ('pinceau', 'VALUE'), ('tache', 'VALUE'), ('texte', 'VALUE'),
+        ('abri', 'VALUE'))                                   # abri : l'intérieur (la descente du métro), éclairé par ses lampes
 PASSES = ('Image', 'DiffDir', 'DiffCol', 'GlossDir', 'GlossCol', 'Emit', 'Env', 'Shadow', 'AO', 'Normal', 'Position',
           'Depth', 'Transp') + tuple(a for a, _ in AOVS)
 
@@ -111,6 +112,8 @@ def preparer(sc):
         _aov(nt, 'metal', float(metal))
         _aov(nt, 'pinceau', _bruit(nt, tc, 9.0, (1.0, 1.0, 5.0), 1.5))      # des touches étirées à l'horizontale
         _aov(nt, 'tache', _bruit(nt, tc, 1.6, (1.0, 1.0, 1.0), 3.0))        # de grandes taches, pour varier les aplats
+        ab = nt.nodes.new('ShaderNodeAttribute'); ab.attribute_type = 'OBJECT'; ab.attribute_name = 'abri'
+        _aov(nt, 'abri', ab.outputs['Fac'])                                  # la propriété « abri » de l'objet (0 dehors)
 
 def couches(sc, dossier):
     """Branche une sortie EXR par couche dans le compositeur ; le prochain rendu les écrit dans ce dossier."""
@@ -131,7 +134,9 @@ def couches(sc, dossier):
     with open(os.path.join(dossier, 'soleil.json'), 'w') as f:
         json.dump({'direction': list(d), 'couleur': list(soleil.data.color), 'energie': soleil.data.energy,
                    'camera': {'matrice': [list(r) for r in cam.matrix_world], 'focale': cam.data.lens,
-                              'capteur': cam.data.sensor_width, 'decalage': [cam.data.shift_x, cam.data.shift_y]}}, f)
+                              'capteur': cam.data.sensor_width, 'decalage': [cam.data.shift_x, cam.data.shift_y]},
+                   # l'abri (la descente) : ses lampes (des segments lumineux) et où il commence
+                   'lampes': json.loads(sc.get('lampes_abri', '[]')), 'abri_rampe': list(sc.get('abri_rampe', [0.0, 0.0]))}, f)
 
 # ───────────────────────── 2. les styles ─────────────────────────
 def lire(dossier, nom):
@@ -232,8 +237,12 @@ def kuwahara(img, r):
 # ── les couches d'une vue, et ce qu'on en tire ──
 class Vue:
     def __init__(self, D):
-        c = {p: lire(D, p) for p in PASSES}
+        c = {p: lire(D, p) for p in PASSES if p != 'abri'}
         sol = json.load(open(os.path.join(D, 'soleil.json')))
+        try: self.abri = lire(D, 'abri')[..., 0]                                # (les couches d'avant le 09/12 n'en ont pas)
+        except StopIteration: self.abri = None
+        self.pos = c['Position'][..., :3]
+        self.lampes = sol.get('lampes', []); self.abri_rampe = sol.get('abri_rampe', [0.0, 0.0])
         self.h, self.w = c['Depth'].shape[:2]
         self.N = c['Normal'][..., :3]; self.Z = c['Depth'][..., 0]
         self.fond = (self.Z > 250)                                               # le ciel, le bout du couloir
@@ -330,6 +339,29 @@ def ambiance(v, ciel, rebond, k_ao=0.3):
     ao = lisse(0.25, 0.95, v.AO)[..., None]
     return (rebond + (ciel - rebond) * s) * (1 - k_ao + k_ao * ao)
 
+def abri(v, a, c, sol, ambiant=(0.11, 0.14, 0.26), chaud=(1.0, 0.95, 0.86)):
+    """L'intérieur (la descente du métro) : le ciel n'y entre pas. Une pénombre bleu nuit, et la lumière de ses lampes, calculée
+    pour chaque point d'après sa position et sa normale (des segments lumineux, sans ombre portée : le couloir est simple).
+    Fondu à l'entrée sur abri_rampe (en y) ; le soleil qui y entre garde sa place."""
+    if v.abri is None or not v.lampes: return c
+    y0, y1 = v.abri_rampe
+    k = np.clip(v.abri, 0, 1) * (lisse(y0, y1, v.pos[..., 1]) if y1 > y0 else 1.0) * (1 - sol)
+    idx = np.nonzero(k > 0.005)
+    if not idx[0].size: return c
+    p = v.pos[idx]; n = v.N[idx]; E = np.zeros(p.shape[0], np.float32)
+    for a_, b_, nl, force, _ in v.lampes:
+        a_, b_, nl = np.array(a_, np.float32), np.array(b_, np.float32), np.array(nl, np.float32)
+        m = max(2, int(np.linalg.norm(b_ - a_) / 0.25) + 1)
+        for t in np.linspace(0, 1, m):
+            s_ = a_ + (b_ - a_) * t; d = s_ - p; d2 = np.sum(d * d, -1); dl = d / np.sqrt(d2)[..., None]
+            lob = 0.25 + 0.75 * np.clip(-np.sum(dl * nl, -1), 0, 1)                    # la réglette éclaire surtout vers le bas
+            E += force / m * np.clip(np.sum(n * dl, -1), 0, 1) * lob / (d2 + 0.25)
+    E = 2.0 * E / (1 + 0.5 * E)                                                        # (les abords des lampes ne brûlent pas)
+    ao = lisse(0.25, 0.95, v.AO[idx])[..., None]
+    dedans = a[idx] * (couleur(*ambiant) * (0.55 + 0.45 * ao) + E[..., None] * couleur(*chaud))
+    c = c.copy(); c[idx] = mel(c[idx], dedans, k[idx][..., None])
+    return c
+
 def lueur(v, r, k):
     """Le halo des caissons lumineux et des écrans."""
     return flou(srgb(v.E * 0.5) * v.wE[..., None], r) * k
@@ -353,6 +385,7 @@ def style_1(v):
     clair = couleur(1.02, 0.86, 0.64) * (1.06 + 0.16 * v.ndl)[..., None]
     ombre = ambiance(v, couleur(0.66, 0.74, 0.98), couleur(0.76, 0.62, 0.62), k_ao=0.38)
     c = a * mel(ombre, clair, sol)
+    c = abri(v, a, c, sol)                                                      # l'intérieur de la descente, à ses lampes
     c += lisse(0.25, 0.45, v.spec)[..., None] * 0.28 * couleur(1.0, 0.97, 0.9)   # les reflets en formes
     c += flou(sol[..., None] * a * couleur(1.0, 0.7, 0.4), 10) * 0.12           # la lumière qui bave un peu sur l'ombre
     c = mel(c, v.P * 1.06 + 0.03, v.wE)                                        # les écrans, les caissons lumineux

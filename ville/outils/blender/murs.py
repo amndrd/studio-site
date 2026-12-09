@@ -60,6 +60,7 @@ class Plan:
 FACE, MUR_G, MUR_D = Plan('F', Y), Plan('G', XG), Plan('D', XD)
 
 TROUS = []      # des ouvertures dans la peau : (plan, u0, u1, z0, z1) ; les pièces sont coupées autour (le plan du quartier encastré)
+FIN_ENTREE = [22.0]   # où s'arrête la peau des murs de l'entrée le long de l'escalier ; la descente (descente.py) prend la suite à y = 16
 
 class Peau:
     """Les pièces, rangées par matériau (un objet par matériau), avec une teinte par pièce (l'attribut « teinte »).
@@ -222,8 +223,9 @@ def coupe_escalier(ua, ub):
 def zones():
     return dict(
         gauche=[(FACE, -16.0, XG, Z0, 14.0, None)],
-        entree=[(MUR_G, Y + EP, Y_MARCHES, Z0, Z_PLAFOND, None), (MUR_G, Y_MARCHES, 22.0, -3.9, Z_PLAFOND, coupe_escalier),
-                (MUR_D, YR_D, Y_MARCHES, Z0, Z_PLAFOND, None), (MUR_D, Y_MARCHES, 22.0, -3.9, Z_PLAFOND, coupe_escalier)],
+        entree=[zn for zn in ((MUR_G, Y + EP, Y_MARCHES, Z0, Z_PLAFOND, None), (MUR_G, Y_MARCHES, FIN_ENTREE[0], -3.9, Z_PLAFOND, coupe_escalier),
+                              (MUR_D, YR_D, Y_MARCHES, Z0, Z_PLAFOND, None), (MUR_D, Y_MARCHES, FIN_ENTREE[0], -3.9, Z_PLAFOND, coupe_escalier))
+                if zn[2] > zn[1]],
         metro=[(FACE, XG, XD, Z_PLAFOND, 14.0, None), (FACE, XD, 4.52, 6.0, 14.0, None)],
         droite_bas=[(FACE, 4.52, 18.0, Z0, Z_POUTRE, None)],
         droite_haut=[(FACE, 4.52, 18.0, Z_POUTRE, 14.0, None)])
