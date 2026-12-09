@@ -346,10 +346,11 @@ else:
 
 # ── la descente derrière les portiques (ville/outils/blender/descente.py) : A comme la référence (un large escalier en deux volées,
 # le plafond sombre en pente, des réglettes en travers), B la pente douce (un couloir en rampe carrelé de blanc, puis un court
-# escalier), C les paliers (trois volées douces, le plafond par marches, une ligne de lumière à chaque ressaut). Elle commence au
+# escalier), C les paliers (trois volées douces, le plafond par marches, une ligne de lumière à chaque ressaut), D le mélange
+# demandé le 09/12 (une courte pente douce, puis le large escalier de A sous un plafond qui descend doucement). Elle commence au
 # palier après les portiques (y = 16) ; la peau des murs de l'entrée s'arrête là. L'intérieur est un « abri » : le rendu animé
 # l'assombrit et l'éclaire par ses lampes.
-DESCENTE = ARGS.get('descente', 'gris')                         # A, B, C ; gris (l'ancien escalier en volumes) reste le défaut jusqu'au choix
+DESCENTE = ARGS.get('descente', 'gris')                         # A, B, C, D (le mélange) ; gris (l'ancien escalier) reste le défaut jusqu'au choix
 if DESCENTE != 'gris':
     for o in [o for o in bpy.data.objects if o.name.startswith(('metro_marche_', 'metro_cage_', 'metro_plafond_pente', 'metro_neon_pente_'))]:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -662,7 +663,7 @@ if 'descente' in VUES:                                          # derrière les 
     bpy.ops.object.camera_add(location=(1.15, 15.75, TROTTOIR + 1.55))
     cv = bpy.context.object; cv.data.lens = 22; sc.camera = cv
     Pd = descente.config(DESCENTE)['P'] if DESCENTE != 'gris' else None          # (on vise le bas, 80 cm au-dessus du dernier plat)
-    cible = Vector((0.0, Pd.y - 1.0, Pd.z + 0.8)) if Pd else Vector((0.0, 24.0, -2.6))
+    cible = Vector((0.0, Pd.y - 1.0, Pd.z + (2.6 if DESCENTE == 'D' else 0.8))) if Pd else Vector((0.0, 24.0, -2.6))   # (D : moins vers le sol de la rampe)
     cv.rotation_euler = (cible - cv.location).to_track_quat('-Z', 'Y').to_euler()
     rend('29-descente', RES, round(RES * 9 / 16))
     sc.camera = cam

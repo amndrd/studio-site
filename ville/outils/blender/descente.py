@@ -13,9 +13,15 @@
 #   C  les paliers : trois volées douces (15 × 34 cm) et deux paliers ; le plafond descend par marches, chaque ressaut porte une
 #      ligne de lumière (les bandes horizontales de la référence) et un diffuseur dessous ; des panneaux de pierre claire, un sol
 #      de granito, des nez de marche sombres ; les dalles d'éveil jaunes en haut et en bas de chaque volée.
-# Dans les trois : les marches et leurs nez à fleur (sans débord : vu d'en bas, son dessous sortait en tirets), les mains courantes à deux hauteurs (0,85 et 0,65 m) et leurs
-# consoles, le panneau des quais sur le mur du fond, le panneau « Exit 4 » pour qui remonte, trois affiches lumineuses
-# (ville/outils/descente_faces.py → ville/textures/descente/A), et le couloir des quais à droite, en bas.
+#   D  le mélange (demandé le 09/12) : la pente douce de B, courte (5 m à 8 %), puis le large escalier de A et ses matières
+#      (deux volées de 14 marches, 4,88 m plus bas en tout, 19,7 m de long) ;
+#      le plafond suit la rampe puis descend doucement (14°, la moitié de la pente de l'escalier) : le bas devient un hall plus
+#      haut ; une réglette en travers tous les 2,40 m, plus forte. Par la caméra de la référence, les réglettes tombent aux
+#      hauteurs des siennes (v ≈ 124, 137, 155, 171, 183, 194 contre 134, 152, 169, 185, 197) : la référence a une pente douce.
+# Dans les quatre : les marches et leurs nez à fleur (sans débord : vu d'en bas, son dessous sortait en tirets), les mains
+# courantes à deux hauteurs (0,85 et 0,65 m) et leurs consoles, le panneau des quais sur le mur du fond, le panneau « Exit 4 »
+# pour qui remonte, trois affiches lumineuses (ville/outils/descente_faces.py → ville/textures/descente/A), et le couloir des
+# quais à droite, en bas. Sous un plafond haut (D), les panneaux restent à hauteur d'yeux.
 # L'intérieur est marqué « abri » (une propriété des objets) et ses lampes sont écrites dans la scène (sc['lampes_abri']) :
 # le rendu animé (rendu_2d.py) l'assombrit et l'éclaire par ses lampes, au lieu du ciel.
 #
@@ -225,7 +231,7 @@ def mats(var):
              boitier=mt('de_boitier', (0.20, 0.21, 0.22), 0.5), lampe=emission('de_lampe', (1.0, 0.98, 0.93), 8.0),
              coque=mt('de_coque', (0.18, 0.18, 0.19), 0.9), jaune=mt('de_jaune', (0.86, 0.64, 0.06), 0.5, sale=((0.5, 0.38, 0.1), 0.3)),
              vert=mt('de_vert', (0.16, 0.50, 0.38), 0.4))
-    if var == 'A':
+    if var in ('A', 'D'):                                             # (D : les matières de A)
         M.update(panneau=mt('de_A_panneau', (0.21, 0.26, 0.37), 0.35, sale=((0.17, 0.20, 0.27), 0.2)),
                  joint=mt('de_A_joint', (0.05, 0.055, 0.065), 0.7), plinthe=murs.granit('de_A_granit'),
                  plafond=mt('de_A_plafond', (0.12, 0.13, 0.16), 0.8), plafond_joint=mt('de_A_plafond_joint', (0.04, 0.04, 0.05), 0.9),
@@ -259,6 +265,12 @@ def config(var):
         y_bas = P.seg[3][2]
         plafond = [(Y0, Z_HAUT), (Y0 + 1.2, Z_HAUT), (y_bas, P.z + 2.85), (P.y, P.z + 2.85)]
         return dict(P=P, plafond=plafond, centre=True, W=0.90, H=0.60, j=0.012, pas=0.30, plinthe=0.13)
+    if var == 'D':
+        P.plat(0.6); P.rampe(5.0, 0.40); P.plat(1.0); P.volee(14, 0.16, 0.32); P.plat(1.8); P.volee(14, 0.16, 0.32); P.plat(3.0)
+        y_r = P.seg[1][2]; z_r = Z_HAUT - 0.40                         # le plafond suit la rampe (2,85 m au-dessus)
+        y_c = P.seg[-2][2] + 0.32; z_c = z_r - 0.25 * (y_c - y_r)       # puis descend à 25 % (14°) jusqu'au bas de l'escalier
+        plafond = [(Y0, Z_HAUT), (Y0 + 0.6, Z_HAUT), (y_r, z_r), (y_c, z_c), (P.y, z_c)]
+        return dict(P=P, plafond=plafond, centre=True, W=0.90, H=0.60, j=0.012, pas=0.30, plinthe=0.13, reglettes=(Y0 + 1.2, 2.40, 1.5))      # (plus espacées, plus hautes : plus fortes)
     if var == 'B':
         P.plat(0.6); P.rampe(14.0, 1.4); P.plat(2.0); P.volee(10, 0.16, 0.32); P.plat(2.4)
         y_e = P.seg[3][1]; y_b = P.seg[3][2]; z_e = P.seg[3][3]
@@ -362,7 +374,7 @@ def descente(var, coll, graine=11):
             L.boite(M['nez'], XG, XD, ya - 0.04, ya, zt - 0.05, zt)
     # le plafond
     if 'plafond' in cf:
-        _plafond_pente(L, M, pl, var, rng)
+        _plafond_pente(L, M, pl, var, rng, cf.get('reglettes', (Y0 + 0.75, 1.40, 1.0)))
     else:
         _plafond_marches(L, M, cf['plateaux'], rng)
     # les mains courantes
@@ -393,7 +405,7 @@ def _rangee():
     n = int((XD - XG - 0.6) / 0.3); x0 = XC - n * 0.15
     return [x0 + 0.3 * i for i in range(n)]
 
-def _plafond_pente(L, M, pl, var, rng):
+def _plafond_pente(L, M, pl, var, rng, reglettes=(Y0 + 0.75, 1.40, 1.0)):
     # la longueur le long du plafond, pour poser les panneaux en rangs réguliers
     s_ = [0.0]
     for (ya, za), (yb, zb) in zip(pl, pl[1:]): s_.append(s_[-1] + math.hypot(yb - ya, zb - za))
@@ -426,17 +438,17 @@ def _plafond_pente(L, M, pl, var, rng):
                 L.face(M['plafond'], [(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb)], (0, 0, -1), t)
             r += Hl
     # les lumières
-    if var == 'A':                                                     # des réglettes en travers, tous les 1,40 m
-        y = Y0 + 0.75
+    if var in ('A', 'D'):                                              # des réglettes en travers (A : tous les 1,40 m ; D : 2,40 m)
+        y, pas, force = reglettes
         while y < pl[-1][0] - 0.5:
-            _reglette(L, M, pl, y, travers=True); y += 1.40
+            _reglette(L, M, pl, y, travers=True, force=force); y += pas
     else:                                                              # B : deux lignes de réglettes dans la longueur
         for x in (XC - 1.30, XC + 1.30):
             s = 0.35
             while s + 1.2 < S - 0.3:
                 _reglette(L, M, pl, None, travers=False, s=(s, s + 1.2), pt_s=pt_s, x=x); s += 1.45
 
-def _reglette(L, M, pl, y, travers=True, s=None, pt_s=None, x=XC):
+def _reglette(L, M, pl, y, travers=True, s=None, pt_s=None, x=XC, force=1.0):
     """Une réglette sous le plafond : le boîtier, puis le diffuseur (la lumière), 1 cm sous lui."""
     if travers:
         z = interp(pl, y); z2 = interp(pl, y + 0.05); d = Vector((0, 0.05, z2 - z)).normalized(); nrm = Vector((0, -d.z, d.y))
@@ -455,7 +467,7 @@ def _reglette(L, M, pl, y, travers=True, s=None, pt_s=None, x=XC):
     p = c + nrm * 0.063
     if travers: a_, b_ = p - ex * (lg / 2 - 0.05), p + ex * (lg / 2 - 0.05)
     else: a_, b_ = p - ey * (lp / 2 - 0.05), p + ey * (lp / 2 - 0.05)
-    LAMPES.append((list(a_), list(b_), list(nrm), 1.0 if travers else 0.55, (1.0, 0.97, 0.90)))
+    LAMPES.append((list(a_), list(b_), list(nrm), force if travers else 0.55, (1.0, 0.97, 0.90)))
 
 def _plafond_marches(L, M, plateaux, rng):
     prec = 3.0                                                         # (le plafond de l'entrée, avant le premier ressaut)
@@ -536,7 +548,7 @@ def _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf):
     ancien = panneaux.TEXTURES; panneaux.TEXTURES = TEXTURES
     m = panneaux.mats('A')
     # le panneau des quais, sur le mur du fond, du côté du couloir de droite (sa flèche y mène)
-    z1 = interp(pl, Y_FIN - 0.01) - 0.20; z0 = z1 - 0.62
+    z1 = min(interp(pl, Y_FIN - 0.01) - 0.20, Z_BAS + 3.10); z0 = z1 - 0.62      # (sous un plafond haut : à hauteur d'yeux)
     panneaux.caisson('A', 'quais', XD - 2.75, XD - 0.35, Y_FIN - 0.09, z0, z1, coll, m, ep=0.085, c=0.03, eclat=1.0)
     # « Exit 4 » pour qui remonte : suspendu au-dessus de la dernière marche, sur la moitié gauche, tourné vers le bas (+y)
     vol = [sg for sg in P.seg if sg[0] == 'volee'] or [None]
@@ -545,11 +557,11 @@ def _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf):
     pivot = bpy.data.objects.new(f'descente_{var}_remonter', None); coll.objects.link(pivot)
     pivot.location = (0, y_s, 0); pivot.rotation_euler = (0, 0, math.pi)
     panneaux.RACINE[0] = pivot
-    zp = interp(pl, y_s); zb = zp - 0.72
+    zp = interp(pl, y_s); zb = min(zp - 0.72, P.sol(y_s) + 2.40)
     panneaux.caisson('A', 'remonter', -(xs + 1.0), -(xs - 1.0), 0, zb, zb + 0.42, coll, m, ep=0.09, c=0.03, eclat=1.0)
     panneaux.tiges('remonter', (-(xs + 0.7), -(xs - 0.7)), 0.05, zb + 0.45, interp(pl, y_s) + 0.01, m, coll)
     # les trois affiches lumineuses, sur le mur de gauche (un caisson de 7 cm)
-    places = dict(A=(19.0, 20.1, 22.9), B=(21.0, 22.2, 23.4), C=(18.6, 21.15, 26.05))[var]
+    places = dict(A=(19.0, 20.1, 22.9), B=(21.0, 22.2, 23.4), C=(18.6, 21.15, 26.05), D=(18.4, 19.6, 20.8))[var]
     for k, yc in enumerate(places):
         pv = bpy.data.objects.new(f'descente_{var}_affiche_{k + 1}', None); coll.objects.link(pv)
         pv.location = (XG + 0.012, 0, 0); pv.rotation_euler = (0, 0, math.pi / 2)
