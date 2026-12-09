@@ -358,8 +358,9 @@ if DESCENTE != 'gris':
     Y_FIN_DESCENTE = descente.descente(DESCENTE, col('descente'))
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
-# des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste
-RUE = ARGS.get('rue', 'non')                                    # non reste le défaut jusqu'au choix ; oui, ou sacs,chaise,...
+# des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.
+# Retenue le 09/12 : la caméra seule ; les quatre autres restent dans le kit, pour un autre endroit de la ville.
+RUE = ARGS.get('rue', 'camera')                                 # camera retenue le 09/12 ; non, oui, ou sacs,chaise,...
 if RUE != 'non':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rue
     rue.rue(col('rue'), None if RUE == 'oui' else RUE.split(','))
