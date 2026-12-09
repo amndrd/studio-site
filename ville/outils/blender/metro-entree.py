@@ -298,7 +298,8 @@ if GRAFFITI != 'aucun':
 # à la façade, la face vers l'entrée ; A la vitrine (comme la référence), B le totem lumineux, C le vieux plan peint. Retenu le
 # 08/12 : A, contre le mur de l'entrée dès l'angle (la référence le met 1,08 m devant, sans rien pour le tenir).
 PLAN_Q = ARGS.get('plan_quartier', 'A')                         # A retenu le 08/12 ; ou B, C, ou gris (le bloc)
-PLAN_POSE = ARGS.get('plan_pose', 'mur')                        # mur, retenu le 08/12 (reculé contre le mur de l'entrée) ; ou pieds (le relevé)
+PLAN_POSE = ARGS.get('plan_pose', 'mur')                        # mur, retenu le 08/12 (reculé contre le mur de l'entrée) ; ou pieds (le relevé) ;
+                                                                # les prototypes du 09/12 : centre, niche, totem (le plan compact)
 if PLAN_Q != 'gris':
     bpy.data.objects.remove(bpy.data.objects['gauche_plan_du_quartier'], do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan_quartier
@@ -348,6 +349,8 @@ MURS = ARGS.get('murs', 'A')                                    # A retenu le 09
 if MURS != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import murs
     murs.recule()
+    if 'plan_quartier' in sys.modules:                          # le plan encastré : le parement est coupé autour
+        murs.TROUS[:] = [(murs.MUR_G,) + o for o in sys.modules['plan_quartier'].OUVERTURE]
     murs.murs(MURS, col('murs'))
 
 # ── le décor derrière la caméra (il porte des ombres) ──
@@ -608,6 +611,14 @@ if 'murs_entree' in VUES:                                       # sous l'auvent,
     d = Vector((-2.92, 15.2, 1.1)) - c27.location; c27.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c27
     rend('27-murs-entree', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'plan' in VUES:                                              # depuis le trottoir, l'angle, le plan du quartier et les portiques
+    bpy.ops.object.camera_add(location=(1.0, 8.0, TROTTOIR + 1.6))
+    c28 = bpy.context.object; c28.data.lens = 24
+    d = Vector((-2.9, 12.6, 1.5)) - c28.location; c28.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c28
+    rend('28-plan-quartier', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:

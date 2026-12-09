@@ -11,6 +11,9 @@
 # Écrit ville/textures/plan_quartier/<variante>/<face>.png (avec faces.html), par ville/outils/faces.mjs.
 # usage : python3 ville/outils/plan_quartier_faces.py
 # Retenu le 08/12 : A, le plan sous la vitre (les faces de B et C restent dans le kit).
+# Le 09/12, les prototypes du plan éloigné de l'angle : A a aussi un plan compact de 1,25 × 0,925 m (carte_compacte : la carte
+# recadrée autour de la station, l'index de ce qu'elle montre) et la face basse du totem (socle_compact, 1,25 × 0,91 m).
+# usage : python3 ville/outils/plan_quartier_faces.py [A B C]  (sans rien : les trois)
 import math, random, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -126,8 +129,9 @@ def icone(nom, x, y, c='#333', s=1.0):
               f'<rect x="-10" y="-4" width="6" height="14" fill="#fff"/><path d="M 7 -4 L 12 8 L 2 8 Z" fill="#fff"/><rect x="-0.8" y="-12" width="1.6" height="24" fill="#fff"/>')
     return g + '</g>'
 
-def carte(rnd, peinte=False):
-    """La carte du quartier (dans son repère MW × MH)."""
+def carte(rnd, peinte=False, recadree=False):
+    """La carte du quartier (dans son repère MW × MH) ; recadree : sans le nord, l'échelle et le nom de la rivière (le plan compact
+    les redessine dans son cadre)."""
     o = f'<rect width="{MW}" height="{MH}" fill="#FAF8F3"/>'
     for x0, x1, y0, y1, ty in ILOTS:
         o += f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{COULEURS[ty]}"/>'
@@ -163,7 +167,8 @@ def carte(rnd, peinte=False):
     o += t(999, 650, 'KAIGAN-DORI', 19, '#8A8578', D, 700, 'middle', 'letter-spacing="5" transform="rotate(-90 999 650)"') + t(999, 110, 'KAIGAN-DORI', 19, '#8A8578', D, 700, 'middle', 'letter-spacing="5" transform="rotate(-90 999 110)"')
     o += t(215, 485, 'SHIOMACHI-DORI', 17, '#8A8578', D, 700, 'middle', 'letter-spacing="4" transform="rotate(-21 215 485)"')
     o += t(1290, 188, 'SORA ARCADE', 20, '#8C6A12', D, 700, 'middle', 'letter-spacing="6"')
-    o += t(1660, 640, 'Hotaru River', 24, '#4E86AE', AV, 500, 'middle', 'font-style="italic" transform="rotate(-5 1660 640)"')
+    if recadree: o += t(1385, 676, 'Hotaru River', 24, '#4E86AE', AV, 500, 'middle', 'font-style="italic" transform="rotate(-11 1385 676)"')
+    else: o += t(1660, 640, 'Hotaru River', 24, '#4E86AE', AV, 500, 'middle', 'font-style="italic" transform="rotate(-5 1660 640)"')
     o += t(160, 412, 'Hotaru Line (underground)', 16, HOTARU, HN, 600) + t(1020, 740, 'Kaigan Line (underground)', 16, KAIGAN, HN, 600)
     # les lieux : le pictogramme ou le numéro, le nom
     pictos = {2: 'police', 3: 'poste', 4: 'feu', 5: 'livre', 6: 'ecole', 8: 'torii', 9: 'bus', 10: 'taxi', 11: 'velo', 12: 'casier', 15: 'croix', 13: 'croix'}
@@ -187,22 +192,23 @@ def carte(rnd, peinte=False):
         y = k * MH / 4; o += t(14, y + MH / 8 + 6, str(k + 1), 18, '#9A9488', D, 700, 'middle')
         if k: o += f'<line x1="0" y1="{y:.0f}" x2="{MW}" y2="{y:.0f}" stroke="#9A9488" stroke-width="1" stroke-dasharray="4 10" opacity="0.6"/>'
     # le nord, l'échelle
-    o += (f'<g transform="translate(1790 75) rotate(-35)"><circle r="34" fill="#fff" stroke="#555" stroke-width="2.5"/><path d="M 0 -26 L 10 8 L 0 2 L -10 8 Z" fill="#333"/></g>'
-          + t(1790, 132, 'N', 20, '#333', D, 700, 'middle', 'transform="rotate(-35 1790 75)"'))
-    o += (f'<g transform="translate(1590 735)"><rect width="78" height="9" fill="#333"/><rect x="78" width="78" height="9" fill="#fff" stroke="#333" stroke-width="2"/>'
+    if not recadree: o += (f'<g transform="translate(1790 75) rotate(-35)"><circle r="34" fill="#fff" stroke="#555" stroke-width="2.5"/><path d="M 0 -26 L 10 8 L 0 2 L -10 8 Z" fill="#333"/></g>'
+          + t(1790, 31, 'N', 20, '#333', D, 700, 'middle', 'transform="rotate(-35 1790 75)"'))
+    if not recadree: o += (f'<g transform="translate(1590 735)"><rect width="78" height="9" fill="#333"/><rect x="78" width="78" height="9" fill="#fff" stroke="#333" stroke-width="2"/>'
           + t(0, -8, '0', 15, '#333', HN, 600, 'middle') + t(78, -8, '50', 15, '#333', HN, 600, 'middle') + t(156, -8, '100 m', 15, '#333', HN, 600, 'middle') + '</g>')
     return (f'<defs><clipPath id="riv"><path d="{RIVIERE}" fill="none" stroke="#000" stroke-width="64"/></clipPath>'
             f'<clipPath id="cadre"><rect width="{MW}" height="{MH}"/></clipPath></defs><g clip-path="url(#cadre)">{o}</g>')
 
-def index_lieux(w=700):
-    o = f'<rect width="{w}" height="760" fill="#FFFFFF"/>' + t(24, 40, 'Index', 32, MARINE, D, 700)
+def index_lieux(w=700, garde=None, h=760):
+    """L'index des lieux ; garde : les numéros à garder (ceux que la carte montre)."""
+    o = f'<rect width="{w}" height="{h}" fill="#FFFFFF"/>' + t(24, 40, 'Index', 32, MARINE, D, 700)
     o += t(w - 24, 40, 'grid · walking time from Exit 4', 15, '#777', HN, 500, 'end')
     y = 78
     for g, titre, c in GROUPES:
         o += f'<rect x="16" y="{y - 21}" width="{w - 32}" height="29" fill="{c}"/>' + t(30, y, titre, 19, '#fff', D, 700)
         y += 30
         for n, _, _, nom, gg, det in LIEUX:
-            if gg != g: continue
+            if gg != g or (garde is not None and n not in garde): continue
             o += f'<circle cx="38" cy="{y - 6}" r="11" fill="{c}"/>' + t(38, y - 0.5, str(n), 13, '#fff', D, 700, 'middle')
             o += t(60, y, nom, 17, '#1F1F1F', HN, 500) + t(w - 24, y, det, 15, '#666', HN, 500, 'end')
             y += 21.5
@@ -234,6 +240,65 @@ def plan_moderne(graine=7):
     xi = 20 + MW * k + 14
     o += f'<g transform="translate({xi:.1f} 118) scale({k})">{index_lieux((W - 16 - xi) / k)}</g>'
     o += pied(832)
+    return o
+
+# ── le plan compact (le prototype du 09/12) : la carte recadrée autour de la station, l'index de ses seuls lieux
+WC, HC = 1250, 925                                            # l'image visible du plan compact, dans son cadre (mm)
+CX0, CX1 = 736, 1620                                          # le recadrage de la carte (en x, toute sa hauteur)
+
+def entete_compacte(w):
+    o = f'<rect width="{w}" height="120" fill="{MARINE}"/>'
+    o += pastille(70, 60, 'H', '07', HOTARU, 40) + pastille(166, 60, 'K', '12', KAIGAN, 40)
+    o += t(232, 78, 'Hakoniwa Station', 60, '#fff', D, 700) + t(770, 78, 'Area Map', 46, '#BFD0E8', AV, 500)
+    o += f'<rect x="{w - 230}" y="22" width="190" height="76" rx="8" fill="{JAUNE}"/>' + t(w - 135, 77, 'Exit 4', 44, '#1A1A1A', D, 700, 'middle')
+    return o
+
+def plan_compact(graine=7):
+    rnd = random.Random(graine)
+    k, e, s = 0.95, 106 / 120, 0.78                               # la carte, le bandeau, l'index
+    mw, mh = (CX1 - CX0) * k, MH * k
+    o = f'<rect width="{WC}" height="{HC}" fill="#FFFFFF"/><g transform="scale({e:.4f})">{entete_compacte(WC / e)}</g>'
+    o += (f'<svg x="20" y="118" width="{mw:.1f}" height="{mh:.1f}" viewBox="{CX0} 0 {CX1 - CX0} {MH}">{carte(rnd, recadree=True)}'
+          # le nord et l'échelle, que le recadrage a laissés dehors
+          f'<g transform="translate({CX1 - 70} 70) rotate(-35)"><circle r="30" fill="#fff" stroke="#555" stroke-width="2.5"/><path d="M 0 -23 L 9 7 L 0 2 L -9 7 Z" fill="#333"/></g>'
+          + t(CX1 - 70, 30, 'N', 18, '#333', D, 700, 'middle', f'transform="rotate(-35 {CX1 - 70} 70)"')
+          + f'<g transform="translate({CX1 - 190} 735)"><rect width="78" height="9" fill="#333"/><rect x="78" width="78" height="9" fill="#fff" stroke="#333" stroke-width="2"/>'
+          + t(0, -8, '0', 15, '#333', HN, 600, 'middle') + t(78, -8, '50', 15, '#333', HN, 600, 'middle') + t(156, -8, '100 m', 15, '#333', HN, 600, 'middle') + '</g>'
+          f'<rect x="{CX0}" width="{CX1 - CX0}" height="{MH}" fill="none" stroke="#B9B2A4" stroke-width="3"/></svg>')
+    garde = {n for n, x, y, *_ in LIEUX if CX0 + 20 < x < CX1 - 20}
+    xi = 20 + mw + 14
+    wi = (WC - 16 - xi) / s
+    o += f'<g transform="translate({xi:.1f} 118) scale({s})">{index_lieux(wi, garde, mh / s)}'
+    y = 78 + sum(43 + 21.5 * sum(1 for n, *_, g2, _ in LIEUX if g2 == g and n in garde) for g, _, _ in GROUPES) + 14
+    o += f'<rect x="16" y="{y - 21}" width="{wi - 32}" height="29" fill="#1A1A1A"/>' + t(30, y, 'Station exits', 19, '#fff', D, 700)
+    y += 34
+    for n, lieux in ((1, 'Ward Branch Office · Hakoniwa Park'), (2, 'Police box · Elevator'), (3, 'Hakoniwa Realty · Coin lockers'),
+                     (4, 'Sora Arcade · Kissa Akane'), (5, 'Taxi · Bus · Elevator'), (6, 'Izakaya Torimaru · School')):
+        o += (f'<rect x="26" y="{y - 19}" width="26" height="26" rx="3" fill="{JAUNE}" stroke="{ROUGE if n == 4 else "#1A1A1A"}" stroke-width="{3 if n == 4 else 1.5}"/>'
+              + t(39, y + 0.5, str(n), 18, '#1A1A1A', D, 700, 'middle') + t(64, y, lieux, 17, '#1F1F1F', HN, 500))
+        y += 27
+    o += '</g>'
+    y0 = 118 + mh + 8
+    o += f'<rect y="{y0:.1f}" width="{WC}" height="{HC - y0:.1f}" fill="#EEF1F5"/>'
+    o += t(20, y0 + 32, 'The top of this map is the direction you are facing.', 19, '#33415C', HN, 600)
+    o += t(WC - 20, y0 + 32, 'Hakoniwa Ward · City Transport Bureau · H07-4-02', 15, '#6B7690', HN, 500, 'end')
+    return o
+
+def socle_compact(w=1250, h=910):
+    """La face basse du totem compact (le prototype C du 09/12) : le nom de la station, la sortie, les services."""
+    o = f'<rect width="{w}" height="{h}" fill="#2B2F35"/><rect width="{w}" height="12" fill="{HOTARU}"/>'
+    o += pastille(80, 112, 'H', '07', HOTARU, 44) + pastille(186, 112, 'K', '12', KAIGAN, 44)
+    o += t(256, 136, 'Hakoniwa Station', 66, '#F4F4F2', D, 700)
+    o += t(256, 186, 'Hotaru Line · Kaigan Line', 30, '#A9B2BE', HN, 500)
+    o += f'<rect x="{w - 290}" y="62" width="230" height="100" rx="10" fill="{JAUNE}"/>' + t(w - 175, 134, 'Exit 4', 60, '#1A1A1A', D, 700, 'middle')
+    o += f'<rect x="60" y="248" width="{w - 120}" height="2" fill="#4A5059"/>'
+    for k, (ic, lab) in enumerate((('ascenseur', 'Elevator · Exits 2, 5'), ('toilettes', 'Toilets · inside the gates'),
+                                    ('casier', 'Coin lockers · Exit 3'), ('bus', 'Bus · Hakoniwa-dori'), ('taxi', 'Taxi · Exit 5'),
+                                    ('velo', 'Cycle parking · Exit 4'))):
+        x, y = 110 + (k % 2) * 560, 340 + (k // 2) * 140
+        o += icone(ic, x, y, '#E9ECEF', 2.0) + t(x + 58, y + 11, lab, 30, '#C9CED5', HN, 500)
+    o += f'<rect x="60" y="{h - 110}" width="{w - 120}" height="2" fill="#4A5059"/>'
+    o += t(60, h - 58, 'Hakoniwa Ward · City Transport Bureau', 26, '#7E8792', HN, 500)
     return o
 
 def socle(w=2370, h=1050):
@@ -321,13 +386,14 @@ def plan_peint(graine=11):
     return f'<defs>{defs}</defs><rect width="{W}" height="{H}" fill="#C9C3B5"/><g filter="url(#pu)"><g filter="url(#pp)">{o}</g></g>'
 
 FACES = {
-    'A': [('carte', W, H, plan_moderne())],
+    'A': [('carte', W, H, plan_moderne()), ('carte_compacte', WC, HC, plan_compact()), ('socle_compact', 1250, 910, socle_compact())],
     'B': [('carte', W, H, plan_moderne()), ('socle', 2370, 1050, socle())],
     'C': [('carte', W, H, plan_peint())],
 }
 
 if __name__ == '__main__':
     for v, fs in FACES.items():
+        if len(sys.argv) > 1 and v not in sys.argv[1:]: continue
         out = RACINE / 'ville/textures/plan_quartier' / v; out.mkdir(parents=True, exist_ok=True)
         corps = ''.join(face(n, w, h, c) for n, w, h, c in fs)
         page = ('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;display:flex;gap:20px;width:max-content;align-items:flex-start}</style></head><body>'
