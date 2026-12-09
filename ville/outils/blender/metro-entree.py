@@ -65,7 +65,7 @@ boite('trottoir', -40, 40, BORDURE + 0.18, 16, -0.2, TROTTOIR, SOL, 'sol')      
 boite('bordure', -40, 40, BORDURE, BORDURE + 0.18, -0.2, TROTTOIR, GRIS_C, 'sol')
 # le trottoir (ville/outils/blender/trottoir.py) : A comme la référence (granit 60 × 60, bordure de granit, avaloirs), B le trottoir
 # de Tokyo (pavés, bandes podotactiles jaunes, plaques), C le vieux trottoir (dalles de béton 30 × 30, reprises) ; gris : le bloc
-TROTTOIR_V = ARGS.get('trottoir', 'gris')
+TROTTOIR_V = ARGS.get('trottoir', 'A')                          # A retenu le 09/12, sans bande podotactile
 if TROTTOIR_V != 'gris':
     for n in ('trottoir', 'bordure'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
     boite('trottoir_lit', -16.0, 18.0, BORDURE + 0.18, 16, -0.2, TROTTOIR - 0.03, GRIS_F, 'sol')   # sous les dalles

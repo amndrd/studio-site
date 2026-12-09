@@ -14,6 +14,7 @@
 #      reprise au bitume ; la bordure de béton écornée ; un regard de fonte rectangulaire.
 # Repère de la scène : x vers la droite, y vers la façade (y = 12), z vers le haut ; la route à z = 0, le trottoir à z = 0,15.
 # usage : import trottoir ; trottoir.trottoir('A', coll, bordure=6.97, z=0.15, facade=12.0)
+# Retenu le 09/12 : A, le granit comme la référence (le défaut de la scène), sans bande podotactile ; B et C restent dans le kit.
 # Rendus du 09/12, en animé : ville/scenes/1-entree-du-metro/rendus/23-trottoir (metro-entree.py trottoir=A|B|C couches=oui,
 # puis rendu_2d.py styles=1) ; la planche : pages/23-trottoir (ville/outils/page_trottoir.py).
 import bpy, bmesh, math, os, random, sys
