@@ -7,6 +7,7 @@
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 #         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
 #         [descente=D|A|B|C|gris : la descente derrière les portiques, D retenue le 09/12 ; vues descente,descente_bas]
+#         [quai=gris : le quai du métro au pied de la descente D (scène 5) ; vues quai_reference,quai_arrivee]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -356,7 +357,12 @@ if DESCENTE != 'gris':
         bpy.data.objects.remove(o, do_unlink=True)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import descente, murs
     murs.FIN_ENTREE[0] = descente.Y0
-    Y_FIN_DESCENTE = descente.descente(DESCENTE, col('descente'))
+    QUAI = ARGS.get('quai', 'non')                              # gris : les volumes du quai (scène 5) ; le bas de la descente s'ouvre
+    Y_FIN_DESCENTE = descente.descente(DESCENTE, col('descente'), ouvert=QUAI != 'non' and DESCENTE == 'D')
+    # ── le quai du métro (scène 5, référence 16 ; ville/outils/blender/quai.py), au pied de la descente D : son mur de gauche
+    # prolonge celui de la descente, la voie à droite ; le train arrive du fond, par la droite. gris : les volumes.
+    if QUAI != 'non' and DESCENTE == 'D':
+        import quai; quai.quai(QUAI, col('quai'))
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.
@@ -677,6 +683,20 @@ if 'descente_bas' in VUES:                                      # en bas, tourn�
     rend('30-descente-bas', RES, round(RES * 9 / 16))
     sc.camera = cam
     sc.camera = cam
+
+def sous_terre(oui):
+    """Les vues du quai : sous terre, ni ciel ni soleil (EEVEE laisse le ciel filtrer à travers le plafond) ; seules ses lampes."""
+    bg.inputs['Strength'].default_value = 0.0 if oui else 0.6; soleil.data.energy = 0.0 if oui else 5.0
+
+if 'quai_reference' in VUES:                                     # le quai, par la caméra de la référence 16 (au-dessus de la voie)
+    sc.camera = quai.camera_reference(); sous_terre(True)
+    rend('40-quai-reference', RES, round(RES * 414 / 736))
+    sc.camera = cam; sous_terre(False)
+
+if 'quai_arrivee' in VUES:                                       # au pied de l'escalier : le quai s'ouvre, la voie à droite
+    sc.camera = quai.camera_arrivee(); sous_terre(True)
+    rend('41-quai-arrivee', RES, round(RES * 9 / 16))
+    sc.camera = cam; sous_terre(False)
 
 if SAVE:
     bpy.ops.wm.save_as_mainfile(filepath=SAVE)

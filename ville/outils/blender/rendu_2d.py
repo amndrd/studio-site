@@ -13,7 +13,8 @@ import numpy as np
 from mathutils import Vector
 
 AOVS = (('propre', 'COLOR'), ('ident', 'VALUE'), ('metal', 'VALUE'), ('pinceau', 'VALUE'), ('tache', 'VALUE'), ('texte', 'VALUE'),
-        ('abri', 'VALUE'))                                   # abri : l'intérieur (la descente du métro), éclairé par ses lampes
+        ('abri', 'VALUE'), ('reel', 'VALUE'))                # abri : l'intérieur (la descente du métro), éclairé par ses lampes ;
+                                                             # reel : l'intérieur éclairé par de vraies lampes (le quai : ses ombres)
 PASSES = ('Image', 'DiffDir', 'DiffCol', 'GlossDir', 'GlossCol', 'Emit', 'Env', 'Shadow', 'AO', 'Normal', 'Position',
           'Depth', 'Transp') + tuple(a for a, _ in AOVS)
 
@@ -115,6 +116,8 @@ def preparer(sc):
         _aov(nt, 'tache', _bruit(nt, tc, 1.6, (1.0, 1.0, 1.0), 3.0))        # de grandes taches, pour varier les aplats
         ab = nt.nodes.new('ShaderNodeAttribute'); ab.attribute_type = 'OBJECT'; ab.attribute_name = 'abri'
         _aov(nt, 'abri', ab.outputs['Fac'])                                  # la propriété « abri » de l'objet (0 dehors)
+        rl = nt.nodes.new('ShaderNodeAttribute'); rl.attribute_type = 'OBJECT'; rl.attribute_name = 'reel'
+        _aov(nt, 'reel', rl.outputs['Fac'])                                  # la propriété « reel » : éclairé par de vraies lampes
 
 def couches(sc, dossier):
     """Branche une sortie EXR par couche dans le compositeur ; le prochain rendu les écrit dans ce dossier."""
@@ -137,7 +140,9 @@ def couches(sc, dossier):
                    'camera': {'matrice': [list(r) for r in cam.matrix_world], 'focale': cam.data.lens,
                               'capteur': cam.data.sensor_width, 'decalage': [cam.data.shift_x, cam.data.shift_y]},
                    # l'abri (la descente) : ses lampes (des segments lumineux) et où il commence
-                   'lampes': json.loads(sc.get('lampes_abri', '[]')), 'abri_rampe': list(sc.get('abri_rampe', [0.0, 0.0]))}, f)
+                   'lampes': json.loads(sc.get('lampes_abri', '[]')), 'abri_rampe': list(sc.get('abri_rampe', [0.0, 0.0])),
+                   # la pénombre, par tronçons le long de y (le quai : plus sombre et plus froide que la descente)
+                   'ambiants': json.loads(sc.get('abri_ambiants', '[]')), 'gain_reel': sc.get('abri_gain_reel', 1.0)}, f)
 
 # ───────────────────────── 2. les styles ─────────────────────────
 def lire(dossier, nom):
@@ -238,12 +243,16 @@ def kuwahara(img, r):
 # ── les couches d'une vue, et ce qu'on en tire ──
 class Vue:
     def __init__(self, D):
-        c = {p: lire(D, p) for p in PASSES if p != 'abri'}
+        c = {p: lire(D, p) for p in PASSES if p not in ('abri', 'reel')}
         sol = json.load(open(os.path.join(D, 'soleil.json')))
         try: self.abri = lire(D, 'abri')[..., 0]                                # (les couches d'avant le 09/12 n'en ont pas)
         except StopIteration: self.abri = None
+        try: self.reel = lire(D, 'reel')[..., 0]                                # (les couches d'avant le 10/12 n'en ont pas)
+        except StopIteration: self.reel = None
+        self.gain_reel = sol.get('gain_reel', 1.0)
         self.pos = c['Position'][..., :3]
         self.lampes = sol.get('lampes', []); self.abri_rampe = sol.get('abri_rampe', [0.0, 0.0])
+        self.ambiants = sol.get('ambiants', [])
         self.h, self.w = c['Depth'].shape[:2]
         self.N = c['Normal'][..., :3]; self.Z = c['Depth'][..., 0]
         self.fond = (self.Z > 250)                                               # le ciel, le bout du couloir
@@ -254,6 +263,7 @@ class Vue:
         self.AO = c['AO'][..., 0]
         self.P = srgb(c['propre'][..., :3])                                     # la couleur propre, à l'affichage
         self.S = srgb(c['DiffCol'][..., :3])                                    # la couleur salie
+        self.S_lin = c['DiffCol'][..., :3]
         lp, ls = lum(self.P), lum(self.S)
         self.sale = np.clip((lp - ls) / np.maximum(lp, 0.06), 0, 1)              # la crasse, de 0 à 1
         E = c['Emit'][..., :3]; self.E = E; self.wE = lisse(0.04, 0.3, lum(E))   # ce qui éclaire
@@ -344,22 +354,39 @@ def abri(v, a, c, sol, ambiant=(0.11, 0.14, 0.26), chaud=(1.0, 0.95, 0.86)):
     """L'intérieur (la descente du métro) : le ciel n'y entre pas. Une pénombre bleu nuit, et la lumière de ses lampes, calculée
     pour chaque point d'après sa position et sa normale (des segments lumineux, sans ombre portée : le couloir est simple).
     Fondu à l'entrée sur abri_rampe (en y) ; le soleil qui y entre garde sa place."""
-    if v.abri is None or not v.lampes: return c
+    if v.abri is None or (not v.lampes and v.reel is None): return c
     y0, y1 = v.abri_rampe
     k = np.clip(v.abri, 0, 1) * (lisse(y0, y1, v.pos[..., 1]) if y1 > y0 else 1.0) * (1 - sol)
     idx = np.nonzero(k > 0.005)
     if not idx[0].size: return c
-    p = v.pos[idx]; n = v.N[idx]; E = np.zeros(p.shape[0], np.float32)
-    for a_, b_, nl, force, _ in v.lampes:
+    p = v.pos[idx]; n = v.N[idx]; E = np.zeros(p.shape[0], np.float32); E3 = np.zeros(p.shape, np.float32)
+    for lampe in v.lampes:                                       # (a, b, normale, force, couleur[, propre]) : une lampe « propre »
+        a_, b_, nl, force, coul = lampe[:5]                       # garde sa couleur (le quai, froid) ; les autres prennent le chaud
+        propre = len(lampe) > 5 and lampe[5]
         a_, b_, nl = np.array(a_, np.float32), np.array(b_, np.float32), np.array(nl, np.float32)
         m = max(2, int(np.linalg.norm(b_ - a_) / 0.25) + 1)
+        e = np.zeros(p.shape[0], np.float32)
         for t in np.linspace(0, 1, m):
             s_ = a_ + (b_ - a_) * t; d = s_ - p; d2 = np.sum(d * d, -1); dl = d / np.sqrt(d2)[..., None]
             lob = 0.25 + 0.75 * np.clip(-np.sum(dl * nl, -1), 0, 1)                    # la réglette éclaire surtout vers le bas
-            E += force / m * np.clip(np.sum(n * dl, -1), 0, 1) * lob / (d2 + 0.25)
+            e += force / m * np.clip(np.sum(n * dl, -1), 0, 1) * lob / (d2 + 0.25)
+        if propre: E3 += e[..., None] * couleur(*coul)
+        else: E += e
     E = 2.0 * E / (1 + 0.5 * E)                                                        # (les abords des lampes ne brûlent pas)
+    E3 = 2.0 * E3 / (1 + 0.5 * E3)
     ao = lisse(0.25, 0.95, v.AO[idx])[..., None]
-    dedans = a[idx] * (couleur(*ambiant) * (0.55 + 0.45 * ao) + E[..., None] * couleur(*chaud))
+    if v.ambiants:                                               # la pénombre selon y (des paliers, fondus de l'un à l'autre)
+        ys_ = [y for y, _ in v.ambiants]
+        amb = np.stack([np.interp(p[:, 1], ys_, [c_[i] for _, c_ in v.ambiants]) for i in range(3)], -1).astype(np.float32)
+    else:
+        amb = couleur(*ambiant)
+    lumiere = E[..., None] * couleur(*chaud) + E3
+    if v.reel is not None:                                       # les vraies lampes (le quai) : leur lumière directe, avec ses ombres
+        r = np.clip(v.reel[idx], 0, 1)[..., None]                # (la lumière directe divisée par la couleur du matériau)
+        irr = v.diff[idx] / np.maximum(v.S_lin[idx], 0.02) * v.gain_reel
+        irr = 2.0 * irr / (1 + 0.5 * irr)
+        lumiere = lumiere * (1 - r) + irr * r
+    dedans = a[idx] * (amb * (0.55 + 0.45 * ao) + lumiere)
     c = c.copy(); c[idx] = mel(c[idx], dedans, k[idx][..., None])
     return c
 
@@ -383,6 +410,7 @@ def style_1(v):
     a = mel(v.P, v.S, 0.55)                                                    # la matière gardée, adoucie
     a = mel(a, flou(a, 2), 0.5)                                                 # (le grain du bruit devient une tache)
     sol = lisse(0.05, 0.10, v.K)
+    if v.reel is not None: sol = sol * (1 - np.clip(v.reel, 0, 1))              # (sous terre, pas de soleil : ses lampes)
     clair = couleur(1.02, 0.86, 0.64) * (1.06 + 0.16 * v.ndl)[..., None]
     ombre = ambiance(v, couleur(0.66, 0.74, 0.98), couleur(0.76, 0.62, 0.62), k_ao=0.38)
     c = a * mel(ombre, clair, sol)

@@ -304,7 +304,8 @@ def plafond_de(cf):
     return pts
 
 # ── l'ensemble ──
-def descente(var, coll, graine=11):
+def descente(var, coll, graine=11, ouvert=False):
+    """ouvert : le bas s'ouvre sur le quai (quai.py) ; ni mur du fond, ni couloir à droite, ni panneau des quais."""
     rng = random.Random(graine); M = mats(var); cf = config(var); P = cf['P']; L = Lot()
     LAMPES.clear()
     Y_FIN = P.y; Z_BAS = P.z
@@ -312,18 +313,18 @@ def descente(var, coll, graine=11):
     # les deux murs le long de la descente : le soubassement, puis les panneaux jusqu'au plafond
     plinthe = decale(nez, cf['plinthe'])
     haut_mur = [(y, interp(pl, y) if 'plafond' in cf else z) for y, z in pl]          # (C : les sauts du plafond par marches)
-    ouv = (Y_FIN - 2.6, Y_FIN - 0.4, Z_BAS, Z_BAS + 2.5)                              # le couloir des quais, à droite en bas
+    ouv = None if ouvert else (Y_FIN - 2.6, Y_FIN - 0.4, Z_BAS, Z_BAS + 2.5)          # le couloir des quais, à droite en bas
     frise = None
     if var == 'B':
         def frise(u, z):
             n0 = interp(nez, u)
             return M['frise'] if n0 + 1.36 <= z <= n0 + 1.56 else None
     for P_ in (Plan('G', XG), Plan('D', XD)):
-        morceaux = [(Y0, Y_FIN)] if P_.sorte == 'G' else [(Y0, ouv[0]), (ouv[0], ouv[1]), (ouv[1], Y_FIN)]
+        morceaux = [(Y0, Y_FIN)] if P_.sorte == 'G' or not ouv else [(Y0, ouv[0]), (ouv[0], ouv[1]), (ouv[1], Y_FIN)]
         for a, b in morceaux:
-            ouvert = P_.sorte == 'D' and a == ouv[0]
-            bas = [(a, ouv[3])] + [(b, ouv[3])] if ouvert else [p for p in plinthe if a < p[0] < b]
-            if not ouvert:
+            trou = bool(ouv) and P_.sorte == 'D' and a == ouv[0]
+            bas = [(a, ouv[3])] + [(b, ouv[3])] if trou else [p for p in plinthe if a < p[0] < b]
+            if not trou:
                 bas = [(a, interp(plinthe, a))] + bas + [(b, interp(plinthe, b))]
             haut = [(a, interp(haut_mur, a))] + [p for p in haut_mur if a < p[0] < b] + [(b, interp(haut_mur, b))]
             if 'plateaux' in cf:                                         # C : le mur monte jusqu'au plateau qui le couvre
@@ -334,7 +335,7 @@ def descente(var, coll, graine=11):
             paroi(L, P_, a, b, bas, haut, M['panneau'], M['joint'], cf['W'], cf['H'], cf['j'], Y0, -10.0, rng, couleur=frise)
         # le soubassement (sur la longueur, sauf l'ouverture) : entre le sol (marche par marche) et la ligne de la plinthe
         for ya, yb, za, zb in P.morceaux():
-            if P_.sorte == 'D' and ya < ouv[1] and yb > ouv[0]:
+            if ouv and P_.sorte == 'D' and ya < ouv[1] and yb > ouv[0]:
                 for c, d in ((ya, min(yb, ouv[0])), (max(ya, ouv[1]), yb)):
                     if d - c > 0.004:
                         zc = za + (zb - za) * (c - ya) / (yb - ya); zd = za + (zb - za) * (d - ya) / (yb - ya)
@@ -345,15 +346,16 @@ def descente(var, coll, graine=11):
                                     P_.pt(ya, interp(plinthe, ya), 0.0)], Vector(P_.n) * 0.010)
         # la coque derrière (elle ferme le volume)
         x0, x1 = (XG - 0.40, XG - 0.006) if P_.sorte == 'G' else (XD + 0.006, XD + 0.40)
-        for a, b, z0_, z1_ in ([(Y0, Y_FIN + 0.4, Z_BAS - 0.6, 3.2)] if P_.sorte == 'G' else
+        for a, b, z0_, z1_ in ([(Y0, Y_FIN + (0.4 if P_.sorte == 'G' else 0.0), Z_BAS - 0.6, 3.2)] if P_.sorte == 'G' or not ouv else
                                [(Y0, ouv[0], Z_BAS - 0.6, 3.2), (ouv[0], ouv[1], ouv[3], 3.2), (ouv[1], Y_FIN + 0.4, Z_BAS - 0.6, 3.2)]):
             L.boite(M['coque'], x0, x1, a, b, z0_, z1_)
-    # le mur du fond
+    # le mur du fond (sauf quand le bas s'ouvre sur le quai)
     F = Plan('F', Y_FIN); zf = interp(pl, Y_FIN - 0.01)
-    paroi(L, F, XG, XD, [(XG, Z_BAS + cf['plinthe']), (XD, Z_BAS + cf['plinthe'])], [(XG, zf), (XD, zf)], M['panneau'], M['joint'],
+    if not ouvert: paroi(L, F, XG, XD, [(XG, Z_BAS + cf['plinthe']), (XD, Z_BAS + cf['plinthe'])], [(XG, zf), (XD, zf)], M['panneau'], M['joint'],
           cf['W'], cf['H'], cf['j'], XG, -10.0, rng)
-    L.prisme(M['plinthe'], [F.pt(XG, Z_BAS), F.pt(XD, Z_BAS), F.pt(XD, Z_BAS + cf['plinthe']), F.pt(XG, Z_BAS + cf['plinthe'])], (0, -0.010, 0))
-    L.boite(M['coque'], XG - 0.4, XD + 0.4, Y_FIN + 0.006, Y_FIN + 0.4, Z_BAS - 0.6, 3.2)
+    if not ouvert:
+        L.prisme(M['plinthe'], [F.pt(XG, Z_BAS), F.pt(XD, Z_BAS), F.pt(XD, Z_BAS + cf['plinthe']), F.pt(XG, Z_BAS + cf['plinthe'])], (0, -0.010, 0))
+        L.boite(M['coque'], XG - 0.4, XD + 0.4, Y_FIN + 0.006, Y_FIN + 0.4, Z_BAS - 0.6, 3.2)
     # le sol : les plats et les rampes en dalles, les marches (le giron, son nez antidérapant, la masse dessous)
     for i_, sg in enumerate(P.seg):
         if sg[0] in ('plat', 'rampe'):
@@ -392,9 +394,9 @@ def descente(var, coll, graine=11):
             if sg[0] == 'volee':
                 for x in _rangee(): podo(L, M['jaune'], x, sg[1] - 0.6, P.sol, 'plots'); podo(L, M['jaune'], x, sg[2] + 0.3, P.sol, 'plots')
     # le couloir des quais, à droite en bas
-    _couloir(L, M, ouv, rng)
+    if ouv: _couloir(L, M, ouv, rng)
     objs = L.objets(coll, f'descente_{var}')
-    _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf)
+    _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf, quais=not ouvert)
     for o in coll.all_objects: o['abri'] = 1.0
     sc = bpy.context.scene
     sc['lampes_abri'] = json.dumps(LAMPES); sc['abri_rampe'] = [Y0, Y0 + 1.6]
@@ -498,7 +500,7 @@ def _mains_courantes(L, M, P, nez, cf, Y_FIN, ouv):
     r = 0.019
     for cote, x in (('G', XG + 0.065), ('D', XD - 0.065)):
         xm = XG if cote == 'G' else XD
-        ys, ye = Y0 + 0.45, (Y_FIN - 0.45 if cote == 'G' else ouv[0] - 0.25)
+        ys, ye = Y0 + 0.45, (Y_FIN - 0.45 if cote == 'G' or not ouv else ouv[0] - 0.25)
         for hh in (0.85, 0.65):
             pts = [(xm, ys, interp(nez, ys) + hh)] + [(x, ys + 0.06, interp(nez, ys) + hh)]
             pts += [(x, y, z + hh) for y, z in nez if ys + 0.06 < y < ye - 0.06]
@@ -543,13 +545,13 @@ def _couloir(L, M, ouv, rng):
     for a, b, c, d in ((ya - 0.05, ya, z0, z1), (yb, yb + 0.05, z0, z1), (ya - 0.05, yb + 0.05, z1, z1 + 0.05)):   # le cadre
         L.boite(M['inox'], XD - 0.012, XD - 0.001, a, b, c, d)                                 # (posé devant le mur)
 
-def _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf):
+def _panneaux(var, coll, P, nez, pl, Y_FIN, Z_BAS, cf, quais=True):
     """Les caissons lumineux (panneaux.py, les faces de ville/textures/descente/A)."""
     ancien = panneaux.TEXTURES; panneaux.TEXTURES = TEXTURES
     m = panneaux.mats('A')
     # le panneau des quais, sur le mur du fond, du côté du couloir de droite (sa flèche y mène)
     z1 = min(interp(pl, Y_FIN - 0.01) - 0.20, Z_BAS + 3.10); z0 = z1 - 0.62      # (sous un plafond haut : à hauteur d'yeux)
-    panneaux.caisson('A', 'quais', XD - 2.75, XD - 0.35, Y_FIN - 0.09, z0, z1, coll, m, ep=0.085, c=0.03, eclat=1.0)
+    if quais: panneaux.caisson('A', 'quais', XD - 2.75, XD - 0.35, Y_FIN - 0.09, z0, z1, coll, m, ep=0.085, c=0.03, eclat=1.0)
     # « Exit 4 » pour qui remonte : suspendu au-dessus de la dernière marche, sur la moitié gauche, tourné vers le bas (+y)
     vol = [sg for sg in P.seg if sg[0] == 'volee'] or [None]
     y_s = (vol[-1][2] + 0.35) if vol[-1] else Y_FIN - 2.0
