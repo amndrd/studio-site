@@ -20,6 +20,8 @@
 #   pose='niche'   la même, encastrée : sa lèvre au nu du parement, un cadre d'aluminium couvre la coupe du parement ;
 #   pose='totem'   un totem double face de 1,32 × 2,27 m, debout sur le trottoir devant l'angle, à 30 cm de la façade, tourné
 #                  vers l'entrée (où la référence met le plan) : le plan compact en haut, le nom de la station et les services en bas.
+# Retenu le 09/12 : pose='centre' (le défaut), le plan compact centré sur le mur de l'entrée. 'mur', 'niche', 'totem' et 'pieds'
+# restent dans le kit ; les poses compactes ne font que A.
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -143,7 +145,7 @@ def totem(G, M, coll, racine, z_sol):
                       (sens,), coll, racine)
     G.boite(M['alu'], x0 - 0.004, x1 + 0.004, y0 - 0.004, y1 + 0.004, zh, zh + 0.014)   # le chapeau
 
-def plan_quartier(var, coll, z_sol=0.15, pose='mur'):
+def plan_quartier(var, coll, z_sol=0.15, pose='centre'):
     """pose : 'pieds', où la référence le met (1,08 m devant l'angle, A sur deux pieds) ; 'mur', le même panneau reculé dans
     l'entrée, à plat contre son mur dès l'angle (A sur quatre entretoises, sans pieds)."""
     M = mats(var); G = G4()

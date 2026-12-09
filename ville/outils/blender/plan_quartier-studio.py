@@ -1,5 +1,5 @@
-# La ville, le kit : le plan du quartier au studio, à sa place de la scène : contre le mur de l'entrée (x = −2,92) dès l'angle de
-# la façade (y = 12), le trottoir qui entre sous l'auvent.
+# La ville, le kit : le plan du quartier au studio, à sa place de la scène : le plan compact centré sur le mur de l'entrée
+# (x = −2,92), de y = 12,29 à 13,61, entre l'angle de la façade (y = 12) et l'avant des portiques ; le trottoir qui entre sous l'auvent.
 # usage : Blender -b --factory-startup -P plan_quartier-studio.py -- out=<dossier> [variantes=A] [vues=face,biais,detail]
 #         [res=1600] [samples=96]
 import bpy, math, sys, os
@@ -28,9 +28,9 @@ def lumiere(nom, pos, energie, couleur, cible, taille):
     l = bpy.data.lights.new(nom, 'AREA'); l.energy = energie; l.color = couleur; l.size = taille
     o = bpy.data.objects.new(nom, l); studio.objects.link(o); o.location = pos
     o.rotation_euler = (Vector(cible) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
-lumiere('cle', (0.2, 10.5, 3.2), 110, (1.0, 0.95, 0.9), (-2.85, 13.2, 1.7), 4.0)
-lumiere('remplissage', (-1.0, 15.9, 2.2), 35, (0.9, 0.95, 1.0), (-2.85, 13.2, 1.7), 3.0)
-lumiere('haut', (-1.6, 12.6, 2.95), 22, (0.95, 0.97, 1.0), (-2.85, 13.2, 1.6), 2.0)
+lumiere('cle', (0.2, 10.2, 3.2), 110, (1.0, 0.95, 0.9), (-2.85, 12.95, 1.7), 4.0)
+lumiere('remplissage', (-1.0, 15.6, 2.2), 35, (0.9, 0.95, 1.0), (-2.85, 12.95, 1.7), 3.0)
+lumiere('haut', (-1.6, 12.35, 2.95), 22, (0.95, 0.97, 1.0), (-2.85, 12.95, 1.6), 2.0)
 w = sc.world or bpy.data.worlds.new('monde'); sc.world = w; w.use_nodes = True
 bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
 bg.inputs['Color'].default_value = (0.02, 0.021, 0.023, 1); bg.inputs['Strength'].default_value = 1.0
@@ -46,9 +46,9 @@ sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium H
 sc.render.image_settings.file_format = 'PNG'
 
 VUESPEC = {   # caméra, cible, focale, portrait
-    'face': ((0.35, 13.25, 1.70), (-2.84, 13.25, 1.70), 24, False),        # de face, depuis l'entrée : le plan entier
+    'face': ((-0.6, 12.95, 1.70), (-2.84, 12.95, 1.70), 24, False),        # de face, depuis l'entrée : le plan entier, l'angle, les portiques
     'biais': ((-0.6, 8.2, 1.55), (-2.85, 13.0, 1.5), 26, False),          # depuis le trottoir, comme la scène
-    'detail': ((-1.75, 13.49, 1.75), (-2.84, 13.29, 1.68), 30, False),    # de près : la carte, vous êtes ici, le cadre
+    'detail': ((-1.85, 13.0, 1.82), (-2.84, 12.80, 1.74), 30, False),     # de près : la carte, vous êtes ici, le cadre
 }
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); studio.objects.link(cam); sc.camera = cam
 os.makedirs(OUT, exist_ok=True)
