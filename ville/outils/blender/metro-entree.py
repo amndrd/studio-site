@@ -4,6 +4,7 @@
 # focale 30 mm (capteur 36 mm), trottoir de 5 m, façade à 12 m de la caméra. Voir ville/scenes/1-entree-du-metro/mesures.md.
 # usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32] [couches=oui]
 #         [trottoir=A|B|C : le kit du trottoir ; vues trottoir,trottoir_entree pour le voir de près]
+#         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -75,6 +76,15 @@ if TROTTOIR_V != 'gris':
     trottoir.trottoir(TROTTOIR_V, col('trottoir'), bordure=BORDURE, z=TROTTOIR, facade=FACADE)
 for i in range(-8, 8):                                       # la ligne discontinue au milieu de la route
     boite(f'tiret_{i+8:02d}', i * 6.0, i * 6.0 + 3.0, 4.66, 4.80, 0, 0.005, BLANC, 'sol')
+# la route (ville/outils/blender/route.py) : A comme la référence (l'enrobé fin bleuté, les tirets courts), B la rue de Tokyo
+# (l'enrobé drainant, le caniveau en L, les marques cyclables), C la rue rapiécée ; gris : le bloc et les anciens tirets
+ROUTE_V = ARGS.get('route', 'gris')
+if ROUTE_V != 'gris':
+    bpy.data.objects.remove(bpy.data.objects['route'], do_unlink=True)
+    for o in [o for o in bpy.data.objects if o.name.startswith('tiret_')]: bpy.data.objects.remove(o, do_unlink=True)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import route, trottoir
+    trous = [(lo - 0.03, hi + 0.03, BORDURE - 0.39, BORDURE) for lo, hi in trottoir.AVALOIRS] if TROTTOIR_V == 'A' else []
+    route.route(ROUTE_V, col('route'), bordure=BORDURE, trous=trous)
 
 # ── l'immeuble de gauche ──
 boite('gauche_immeuble', -16, -2.92, FACADE, 22, TROTTOIR, 14)
@@ -547,6 +557,22 @@ if 'trottoir_entree' in VUES:                                   # depuis le trot
     d = Vector((0.6, 12.4, 0.3)) - c22.location; c22.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c22
     rend('22-trottoir-entree', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'route' in VUES:                                             # depuis le milieu de la route, le long de la voie vers l'entrée
+    bpy.ops.object.camera_add(location=(-4.2, 4.0, 1.5))
+    c23 = bpy.context.object; c23.data.lens = 24
+    d = Vector((0.6, 5.7, 0.0)) - c23.location; c23.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c23
+    rend('23-route', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'route_bordure' in VUES:                                      # bas, contre la bordure : le caniveau, l'avaloir de droite
+    bpy.ops.object.camera_add(location=(1.6, 5.75, 0.75))
+    c24 = bpy.context.object; c24.data.lens = 24
+    d = Vector((4.0, 6.85, 0.0)) - c24.location; c24.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c24
+    rend('24-route-bordure', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
