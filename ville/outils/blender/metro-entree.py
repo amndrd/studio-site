@@ -7,6 +7,7 @@
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 #         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
 #         [descente=A|B|C : la descente derrière les portiques ; vues descente,descente_bas]
+#         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -356,6 +357,13 @@ if DESCENTE != 'gris':
     murs.FIN_ENTREE[0] = descente.Y0
     Y_FIN_DESCENTE = descente.descente(DESCENTE, col('descente'))
 
+# ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
+# des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste
+RUE = ARGS.get('rue', 'non')                                    # non reste le défaut jusqu'au choix ; oui, ou sacs,chaise,...
+if RUE != 'non':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import rue
+    rue.rue(col('rue'), None if RUE == 'oui' else RUE.split(','))
+
 # ── les murs : la peau des façades et des murs de l'entrée, ses joints modelés (ville/outils/blender/murs.py) : A comme la
 # référence (des panneaux de ciment, l'ALC beige du bloc du métro, l'enduit blanc à droite), B le carrelage (nichōgake sur
 # granit), C le béton brut (banches et cônes ; la tôle à côtes à droite). Les volumes reculent de 3 cm derrière la peau.
@@ -634,6 +642,20 @@ if 'plan' in VUES:                                              # depuis le trot
     d = Vector((-2.9, 12.6, 1.5)) - c28.location; c28.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c28
     rend('28-plan-quartier', RES, round(RES * 0.5625))
+
+if 'rue_gauche' in VUES:                                        # depuis la chaussée, vers le pied du mur de gauche : sacs, chaise, poubelles
+    bpy.ops.object.camera_add(location=(-1.6, 5.6, 1.65))
+    cv = bpy.context.object; cv.data.lens = 24; sc.camera = cv
+    cv.rotation_euler = (Vector((-5.4, 11.6, 1.1)) - cv.location).to_track_quat('-Z', 'Y').to_euler()
+    rend('31-rue-gauche', RES, round(RES * 9 / 16))
+    sc.camera = cam
+
+if 'rue_droite' in VUES:                                        # depuis la chaussée, vers le rideau de droite : le range-vélos, l'horodateur
+    bpy.ops.object.camera_add(location=(2.4, 5.8, 1.65))
+    cv = bpy.context.object; cv.data.lens = 24; sc.camera = cv
+    cv.rotation_euler = (Vector((6.0, 11.6, 0.9)) - cv.location).to_track_quat('-Z', 'Y').to_euler()
+    rend('32-rue-droite', RES, round(RES * 9 / 16))
+    sc.camera = cam
 
 if 'descente' in VUES:                                          # derrière les portiques, en haut de la descente, vers le bas
     bpy.ops.object.camera_add(location=(1.15, 15.75, TROTTOIR + 1.55))

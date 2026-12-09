@@ -92,7 +92,8 @@ def preparer(sc):
         if not m.use_nodes or not m.users: continue
         nt = m.node_tree; b = _bsdf(m)
         if b is None: continue
-        texte = any(n.type == 'TEX_IMAGE' for n in nt.nodes)                 # une face imprimée : on la garde lisible
+        texte = bool(m.get('texte', any(n.type == 'TEX_IMAGE' for n in nt.nodes)))   # une face imprimée : on la garde lisible
+                                                                     # (texte = 0 : un modèle importé, ses textures sont sa matière)
         met = b.inputs['Metallic']
         metal = max([met.default_value] + [n.inputs['To Min'].default_value for n in nt.nodes
                                            if n.type == 'MAP_RANGE' and any(l.to_socket == met for o in n.outputs for l in o.links)])
