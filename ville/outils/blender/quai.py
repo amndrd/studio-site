@@ -20,11 +20,23 @@
 #   C  les quais de Nagoya et de Tokyo : de petits carreaux crème (15 × 15), une bande vert Hotaru à 1,50 m, la couleur de la
 #      ligne ; des dalles claires de 30 cm ; la ligne d'éveil jaune à 1 m du bord, sa barre côté quai ; une bordure grise.
 # Dans les trois : au-dessus des carreaux (2,75 m), le mur peint sombre et la corniche ; quelques carreaux changés, un peu de
-# crasse au pied du mur. Le reste (plafond, piliers, voie, mobilier) reste en volumes gris.
+# crasse au pied du mur.
 #
-# usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll) ; quai.camera_reference() ; quai.camera_arrivee() ;
-#         quai.camera_mur() ; quai.camera_bord()
-import bpy, json, math, random
+# Élément 2, les piliers et le plafond (plafond=A|B|C ; recherche : ville/scenes/5-quai-du-metro/recherche/2-piliers-et-plafond) :
+#   A  comme la référence : des piliers carrés de 36 cm en béton peint grège, chanfreinés, une plaque sombre au numéro vert ;
+#      la poutre de béton, sa goulotte et ses réglettes de deux tubes nus ; des caissons gris clair entre les poutres en
+#      travers, une lampe en tôle suspendue dans chacun ; le noir au-dessus de la voie.
+#   B  l'acier riveté de la ligne Ginza (1927) : des piliers en H vert bouteille, rivetés, sur platine boulonnée, des goussets ;
+#      une poutre à âme pleine et ses raidisseurs, des poutres en I en travers ; des réglettes nues ; une plaque émaillée.
+#   C  le Japon moderne (Osaka, Nagoya) : des piliers ronds de 50 cm gainés d'inox, une bague sombre aux deux bouts ; un
+#      plafond suspendu de panneaux de 60 cm à 2,99 m, deux lignes de lumière encastrées, un bandeau blanc à filet vert côté
+#      voie ; une plaque vert Hotaru.
+# Les plaques numérotées (1 au pied de l'escalier, 12 au fond) : ville/textures/quai/<A|B|C>, par ville/outils/quai_faces.py.
+# Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
+#
+# usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C') ; quai.camera_reference() ;
+#         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond()
+import bpy, bmesh, json, math, os, random
 from mathutils import Vector
 import descente, murs
 from descente import Lot, XG, XD, XC, Plan
@@ -198,7 +210,239 @@ def lampe(coll, nom, centre, long, larg, puissance, couleur=FROID, le_long_de_y=
     o.rotation_euler = (0, 0, math.pi / 2 if le_long_de_y else 0)
     return o
 
-def quai(var, coll):
+# ── élément 2 : les piliers et le plafond (recherche : ville/scenes/5-quai-du-metro/recherche/2-piliers-et-plafond) ──
+PLAFONDS = ('A', 'B', 'C')
+Z_SUSPENDU = 2.99                                   # C : le plafond suspendu, au-dessus du quai
+TEXTURES_QUAI = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'quai'))
+
+def mats_plafond(var, Z):
+    mt = murs.materiau
+    M = dict(noir=mt('quai_plafond_noir', (0.022, 0.024, 0.026), 0.9),                       # au-dessus de la voie
+             tube=descente.emission('quai_tube', FROID, 9.0), diffuseur=descente.emission('quai_diffuseur', (0.90, 0.96, 1.0), 5.0),
+             fer=mt('quai_fer', (0.16, 0.16, 0.16), 0.55), douille=mt('quai_douille', (0.80, 0.80, 0.78), 0.5))
+    if var == 'A':
+        M.update(pilier=mt('quai_pA_pilier', (0.50, 0.47, 0.41), 0.8, pied=(0.9, 0.35, (0.30, 0.28, 0.25)), sale=((0.40, 0.37, 0.32), 0.3), base=Z),
+                 poutre=mt('quai_pA_poutre', (0.44, 0.42, 0.38), 0.85, sale=((0.33, 0.31, 0.28), 0.3)),
+                 plafond=mt('quai_pA_plafond', (0.40, 0.40, 0.39), 0.9, sale=((0.30, 0.30, 0.29), 0.3)),
+                 goulotte=mt('quai_pA_goulotte', (0.30, 0.30, 0.29), 0.6),
+                 tole=mt('quai_pA_tole', (0.62, 0.62, 0.60), 0.5), plaque=mt('quai_pA_plaque', (0.05, 0.045, 0.04), 0.5))
+    elif var == 'B':
+        acier = mt('quai_pB_acier', (0.07, 0.15, 0.11), 0.5, pied=(0.6, 0.30, (0.045, 0.08, 0.06)), sale=((0.05, 0.11, 0.08), 0.3), base=Z)
+        M.update(pilier=acier, poutre=acier, platine=mt('quai_pB_platine', (0.10, 0.10, 0.10), 0.6),
+                 noir_acier=mt('quai_pB_acier_noir', (0.03, 0.035, 0.035), 0.6),
+                 plafond=mt('quai_pB_plafond', (0.48, 0.46, 0.40), 0.9, sale=((0.36, 0.34, 0.30), 0.35)),
+                 tole=mt('quai_pB_tole', (0.55, 0.55, 0.53), 0.5), plaque=mt('quai_pB_plaque', (0.80, 0.79, 0.75), 0.4))
+    else:
+        M.update(pilier=mt('quai_pC_inox', (0.58, 0.60, 0.61), 0.25), bague=mt('quai_pC_bague', (0.10, 0.10, 0.11), 0.4),
+                 panneau=mt('quai_pC_panneau', (0.62, 0.62, 0.60), 0.45, sale=((0.52, 0.52, 0.50), 0.2)),
+                 joint=mt('quai_pC_joint', (0.12, 0.12, 0.12), 0.9), gorge=mt('quai_pC_gorge', (0.70, 0.70, 0.68), 0.5),
+                 bandeau=mt('quai_pC_bandeau', (0.72, 0.72, 0.70), 0.4), filet=mt('quai_pC_filet', (0.10, 0.42, 0.30), 0.3),
+                 beton=mt('quai_pC_beton', (0.30, 0.30, 0.30), 0.9))
+    return M
+
+def mat_plaque(var, n):
+    """La plaque numérotée d'un pilier (ville/textures/quai/<var>/pilier_NN.png, par ville/outils/quai_faces.py)."""
+    nom = f'quai_plaque_{var}_{n:02d}'
+    if nom in murs.M: return murs.M[nom]
+    m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; b = next(k for k in nt.nodes if k.type == 'BSDF_PRINCIPLED')
+    im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(TEXTURES_QUAI, var, f'pilier_{n:02d}.png'))
+    im.interpolation = 'Cubic'
+    nt.links.new(im.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.35
+    if var == 'C': nt.links.new(im.outputs['Alpha'], b.inputs['Alpha'])      # (ses coins arrondis)
+    murs.M[nom] = m; return m
+
+def _plaque(coll, nom, m, c, n, w, h, r=None):
+    """Une face imprimée de w × h centrée en c, tournée vers n (±x ou ±y), avec ses UV ; r : cintrée sur un cylindre de ce rayon
+    (son axe à r derrière c), en 8 facettes."""
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap')
+    c, n = Vector(c), Vector(n); dr = Vector((0, 0, 1)).cross(n)                   # la droite de l'image, vue de face
+    def pt(t, s):
+        if not r: return c + dr * ((t - 0.5) * w) + Vector((0, 0, (s - 0.5) * h))
+        a = (t - 0.5) * w / r
+        return c - n * r + (n * math.cos(a) + dr * math.sin(a)) * r + Vector((0, 0, (s - 0.5) * h))
+    k = 8 if r else 1
+    for i in range(k):
+        t0, t1 = i / k, (i + 1) / k
+        f = bm.faces.new([bm.verts.new(pt(t0, 0)), bm.verts.new(pt(t1, 0)), bm.verts.new(pt(t1, 1)), bm.verts.new(pt(t0, 1))])
+        for l, q in zip(f.loops, ((t0, 0), (t1, 0), (t1, 1), (t0, 1))): l[uv].uv = q
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.dot(n) < 0: f.normal_flip()
+    me = bpy.data.meshes.new(nom); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(nom, me); coll.objects.link(o); return o
+
+def _boite_plate(c, n, w, h, ep):
+    """Les bornes (x0, x1, y0, y1, z0, z1) d'une plaque de w × h et d'épaisseur ep posée en c sur une face de normale n (±x, ±y)."""
+    if abs(n.x) > 0.5:
+        x0, x1 = sorted((c.x, c.x + n.x * ep)); return (x0, x1, c.y - w / 2, c.y + w / 2, c.z - h / 2, c.z + h / 2)
+    y0, y1 = sorted((c.y, c.y + n.y * ep)); return (c.x - w / 2, c.x + w / 2, y0, y1, c.z - h / 2, c.z + h / 2)
+
+def _rivet(L, m, c, axe, r=0.011, h=0.007):
+    """Une tête de rivet : un octogone de rayon r, extrudé de h, posé en c sur une face de normale axe."""
+    a = Vector(axe); u = Vector((0, 0, 1)) if abs(a.z) < 0.5 else Vector((1, 0, 0)); v = a.cross(u)
+    L.prisme(m, [Vector(c) + (u * math.cos(t) + v * math.sin(t)) * r for t in (math.pi * q / 4 for q in range(8))], a * h)
+
+def _tubes(L, M, x, y, z, ecart=0.035, long=1.20, r=0.013):
+    """Deux tubes nus de long (T8 : 26 mm), à ±ecart de x, et leurs douilles ; le haut des douilles à z (contre leur support)."""
+    zt = z - 0.002 - r                                                # l'axe des tubes, 2 mm sous le support
+    for s in (-1, 1):
+        L.tube(M['tube'], [(x + s * ecart, y - long / 2 + 0.03, zt), (x + s * ecart, y + long / 2 - 0.03, zt)], r, 10)
+        for e in (-1, 1):
+            y0, y1 = sorted((y + e * (long / 2 - 0.03), y + e * long / 2))
+            L.boite(M['douille'], x + s * ecart - 0.016, x + s * ecart + 0.016, y0, y1, zt - r - 0.004, z)
+    return zt - r                                                     # le dessous des tubes
+
+def _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng):
+    mp = mat_plaque(var, k)
+    if var == 'A':                                                     # béton enduit, 36 cm, chanfreiné
+        a, ch = 0.18, 0.02
+        L.prisme(M['pilier'], [(XP - a + ch, yp - a, Z), (XP + a - ch, yp - a, Z), (XP + a, yp - a + ch, Z), (XP + a, yp + a - ch, Z),
+                               (XP + a - ch, yp + a, Z), (XP - a + ch, yp + a, Z), (XP - a, yp + a - ch, Z), (XP - a, yp - a + ch, Z)],
+                 (0, 0, zp - Z), murs._teinte(rng, 0.04))
+        for n in ((1, 0, 0), (0, -1, 0)):                              # la plaque, côté voie et côté escalier
+            n = Vector(n); c = Vector((XP, yp, Z + 2.10)) + n * a
+            L.boite(M['plaque'], *_boite_plate(c, n, 0.21, 0.27, 0.012))
+            _plaque(coll, f'quai_plaque_{k:02d}_{"x" if n.x else "y"}', mp, c + n * 0.0125, n, 0.20, 0.26)
+    elif var == 'B':                                                   # un profilé en H riveté, sur sa platine
+        L.boite(M['platine'], XP - 0.24, XP + 0.24, yp - 0.24, yp + 0.24, Z, Z + 0.03)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                L.prisme(M['platine'], [(XP + sx * 0.20 + 0.018 * math.cos(t), yp + sy * 0.20 + 0.018 * math.sin(t), Z + 0.03)
+                                        for t in (math.pi * q / 3 for q in range(6))], (0, 0, 0.02))
+        z0, zpl = Z + 0.03, Z + 2.10
+        for y0, y1 in ((yp - 0.15, yp - 0.13), (yp + 0.13, yp + 0.15)):              # les ailes
+            L.boite(M['pilier'], XP - 0.15, XP + 0.15, y0, y1, z0, zp)
+        L.boite(M['pilier'], XP - 0.0075, XP + 0.0075, yp - 0.13, yp + 0.13, z0, zp)   # l'âme
+        for sy in (-1, 1):
+            z = Z + 0.25
+            while z < zp - 0.10:                                       # deux files de rivets sur chaque aile (pas sous la plaque)
+                if abs(z - zpl) > 0.14:
+                    for sx in (-1, 1): _rivet(L, M['pilier'], (XP + sx * 0.10, yp + sy * 0.15, z), (0, sy, 0))
+                z += 0.15
+            L.prisme(M['pilier'], [(XP - 0.006, yp + sy * 0.15, zp - 0.40), (XP - 0.006, yp + sy * 0.15, zp),
+                                   (XP - 0.006, yp + sy * 0.50, zp)], (0.012, 0, 0))      # le gousset, sous la poutre
+            n = Vector((0, sy, 0)); c = Vector((XP, yp + sy * 0.15, zpl))                  # la plaque émaillée
+            L.boite(M['plaque'], *_boite_plate(c, n, 0.22, 0.22, 0.004))
+            _plaque(coll, f'quai_plaque_{k:02d}_{"p" if sy > 0 else "m"}', mp, c + n * 0.0045, n, 0.22, 0.22)
+    else:                                                              # rond, 50 cm, gainé d'inox, une bague sombre aux deux bouts
+        zs = Z + Z_SUSPENDU
+        def rond(r, z0, z1, m):
+            L.prisme(m, [(XP + r * math.cos(t), yp + r * math.sin(t), z0) for t in (2 * math.pi * q / 32 for q in range(32))], (0, 0, z1 - z0))
+        rond(0.27, Z, Z + 0.10, M['bague']); rond(0.25, Z + 0.10, zs - 0.05, M['pilier']); rond(0.27, zs - 0.05, zs - 0.001, M['bague'])
+        for n in ((0, -1, 0), (0, 1, 0)):                              # dos à dos, face au quai dans les deux sens
+            n = Vector(n)
+            _plaque(coll, f'quai_plaque_{k:02d}_{"m" if n.y < 0 else "p"}', mp, Vector((XP, yp, Z + 2.20)) + n * 0.253, n, 0.20, 0.20, r=0.253)
+
+def _plafond_panneaux(C, M, a, b, ya, yb, zs, rng, pas=0.60, j=0.006):
+    """C : des panneaux de pas × pas tournés vers le bas entre x = a et b (la trame part du mur) ; le joint sombre 3 mm au-dessus."""
+    C.face(M['joint'], [(a, ya, zs + 0.003), (b, ya, zs + 0.003), (b, yb, zs + 0.003), (a, yb, zs + 0.003)], (0, 0, -1))
+    for i in range(math.floor((a - XG) / pas), math.ceil((b - XG) / pas)):
+        x0, x1 = max(a, XG + i * pas + j / 2), min(b, XG + (i + 1) * pas - j / 2)
+        if x1 - x0 < 0.004: continue
+        for q in range(math.ceil((yb - ya) / pas)):
+            y0, y1 = ya + q * pas + j / 2, min(yb, ya + (q + 1) * pas - j / 2)
+            if y1 - y0 < 0.004: continue
+            C.face(M['panneau'], [(x0, y0, zs), (x1, y0, zs), (x1, y1, zs), (x0, y1, zs)], (0, 0, -1), murs._teinte(rng, 0.03))
+
+def piliers_et_plafond(var, L, C, g, coll):
+    """Les piliers, la poutre qui les porte, les poutres en travers, le plafond, les luminaires et leurs vraies lampes. Rend
+    dessous(x, y) : le dessous du plafond (ou de ce qui pend) au-dessus d'un point, pour y accrocher le mobilier."""
+    Y_FIN, Z, XE, XF, YE, XP = g['Y_FIN'], g['Z'], g['XE'], g['XF'], g['YE'], g['XP']
+    M = mats_plafond(var, Z); rng = random.Random(9)
+    zp, zt, zh = Z + H_POUTRE, Z + H_TRAVERSE, Z + H_PLAFOND
+    P = g['piliers']; traverses = [Y_FIN + 0.20] + P
+    bords = [Y_FIN + 0.40] + P + [YE]
+    xm = (XG + XP) / 2
+    for k, yp in enumerate(P, 1): _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng)
+    # ── la poutre, les poutres en travers, le plafond ──
+    if var == 'A':
+        C.boite(M['poutre'], XP - 0.22, XP + 0.22, Y_FIN, YE, zp, zh)
+        for yt in traverses:
+            C.boite(M['plafond'], XG, XP - 0.22, yt - 0.20, yt + 0.20, zt, zh)
+            C.boite(M['noir'], XP + 0.22, XF, yt - 0.20, yt + 0.20, zt, zh)
+        for a, b in zip([Y_FIN + 0.10] + [p + 0.19 for p in P], [p - 0.19 for p in P] + [YE - 0.05]):
+            C.boite(M['goulotte'], XP - 0.09, XP + 0.09, a, b, zp - 0.07, zp)                    # la goulotte des tubes
+        C.boite(M['plafond'], XG - 0.30, XP, Y_FIN, YE + 0.30, zh, zh + 0.30)
+        C.boite(M['noir'], XP, XF + 0.30, Y_FIN, YE + 0.30, zh, zh + 0.30)
+    elif var == 'B':
+        e = 0.025
+        C.boite(M['poutre'], XP - 0.20, XP + 0.20, Y_FIN, YE, zp, zp + e)                          # la semelle basse
+        C.boite(M['poutre'], XP - 0.008, XP + 0.008, Y_FIN, YE, zp + e, zh - e)                    # l'âme
+        C.boite(M['poutre'], XP - 0.20, XP + 0.20, Y_FIN, YE, zh - e, zh)                          # la semelle haute
+        y = Y_FIN + 0.15
+        while y < YE - 0.10:                                          # les rivets sous la semelle basse (pas sur les piliers)
+            if all(abs(y - p) > 0.20 for p in P):
+                for sx in (-1, 1): _rivet(C, M['poutre'], (XP + sx * 0.14, y, zp), (0, 0, -1))
+            y += 0.15
+        for a, b in zip(bords, bords[1:]):                            # les raidisseurs de l'âme, quatre par travée
+            for q in range(1, 4 if b - a > 4 else 2):
+                ys = a + (b - a) * q / (4 if b - a > 4 else 2)
+                for x0, x1 in ((XP + 0.008, XP + 0.19), (XP - 0.19, XP - 0.008)):
+                    C.boite(M['poutre'], x0, x1, ys - 0.006, ys + 0.006, zp + e, zh - e)
+        for yt in traverses:                                          # les poutres en I en travers, jusqu'à l'âme de la poutre
+            for x0, x1, xa, xb, m in ((XG, XP - 0.20, XG, XP - 0.008, M['poutre']), (XP + 0.20, XF, XP + 0.008, XF, M['noir_acier'])):
+                C.boite(m, x0, x1, yt - 0.15, yt + 0.15, zt, zt + 0.02)
+                C.boite(m, xa, xb, yt - 0.008, yt + 0.008, zt + 0.02, zh - e)
+                C.boite(m, x0, x1, yt - 0.15, yt + 0.15, zh - e, zh)
+        C.boite(M['plafond'], XG - 0.30, XP, Y_FIN, YE + 0.30, zh, zh + 0.30)
+        C.boite(M['noir'], XP, XF + 0.30, Y_FIN, YE + 0.30, zh, zh + 0.30)
+    else:
+        zs = Z + Z_SUSPENDU; xb = XE - 0.30                           # le plafond suspendu, du mur au bandeau (30 cm avant le bord)
+        lignes = (XG + 1.55, XP + 1.00); lg = 0.20                    # les deux lignes de lumière (leur axe, leur largeur)
+        bandes = [(x - lg / 2, x + lg / 2) for x in lignes]
+        for a, b in ((XG, bandes[0][0]), (bandes[0][1], bandes[1][0]), (bandes[1][1], xb - 0.04)):
+            _plafond_panneaux(C, M, a, b, Y_FIN, YE, zs, rng)
+        for a, b in bandes:                                           # les gorges, leurs diffuseurs 3 cm plus haut
+            C.face(M['diffuseur'], [(a, Y_FIN, zs + 0.03), (b, Y_FIN, zs + 0.03), (b, YE, zs + 0.03), (a, YE, zs + 0.03)], (0, 0, -1))
+            for x, sens in ((a, 1), (b, -1)):
+                C.face(M['gorge'], [(x, Y_FIN, zs), (x, YE, zs), (x, YE, zs + 0.03), (x, Y_FIN, zs + 0.03)], (sens, 0, 0))
+        C.boite(M['bandeau'], xb - 0.04, xb, Y_FIN, YE, Z + 2.70, zs)                              # le bandeau, côté voie
+        C.boite(M['bandeau'], xb, xb + 0.04, Y_FIN, YE, Z + 2.70, zh)
+        for x, sens in ((xb + 0.0405, 1), (xb - 0.0405, -1)):                                      # son filet vert Hotaru
+            C.face(M['filet'], [(x, Y_FIN, Z + 2.76), (x, YE, Z + 2.76), (x, YE, Z + 2.81), (x, Y_FIN, Z + 2.81)], (sens, 0, 0))
+        for yt in traverses:
+            C.boite(M['noir'], xb + 0.04, XF, yt - 0.20, yt + 0.20, zt, zh)
+        C.boite(M['beton'], XG - 0.30, xb, Y_FIN, YE + 0.30, zh, zh + 0.30)
+        C.boite(M['noir'], xb, XF + 0.30, Y_FIN, YE + 0.30, zh, zh + 0.30)
+    # ── les luminaires et leurs vraies lampes : sous la poutre (A, B) ou dans la ligne du milieu (C), quatre par travée ──
+    marge = dict(A=0.25, B=0.55, C=0.30)[var]                            # (B : après les goussets)
+    for a, b in zip(bords, bords[1:]):
+        ma = -0.25 if a == bords[0] else marge; mb = 0.10 if b == YE else marge       # (le premier : jusqu'au mur du bout)
+        n = max(1, round((b - a) / 1.70)); pas = (b - mb - a - ma) / n; ym = (a + b) / 2
+        for q in range(n):
+            yc = a + ma + pas * (q + 0.5)
+            if var == 'A':
+                zb = _tubes(C, M, XP, yc, zp - 0.07)
+                lampe(coll, f'quai_tube_{len(coll.objects)}', (XP, yc, zb - 0.004), 1.20, 0.12, PUISSANCE['tube'])
+            elif var == 'B':
+                C.boite(M['tole'], XP - 0.05, XP + 0.05, yc - 0.63, yc + 0.63, zp - 0.05, zp)          # la réglette, sous la semelle
+                zb = _tubes(C, M, XP, yc, zp - 0.05, ecart=0.022)
+                lampe(coll, f'quai_tube_{len(coll.objects)}', (XP, yc, zb - 0.004), 1.20, 0.10, PUISSANCE['tube'])
+            else:
+                lampe(coll, f'quai_ligne_{len(coll.objects)}', (lignes[1], yc, Z + Z_SUSPENDU + 0.02), 1.20, 0.18, PUISSANCE['tube'])
+        if var == 'A':                                                # dans le caisson : la lampe en tôle et son diffuseur, deux tiges
+            C.boite(M['tole'], xm - 0.16, xm + 0.16, ym - 0.66, ym + 0.66, Z + 3.30, Z + 3.38)
+            C.boite(M['diffuseur'], xm - 0.13, xm + 0.13, ym - 0.62, ym + 0.62, Z + 3.285, Z + 3.30)
+            for s in (-1, 1): C.tube(M['fer'], [(xm, ym + s * 0.5, Z + 3.38), (xm, ym + s * 0.5, zh)], 0.008, 6)
+            lampe(coll, f'quai_caisson_{len(coll.objects)}', (xm, ym, Z + 3.28), 1.20, 0.24, PUISSANCE['caisson'])
+        elif var == 'B':                                              # une réglette nue sur deux chaînettes
+            C.boite(M['tole'], xm - 0.05, xm + 0.05, ym - 0.63, ym + 0.63, Z + 3.33, Z + 3.38)
+            zb = _tubes(C, M, xm, ym, Z + 3.33, ecart=0.022)
+            for s in (-1, 1): C.tube(M['fer'], [(xm, ym + s * 0.5, Z + 3.38), (xm, ym + s * 0.5, zh)], 0.005, 6)
+            lampe(coll, f'quai_caisson_{len(coll.objects)}', (xm, ym, zb - 0.004), 1.20, 0.10, PUISSANCE['caisson'])
+        else:                                                         # la ligne côté mur : deux lampes par travée
+            for q in ((0.25, 0.75) if b - a > 4 else (0.5,)):
+                lampe(coll, f'quai_ligne_{len(coll.objects)}', (lignes[0], a + (b - a) * q, Z + Z_SUSPENDU + 0.02), 1.20, 0.18,
+                      PUISSANCE['caisson'])
+    demi = dict(A=0.20, B=0.15)
+    def dessous(x, y):
+        if var == 'C': return Z + Z_SUSPENDU if x < XE - 0.34 else zt
+        if abs(x - XP) < 0.22: return zp - 0.10                       # (la goulotte, les tubes)
+        if any(abs(y - yt) < demi[var] + 0.01 for yt in traverses): return zt
+        return zh
+    return dessous
+
+def quai(var, coll, plafond=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -247,30 +491,33 @@ def quai(var, coll):
         L.boite(M['beton'], XE - 0.30, XE, ya, yb, ZB - 0.30, Z + TUNNEL)
     L.boite(M['fonce'], XE, XF, y0v - 0.30, y0v, ZB - 0.30, Z + TUNNEL)
     L.boite(M['fonce'], XE, XF, y1v, y1v + 0.30, ZB - 0.30, Z + TUNNEL)
-    # les piliers (acier enrobé, 36 cm), la poutre qui les porte, les poutres en travers (à chaque pilier), le plafond
-    for yp in g['piliers']:
-        L.boite(M['meuble'], XP - 0.18, XP + 0.18, yp - 0.18, yp + 0.18, Z, Z + H_POUTRE)
-    C.boite(M['beton'], XP - 0.22, XP + 0.22, Y_FIN, YE, Z + H_POUTRE, Z + H_PLAFOND)
-    traverses = [Y_FIN + 0.20] + g['piliers']
-    for yt in traverses:
-        for a, b in ((XG, XP - 0.22), (XP + 0.22, XF)):
-            C.boite(M['beton'], a, b, yt - 0.20, yt + 0.20, Z + H_TRAVERSE, Z + H_PLAFOND)
-    C.boite(M['beton'], XG - 0.30, XF + 0.30, Y_FIN, YE + 0.30, Z + H_PLAFOND, Z + H_PLAFOND + 0.30)
-    # les lumières : sous la poutre, des réglettes à deux tubes (4 par travée) ; dans chaque caisson, une lampe suspendue
-    bords = [Y_FIN + 0.40] + g['piliers'] + [YE]
-    for a, b in zip(bords, bords[1:]):
-        n = max(1, round((b - a) / 1.70)); pas = (b - a) / n
-        for k in range(n):
-            yc = a + pas * (k + 0.5)
-            L.boite(M['beton'], XP - 0.09, XP + 0.09, yc - 0.64, yc + 0.64, Z + H_POUTRE - 0.07, Z + H_POUTRE)
-            L.boite(M['lampe'], XP - 0.07, XP + 0.07, yc - 0.62, yc + 0.62, Z + H_POUTRE - 0.085, Z + H_POUTRE - 0.07)
-            lampe(coll, f'quai_tube_{len(coll.objects)}', (XP, yc, Z + H_POUTRE - 0.09), 1.20, 0.12, PUISSANCE['tube'])
-        xm, ym = (XG + XP) / 2, (a + b) / 2
-        L.boite(M['beton'], xm - 0.16, xm + 0.16, ym - 0.66, ym + 0.66, Z + 3.30, Z + 3.38)
-        L.boite(M['lampe'], xm - 0.13, xm + 0.13, ym - 0.62, ym + 0.62, Z + 3.285, Z + 3.30)
-        for s in (-1, 1):
-            L.tube(M['beton'], [(xm, ym + s * 0.5, Z + 3.38), (xm, ym + s * 0.5, Z + H_PLAFOND)], 0.008, 6)
-        lampe(coll, f'quai_caisson_{len(coll.objects)}', (xm, ym, Z + 3.28), 1.20, 0.24, PUISSANCE['caisson'])
+    dessous = lambda x, y: Z + H_PLAFOND                             # (le dessous du plafond, pour y accrocher le mobilier)
+    if plafond in PLAFONDS: dessous = piliers_et_plafond(plafond, L, C, g, coll)     # élément 2 : les piliers et le plafond
+    else:
+        # les piliers (acier enrobé, 36 cm), la poutre qui les porte, les poutres en travers (à chaque pilier), le plafond
+        for yp in g['piliers']:
+            L.boite(M['meuble'], XP - 0.18, XP + 0.18, yp - 0.18, yp + 0.18, Z, Z + H_POUTRE)
+        C.boite(M['beton'], XP - 0.22, XP + 0.22, Y_FIN, YE, Z + H_POUTRE, Z + H_PLAFOND)
+        traverses = [Y_FIN + 0.20] + g['piliers']
+        for yt in traverses:
+            for a, b in ((XG, XP - 0.22), (XP + 0.22, XF)):
+                C.boite(M['beton'], a, b, yt - 0.20, yt + 0.20, Z + H_TRAVERSE, Z + H_PLAFOND)
+        C.boite(M['beton'], XG - 0.30, XF + 0.30, Y_FIN, YE + 0.30, Z + H_PLAFOND, Z + H_PLAFOND + 0.30)
+        # les lumières : sous la poutre, des réglettes à deux tubes (4 par travée) ; dans chaque caisson, une lampe suspendue
+        bords = [Y_FIN + 0.40] + g['piliers'] + [YE]
+        for a, b in zip(bords, bords[1:]):
+            n = max(1, round((b - a) / 1.70)); pas = (b - a) / n
+            for k in range(n):
+                yc = a + pas * (k + 0.5)
+                L.boite(M['beton'], XP - 0.09, XP + 0.09, yc - 0.64, yc + 0.64, Z + H_POUTRE - 0.07, Z + H_POUTRE)
+                L.boite(M['lampe'], XP - 0.07, XP + 0.07, yc - 0.62, yc + 0.62, Z + H_POUTRE - 0.085, Z + H_POUTRE - 0.07)
+                lampe(coll, f'quai_tube_{len(coll.objects)}', (XP, yc, Z + H_POUTRE - 0.09), 1.20, 0.12, PUISSANCE['tube'])
+            xm, ym = (XG + XP) / 2, (a + b) / 2
+            L.boite(M['beton'], xm - 0.16, xm + 0.16, ym - 0.66, ym + 0.66, Z + 3.30, Z + 3.38)
+            L.boite(M['lampe'], xm - 0.13, xm + 0.13, ym - 0.62, ym + 0.62, Z + 3.285, Z + 3.30)
+            for s in (-1, 1):
+                L.tube(M['beton'], [(xm, ym + s * 0.5, Z + 3.38), (xm, ym + s * 0.5, Z + H_PLAFOND)], 0.008, 6)
+            lampe(coll, f'quai_caisson_{len(coll.objects)}', (xm, ym, Z + 3.28), 1.20, 0.24, PUISSANCE['caisson'])
     # le mobilier de la référence (en volumes), à sa place depuis le bout du quai
     yr = YE - CAMERA_REF['recul']                                     # la caméra de la référence
     for yc in (yr + 1.92, yr + 2.71):                                 # deux téléphones au mur
@@ -284,11 +531,15 @@ def quai(var, coll):
             L.boite(M['meuble'], XG + 0.35, XG + 0.75, yc + s * (lg / 2 - 0.15) - 0.04, yc + s * (lg / 2 - 0.15) + 0.04, Z, Z + 0.40)
     L.boite(M['meuble'], XG + 0.33, XG + 0.63, yr + 2.84 - 0.20, yr + 2.84 + 0.20, Z, Z + 0.65)     # le panneau « sol glissant »
     xn = (XG + XP) / 2                                                 # le nom de la station, suspendu, face à la voie
-    L.boite(M['fonce'], xn - 0.04, xn + 0.04, yr + 7.5 - 0.90, yr + 7.5 + 0.90, Z + 2.80, Z + 3.25)
+    bas = 0.30 if plafond == 'C' else 0.0                              # (C : sous le plafond suspendu)
+    L.boite(M['fonce'], xn - 0.04, xn + 0.04, yr + 7.5 - 0.90, yr + 7.5 + 0.90, Z + 2.80 - bas, Z + 3.25 - bas)
     for s in (-1, 1):
-        L.tube(M['beton'], [(xn, yr + 7.5 + s * 0.7, Z + 3.25), (xn, yr + 7.5 + s * 0.7, Z + H_PLAFOND)], 0.008, 6)
-    L.boite(M['fonce'], XP - 1.10, XP + 0.50, yr + 10.0 - 0.06, yr + 10.0 + 0.06, Z + 2.60, Z + 2.98)   # le tableau des départs
-    L.boite(M['bord'], XP - 1.75, XP - 1.25, yr + 13.2 - 0.04, yr + 13.2 + 0.04, Z + 2.55, Z + 3.05)   # l'horloge (un volume)
+        yy = yr + 7.5 + s * 0.7
+        L.tube(M['beton'], [(xn, yy, Z + 3.25 - bas), (xn, yy, dessous(xn, yy))], 0.008, 6)
+    L.boite(M['fonce'], XP - 1.10, XP + 0.50, yr + 10.0 - 0.06, yr + 10.0 + 0.06, Z + 2.47, Z + 2.85)   # le tableau des départs
+    for xx in (XP - 0.95, XP + 0.35):
+        L.tube(M['beton'], [(xx, yr + 10.0, Z + 2.85), (xx, yr + 10.0, dessous(xx, yr + 10.0))], 0.008, 6)
+    L.boite(M['bord'], XP - 1.75, XP - 1.25, yr + 13.2 - 0.04, yr + 13.2 + 0.04, Z + 2.55 - bas / 3, Z + 3.05 - bas / 3)   # l'horloge
     L.boite(M['vert'], XE - 1.30, XE - 0.40, YE - 0.05, YE, Z + 2.55, Z + 2.78)                          # le panneau vert
     objs = L.objets(coll, f'quai_{var}') + C.objets(coll, f'quai_{var}_plafond')
     for o in coll.all_objects: o['abri'] = 1.0; o['reel'] = 1.0
@@ -324,6 +575,16 @@ def camera_bord():
     """Élément 1, de près : vers le bord du quai, la bande d'éveil, la bordure, la voie en contrebas."""
     g = geometrie(); p = g['piliers']; y0 = (p[1] + p[2]) / 2 - 2.6
     return _camera('cam_quai_bord', (g['XE'] - 1.9, y0, g['Z'] + 1.55), cible=(g['XE'] + 0.2, y0 + 3.0, g['Z'] - 0.4), lens=26.0)
+
+def camera_pilier():
+    """Élément 2, de près : un pilier et sa plaque, de trois quarts depuis le quai, la poutre et le plafond au-dessus."""
+    g = geometrie(); yp = g['piliers'][8]
+    return _camera('cam_quai_pilier', (g['XP'] + 2.3, yp - 3.2, g['Z'] + 1.50), cible=(g['XP'], yp, g['Z'] + 2.05), lens=22.0)
+
+def camera_plafond():
+    """Élément 2 : le plafond, en levant les yeux le long du quai (les caissons, la poutre, les lampes, le noir sur la voie)."""
+    g = geometrie(); y0 = g['piliers'][5] + 1.2
+    return _camera('cam_quai_plafond', (g['XP'] - 1.5, y0, g['Z'] + 1.55), cible=(g['XP'] - 0.6, y0 + 8.0, g['Z'] + 4.6), lens=16.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""

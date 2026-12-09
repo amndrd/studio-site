@@ -427,7 +427,9 @@ def style_1(v):
     c = fond_et_verre(v, c, fond, couleur(0.84, 0.93, 1.0), 0.45)
     t = v.trait(v.aretes(s_z=0.04, s_n=0.5, objets=False), (1, 1, 1))
     c = mel(c, c * couleur(0.55, 0.55, 0.72), t * 0.55)                         # un liseré plus sombre, de la couleur de l'objet
-    c += couchant(v, 0.12)
+    g = couchant(v, 0.12)
+    if v.reel is not None: g = g * (1 - flou(np.clip(v.reel, 0, 1), 8))[..., None]   # (sous terre, aux vraies lampes : pas de couchant)
+    c += g
     return saturer(c, 1.16)
 
 # ── 2. le cel-shading franc : trois tons nets, un trait d'encre ──
