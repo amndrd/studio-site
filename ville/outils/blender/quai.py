@@ -31,10 +31,13 @@
 #   C  le Japon moderne (Osaka, Nagoya) : des piliers ronds de 50 cm gainés d'inox, une bague sombre aux deux bouts ; un
 #      plafond suspendu de panneaux de 60 cm à 2,99 m, deux lignes de lumière encastrées, un bandeau blanc à filet vert côté
 #      voie ; une plaque vert Hotaru.
-# Les plaques numérotées (1 au pied de l'escalier, 12 au fond) : ville/textures/quai/<A|B|C>, par ville/outils/quai_faces.py.
+# Les plaques numérotées (1 au pied de l'escalier, 12 au fond) : ville/textures/quai/<A|B|C>, par ville/outils/quai_faces.py ;
+# plaque=A|B|C les pose sur n'importe quels piliers (sur C, cintrées).
+# RETENUS le 09/12 : le mur et le sol A, les piliers et le plafond A, la plaque verte C (« pour les plaques, je choisis verte »).
+# Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
-# usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C') ; quai.camera_reference() ;
+# usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C', plaque='A'|'B'|'C') ; quai.camera_reference() ;
 #         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
@@ -219,19 +222,21 @@ def mats_plafond(var, Z):
     mt = murs.materiau
     M = dict(noir=mt('quai_plafond_noir', (0.022, 0.024, 0.026), 0.9),                       # au-dessus de la voie
              tube=descente.emission('quai_tube', FROID, 9.0), diffuseur=descente.emission('quai_diffuseur', (0.90, 0.96, 1.0), 5.0),
-             fer=mt('quai_fer', (0.16, 0.16, 0.16), 0.55), douille=mt('quai_douille', (0.80, 0.80, 0.78), 0.5))
+             fer=mt('quai_fer', (0.16, 0.16, 0.16), 0.55), douille=mt('quai_douille', (0.80, 0.80, 0.78), 0.5),
+             plaques=dict(A=mt('quai_plaque_sombre', (0.05, 0.045, 0.04), 0.5), B=mt('quai_plaque_email', (0.80, 0.79, 0.75), 0.4),
+                          C=mt('quai_plaque_verte', (0.027, 0.26, 0.155), 0.4)))      # (le chant des plaques : C au vert Hotaru)
     if var == 'A':
         M.update(pilier=mt('quai_pA_pilier', (0.50, 0.47, 0.41), 0.8, pied=(0.9, 0.35, (0.30, 0.28, 0.25)), sale=((0.40, 0.37, 0.32), 0.3), base=Z),
                  poutre=mt('quai_pA_poutre', (0.44, 0.42, 0.38), 0.85, sale=((0.33, 0.31, 0.28), 0.3)),
                  plafond=mt('quai_pA_plafond', (0.40, 0.40, 0.39), 0.9, sale=((0.30, 0.30, 0.29), 0.3)),
                  goulotte=mt('quai_pA_goulotte', (0.30, 0.30, 0.29), 0.6),
-                 tole=mt('quai_pA_tole', (0.62, 0.62, 0.60), 0.5), plaque=mt('quai_pA_plaque', (0.05, 0.045, 0.04), 0.5))
+                 tole=mt('quai_pA_tole', (0.62, 0.62, 0.60), 0.5))
     elif var == 'B':
         acier = mt('quai_pB_acier', (0.07, 0.15, 0.11), 0.5, pied=(0.6, 0.30, (0.045, 0.08, 0.06)), sale=((0.05, 0.11, 0.08), 0.3), base=Z)
         M.update(pilier=acier, poutre=acier, platine=mt('quai_pB_platine', (0.10, 0.10, 0.10), 0.6),
                  noir_acier=mt('quai_pB_acier_noir', (0.03, 0.035, 0.035), 0.6),
                  plafond=mt('quai_pB_plafond', (0.48, 0.46, 0.40), 0.9, sale=((0.36, 0.34, 0.30), 0.35)),
-                 tole=mt('quai_pB_tole', (0.55, 0.55, 0.53), 0.5), plaque=mt('quai_pB_plaque', (0.80, 0.79, 0.75), 0.4))
+                 tole=mt('quai_pB_tole', (0.55, 0.55, 0.53), 0.5))
     else:
         M.update(pilier=mt('quai_pC_inox', (0.58, 0.60, 0.61), 0.25), bague=mt('quai_pC_bague', (0.10, 0.10, 0.11), 0.4),
                  panneau=mt('quai_pC_panneau', (0.62, 0.62, 0.60), 0.45, sale=((0.52, 0.52, 0.50), 0.2)),
@@ -292,17 +297,35 @@ def _tubes(L, M, x, y, z, ecart=0.035, long=1.20, r=0.013):
             L.boite(M['douille'], x + s * ecart - 0.016, x + s * ecart + 0.016, y0, y1, zt - r - 0.004, z)
     return zt - r                                                     # le dessous des tubes
 
-def _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng):
-    mp = mat_plaque(var, k)
+PLAQUES = ('A', 'B', 'C')
+PLAQUE = 'C'                                        # retenue le 09/12 : la plaque verte aux coins arrondis, le chiffre blanc
+
+def _poser_plaque(L, M, coll, nom, style, k, c, n):
+    """La plaque numérotée k, posée en c sur une face plane de normale n : A sombre (21 × 27 cm, 12 mm), B émaillée (22 × 22 cm,
+    4 mm), C verte aux coins arrondis (22 × 22 cm, rayon 22 mm, 4 mm) ; l'image 0,5 mm devant."""
+    c, n = Vector(c), Vector(n); m = M['plaques'][style]
+    if style == 'A':
+        L.boite(m, *_boite_plate(c, n, 0.21, 0.27, 0.012)); _plaque(coll, nom, mat_plaque('A', k), c + n * 0.0125, n, 0.20, 0.26)
+    elif style == 'B':
+        L.boite(m, *_boite_plate(c, n, 0.22, 0.22, 0.004)); _plaque(coll, nom, mat_plaque('B', k), c + n * 0.0045, n, 0.22, 0.22)
+    else:
+        dr = Vector((0, 0, 1)).cross(n); h, rc = 0.11, 0.022; pts = []
+        for cx, cz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for q in range(5):
+                t = math.radians(a0 + 22.5 * q)
+                pts.append(c + dr * (cx * (h - rc) + rc * math.cos(t)) + Vector((0, 0, cz * (h - rc) + rc * math.sin(t))))
+        L.prisme(m, pts, n * 0.004); _plaque(coll, nom, mat_plaque('C', k), c + n * 0.0045, n, 0.22, 0.22)
+
+def _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng, plaque=PLAQUE):
+    mp = mat_plaque(plaque, k)
     if var == 'A':                                                     # béton enduit, 36 cm, chanfreiné
         a, ch = 0.18, 0.02
         L.prisme(M['pilier'], [(XP - a + ch, yp - a, Z), (XP + a - ch, yp - a, Z), (XP + a, yp - a + ch, Z), (XP + a, yp + a - ch, Z),
                                (XP + a - ch, yp + a, Z), (XP - a + ch, yp + a, Z), (XP - a, yp + a - ch, Z), (XP - a, yp - a + ch, Z)],
                  (0, 0, zp - Z), murs._teinte(rng, 0.04))
         for n in ((1, 0, 0), (0, -1, 0)):                              # la plaque, côté voie et côté escalier
-            n = Vector(n); c = Vector((XP, yp, Z + 2.10)) + n * a
-            L.boite(M['plaque'], *_boite_plate(c, n, 0.21, 0.27, 0.012))
-            _plaque(coll, f'quai_plaque_{k:02d}_{"x" if n.x else "y"}', mp, c + n * 0.0125, n, 0.20, 0.26)
+            n = Vector(n)
+            _poser_plaque(L, M, coll, f'quai_plaque_{k:02d}_{"x" if n.x else "y"}', plaque, k, Vector((XP, yp, Z + 2.10)) + n * a, n)
     elif var == 'B':                                                   # un profilé en H riveté, sur sa platine
         L.boite(M['platine'], XP - 0.24, XP + 0.24, yp - 0.24, yp + 0.24, Z, Z + 0.03)
         for sx in (-1, 1):
@@ -321,9 +344,8 @@ def _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng):
                 z += 0.15
             L.prisme(M['pilier'], [(XP - 0.006, yp + sy * 0.15, zp - 0.40), (XP - 0.006, yp + sy * 0.15, zp),
                                    (XP - 0.006, yp + sy * 0.50, zp)], (0.012, 0, 0))      # le gousset, sous la poutre
-            n = Vector((0, sy, 0)); c = Vector((XP, yp + sy * 0.15, zpl))                  # la plaque émaillée
-            L.boite(M['plaque'], *_boite_plate(c, n, 0.22, 0.22, 0.004))
-            _plaque(coll, f'quai_plaque_{k:02d}_{"p" if sy > 0 else "m"}', mp, c + n * 0.0045, n, 0.22, 0.22)
+            n = Vector((0, sy, 0))                                                          # la plaque, sur l'aile
+            _poser_plaque(L, M, coll, f'quai_plaque_{k:02d}_{"p" if sy > 0 else "m"}', plaque, k, Vector((XP, yp + sy * 0.15, zpl)), n)
     else:                                                              # rond, 50 cm, gainé d'inox, une bague sombre aux deux bouts
         zs = Z + Z_SUSPENDU
         def rond(r, z0, z1, m):
@@ -331,7 +353,7 @@ def _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng):
         rond(0.27, Z, Z + 0.10, M['bague']); rond(0.25, Z + 0.10, zs - 0.05, M['pilier']); rond(0.27, zs - 0.05, zs - 0.001, M['bague'])
         for n in ((0, -1, 0), (0, 1, 0)):                              # dos à dos, face au quai dans les deux sens
             n = Vector(n)
-            _plaque(coll, f'quai_plaque_{k:02d}_{"m" if n.y < 0 else "p"}', mp, Vector((XP, yp, Z + 2.20)) + n * 0.253, n, 0.20, 0.20, r=0.253)
+            _plaque(coll, f'quai_plaque_{k:02d}_{"m" if n.y < 0 else "p"}', mp, Vector((XP, yp, Z + 2.20)) + n * 0.253, n, 0.22, 0.22, r=0.253)
 
 def _plafond_panneaux(C, M, a, b, ya, yb, zs, rng, pas=0.60, j=0.006):
     """C : des panneaux de pas × pas tournés vers le bas entre x = a et b (la trame part du mur) ; le joint sombre 3 mm au-dessus."""
@@ -344,7 +366,7 @@ def _plafond_panneaux(C, M, a, b, ya, yb, zs, rng, pas=0.60, j=0.006):
             if y1 - y0 < 0.004: continue
             C.face(M['panneau'], [(x0, y0, zs), (x1, y0, zs), (x1, y1, zs), (x0, y1, zs)], (0, 0, -1), murs._teinte(rng, 0.03))
 
-def piliers_et_plafond(var, L, C, g, coll):
+def piliers_et_plafond(var, L, C, g, coll, plaque=PLAQUE):
     """Les piliers, la poutre qui les porte, les poutres en travers, le plafond, les luminaires et leurs vraies lampes. Rend
     dessous(x, y) : le dessous du plafond (ou de ce qui pend) au-dessus d'un point, pour y accrocher le mobilier."""
     Y_FIN, Z, XE, XF, YE, XP = g['Y_FIN'], g['Z'], g['XE'], g['XF'], g['YE'], g['XP']
@@ -353,7 +375,7 @@ def piliers_et_plafond(var, L, C, g, coll):
     P = g['piliers']; traverses = [Y_FIN + 0.20] + P
     bords = [Y_FIN + 0.40] + P + [YE]
     xm = (XG + XP) / 2
-    for k, yp in enumerate(P, 1): _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng)
+    for k, yp in enumerate(P, 1): _pilier(var, L, M, coll, k, XP, yp, Z, zp, rng, plaque)
     # ── la poutre, les poutres en travers, le plafond ──
     if var == 'A':
         C.boite(M['poutre'], XP - 0.22, XP + 0.22, Y_FIN, YE, zp, zh)
@@ -442,7 +464,7 @@ def piliers_et_plafond(var, L, C, g, coll):
         return zh
     return dessous
 
-def quai(var, coll, plafond=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -492,7 +514,7 @@ def quai(var, coll, plafond=None):
     L.boite(M['fonce'], XE, XF, y0v - 0.30, y0v, ZB - 0.30, Z + TUNNEL)
     L.boite(M['fonce'], XE, XF, y1v, y1v + 0.30, ZB - 0.30, Z + TUNNEL)
     dessous = lambda x, y: Z + H_PLAFOND                             # (le dessous du plafond, pour y accrocher le mobilier)
-    if plafond in PLAFONDS: dessous = piliers_et_plafond(plafond, L, C, g, coll)     # élément 2 : les piliers et le plafond
+    if plafond in PLAFONDS: dessous = piliers_et_plafond(plafond, L, C, g, coll, plaque)     # élément 2 : les piliers et le plafond
     else:
         # les piliers (acier enrobé, 36 cm), la poutre qui les porte, les poutres en travers (à chaque pilier), le plafond
         for yp in g['piliers']:
