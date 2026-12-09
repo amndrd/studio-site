@@ -5,6 +5,7 @@
 # usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32] [couches=oui]
 #         [trottoir=A|B|C : le kit du trottoir ; vues trottoir,trottoir_entree pour le voir de près]
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
+#         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -339,6 +340,15 @@ else:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cones
     cones.cones(CONES, col('cones'), cones.poses_scene(CONES, BORDURE, TROTTOIR))
 
+# ── les murs : la peau des façades et des murs de l'entrée, ses joints modelés (ville/outils/blender/murs.py) : A comme la
+# référence (des panneaux de ciment, l'ALC beige du bloc du métro, l'enduit blanc à droite), B le carrelage (nichōgake sur
+# granit), C le béton brut (banches et cônes ; la tôle à côtes à droite). Les volumes reculent de 3 cm derrière la peau.
+MURS = ARGS.get('murs', 'gris')                                 # gris (les volumes) jusqu'au choix ; ou A, B, C
+if MURS != 'gris':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import murs
+    murs.recule()
+    murs.murs(MURS, col('murs'))
+
 # ── le décor derrière la caméra (il porte des ombres) ──
 boite('en_face_immeubles_g', -60, 21, -16, -8, 0, 16, GRIS, 'fond')        # une rue perpendiculaire laisse passer
 boite('en_face_immeubles_d', 37, 80, -16, -8, 0, 16, GRIS, 'fond')       # un rai de soleil sur l'entrée
@@ -573,6 +583,30 @@ if 'route_bordure' in VUES:                                      # bas, contre l
     d = Vector((4.0, 6.85, 0.0)) - c24.location; c24.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c24
     rend('24-route-bordure', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'murs' in VUES:                                              # depuis le trottoir, vers le mur de gauche : les panneaux, le soubassement
+    bpy.ops.object.camera_add(location=(-0.9, 8.3, TROTTOIR + 1.55))
+    c25 = bpy.context.object; c25.data.lens = 26
+    d = Vector((-4.6, 12.0, 2.0)) - c25.location; c25.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c25
+    rend('25-murs', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'murs_haut' in VUES:                                         # depuis la route, les façades jusqu'en haut
+    bpy.ops.object.camera_add(location=(2.2, 3.6, 1.6))
+    c26 = bpy.context.object; c26.data.lens = 22
+    d = Vector((-3.2, 12.0, 6.0)) - c26.location; c26.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c26
+    rend('26-murs-haut', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'murs_entree' in VUES:                                       # sous l'auvent, vers le mur gauche de l'entrée et l'escalier
+    bpy.ops.object.camera_add(location=(1.4, 11.0, TROTTOIR + 1.6))
+    c27 = bpy.context.object; c27.data.lens = 24
+    d = Vector((-2.92, 15.2, 1.1)) - c27.location; c27.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c27
+    rend('27-murs-entree', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
