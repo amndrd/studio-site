@@ -142,7 +142,7 @@ def couches(sc, dossier):
                    # l'abri (la descente) : ses lampes (des segments lumineux) et où il commence
                    'lampes': json.loads(sc.get('lampes_abri', '[]')), 'abri_rampe': list(sc.get('abri_rampe', [0.0, 0.0])),
                    # la pénombre, par tronçons le long de y (le quai : plus sombre et plus froide que la descente)
-                   'ambiants': json.loads(sc.get('abri_ambiants', '[]')), 'gain_reel': sc.get('abri_gain_reel', 1.0)}, f)
+                   'ambiants': json.loads(sc.get('abri_ambiants', '[]')), 'gain_reel': sc.get('abri_gain_reel', 1.0), 'pied_reel': sc.get('abri_pied_reel', 0.08)}, f)
 
 # ───────────────────────── 2. les styles ─────────────────────────
 def lire(dossier, nom):
@@ -249,7 +249,7 @@ class Vue:
         except StopIteration: self.abri = None
         try: self.reel = lire(D, 'reel')[..., 0]                                # (les couches d'avant le 10/12 n'en ont pas)
         except StopIteration: self.reel = None
-        self.gain_reel = sol.get('gain_reel', 1.0)
+        self.gain_reel = sol.get('gain_reel', 1.0); self.pied_reel = sol.get('pied_reel', 0.08)
         self.pos = c['Position'][..., :3]
         self.lampes = sol.get('lampes', []); self.abri_rampe = sol.get('abri_rampe', [0.0, 0.0])
         self.ambiants = sol.get('ambiants', [])
@@ -382,9 +382,12 @@ def abri(v, a, c, sol, ambiant=(0.11, 0.14, 0.26), chaud=(1.0, 0.95, 0.86)):
         amb = couleur(*ambiant)
     lumiere = E[..., None] * couleur(*chaud) + E3
     if v.reel is not None:                                       # les vraies lampes (le quai) : leur lumière directe, avec ses ombres
-        r = np.clip(v.reel[idx], 0, 1)[..., None]                # (la lumière directe divisée par la couleur du matériau)
-        irr = v.diff[idx] / np.maximum(v.S_lin[idx], 0.02) * v.gain_reel
-        irr = 2.0 * irr / (1 + 0.5 * irr)
+        r = np.clip(v.reel[idx], 0, 1)[..., None]                # (la passe DiffDir d'EEVEE est la lumière reçue, sans la couleur
+        irr = v.diff[idx] * v.gain_reel                          #  du matériau : vérifié le 09/12, un carreau blanc et le pied noir
+                                                                 #  voisin reçoivent la même)
+        irr = np.maximum(irr, 0)                                 # (la couleur a est à l'affichage : la lumière aussi, sinon les
+        irr = np.power(irr, 1 / 2.2) * irr / (irr + v.pied_reel)  #  sols sombres, très éclairés, remontent au niveau des murs
+        irr = 2.0 * irr / (1 + 0.5 * irr)                        #  blancs ; un pied de courbe garde le noir où la lumière manque)
         lumiere = lumiere * (1 - r) + irr * r
     dedans = a[idx] * (amb * (0.55 + 0.45 * ao) + lumiere)
     c = c.copy(); c[idx] = mel(c[idx], dedans, k[idx][..., None])

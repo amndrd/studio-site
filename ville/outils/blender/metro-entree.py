@@ -7,7 +7,8 @@
 #         [route=A|B|C : le kit de la route ; vues route,route_bordure]
 #         [murs=A|B|C : la peau des façades ; vues murs,murs_haut,murs_entree]
 #         [descente=D|A|B|C|gris : la descente derrière les portiques, D retenue le 09/12 ; vues descente,descente_bas]
-#         [quai=gris : le quai du métro au pied de la descente D (scène 5) ; vues quai_reference,quai_arrivee]
+#         [quai=gris|A|B|C : le quai du métro au pied de la descente D (scène 5) ; vues quai_reference,quai_arrivee ;
+#          A|B|C : le mur carrelé et le sol (élément 1), vues quai_mur,quai_bord pour les voir de près]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -697,6 +698,12 @@ if 'quai_arrivee' in VUES:                                       # au pied de l'
     sc.camera = quai.camera_arrivee(); sous_terre(True)
     rend('41-quai-arrivee', RES, round(RES * 9 / 16))
     sc.camera = cam; sous_terre(False)
+
+for v_, nom_, cam_ in (('quai_mur', '42-quai-mur', 'camera_mur'), ('quai_bord', '43-quai-bord', 'camera_bord')):
+    if v_ in VUES:                                               # élément 1 : le mur carrelé et le sol, de près
+        sc.camera = getattr(quai, cam_)(); sous_terre(True)
+        rend(nom_, RES, round(RES * 9 / 16))
+        sc.camera = cam; sous_terre(False)
 
 if SAVE:
     bpy.ops.wm.save_as_mainfile(filepath=SAVE)

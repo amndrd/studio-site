@@ -9,13 +9,25 @@
 #
 # Ici, le quai prolonge la descente : son mur de gauche continue, celui de droite s'arrête au pied de l'escalier, et le quai
 # s'ouvre sur la voie (le train arrive du fond, par la droite, vers nous). 80 m de long, de quoi recevoir une rame de quatre
-# voitures. gris : les volumes, pour caler la caméra et le plan ; les éléments viendront un par un.
+# voitures. gris : les volumes, pour caler la caméra et le plan ; les éléments viennent un par un (décidé le 09/12 : une station
+# en service, mais déserte, la nuit ; un peu d'usure, sans en abuser).
 #
-# usage : import quai ; quai.quai('gris', coll) ; quai.camera_reference() ; quai.camera_arrivee()
-import bpy, json, math
+# Élément 1, le mur carrelé et le sol (recherche : ville/scenes/5-quai-du-metro/recherche/1-mur-et-sol) :
+#   A  comme la référence : des carreaux blancs de 20 × 20, une rangée sombre au pied ; un sol de dalles grises de 60 cm ; une
+#      bande d'éveil gris foncé (deux rangées de plots) ; la bordure de pierre claire et chaude.
+#   B  la descente continue : ses panneaux émaillés bleu nuit (90 × 60) et son soubassement de granit noir, ses dalles sombres de
+#      30 cm ; une rangée de plots gris ; une bordure de granit clair.
+#   C  les quais de Nagoya et de Tokyo : de petits carreaux crème (15 × 15), une bande vert Hotaru à 1,50 m, la couleur de la
+#      ligne ; des dalles claires de 30 cm ; la ligne d'éveil jaune à 1 m du bord, sa barre côté quai ; une bordure grise.
+# Dans les trois : au-dessus des carreaux (2,75 m), le mur peint sombre et la corniche ; quelques carreaux changés, un peu de
+# crasse au pied du mur. Le reste (plafond, piliers, voie, mobilier) reste en volumes gris.
+#
+# usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll) ; quai.camera_reference() ; quai.camera_arrivee() ;
+#         quai.camera_mur() ; quai.camera_bord()
+import bpy, json, math, random
 from mathutils import Vector
 import descente, murs
-from descente import Lot, XG, XD, XC
+from descente import Lot, XG, XD, XC, Plan
 
 # ── les mesures (la référence, à la vraie échelle) ──
 LARGEUR = 6.90          # du mur au bord du quai
@@ -53,8 +65,128 @@ def mats_gris():
                 meuble=mt('quai_gris_meuble', (0.55, 0.55, 0.55), 0.6), fonce=mt('quai_gris_fonce', (0.08, 0.08, 0.08), 0.9),
                 lampe=descente.emission('quai_lampe', FROID, 6.0), vert=descente.emission('quai_vert', (0.2, 1.0, 0.45), 3.0))
 
+# ── élément 1 : le mur carrelé et le sol ──
+def mats_mur_sol(var, Z):
+    mt = murs.materiau
+    haut = mt('quai_haut', (0.13, 0.14, 0.15), 0.8, sale=((0.09, 0.10, 0.10), 0.3))           # le mur peint, au-dessus des carreaux
+    if var == 'A':
+        return dict(haut=haut,
+            carreau=mt('quai_A_carreau', (0.70, 0.74, 0.73), 0.25, pied=(0.6, 0.30, (0.50, 0.52, 0.50)), sale=((0.60, 0.63, 0.61), 0.25), base=Z),
+            autre=mt('quai_A_carreau_change', (0.76, 0.76, 0.70), 0.25, pied=(0.6, 0.30, (0.52, 0.52, 0.48)), base=Z),
+            joint=mt('quai_A_joint', (0.20, 0.21, 0.21), 0.8), pied=mt('quai_A_carreau_pied', (0.07, 0.075, 0.08), 0.35),
+            dalle=mt('quai_A_dalle', (0.23, 0.24, 0.24), 0.45, sale=((0.16, 0.17, 0.17), 0.35)),
+            dalle_joint=mt('quai_A_dalle_joint', (0.10, 0.10, 0.10), 0.9),
+            eveil=mt('quai_A_eveil', (0.16, 0.16, 0.17), 0.6, sale=((0.11, 0.11, 0.11), 0.3)),
+            bordure=mt('quai_A_bordure', (0.52, 0.42, 0.26), 0.55, sale=((0.36, 0.29, 0.19), 0.35)),
+            bordure_joint=mt('quai_A_bordure_joint', (0.12, 0.10, 0.08), 0.9))
+    if var == 'B':
+        return dict(haut=haut,
+            carreau=mt('quai_B_panneau', (0.21, 0.26, 0.37), 0.35, pied=(0.5, 0.25, (0.15, 0.18, 0.24)), sale=((0.17, 0.20, 0.27), 0.2), base=Z),
+            autre=mt('quai_B_panneau_change', (0.23, 0.28, 0.38), 0.35, base=Z),
+            joint=mt('quai_B_joint', (0.05, 0.055, 0.065), 0.7), pied=murs.granit('de_A_granit'),
+            dalle=mt('de_A_dalle', (0.29, 0.29, 0.30), 0.4, sale=((0.2, 0.2, 0.2), 0.3)),
+            dalle_joint=mt('de_A_dalle_joint', (0.10, 0.10, 0.10), 0.9),
+            eveil=mt('quai_B_eveil', (0.46, 0.47, 0.48), 0.4, sale=((0.32, 0.32, 0.33), 0.3)),
+            bordure=mt('quai_B_bordure', (0.58, 0.58, 0.57), 0.45, sale=((0.40, 0.40, 0.39), 0.35)),
+            bordure_joint=mt('quai_B_bordure_joint', (0.12, 0.12, 0.12), 0.9))
+    return dict(haut=haut,
+        carreau=mt('quai_C_carreau', (0.78, 0.76, 0.68), 0.25, pied=(0.6, 0.30, (0.56, 0.54, 0.48)), sale=((0.66, 0.64, 0.57), 0.25), base=Z),
+        autre=mt('quai_C_carreau_change', (0.80, 0.80, 0.76), 0.25, base=Z),
+        frise=mt('quai_C_frise', (0.10, 0.42, 0.30), 0.25),
+        joint=mt('quai_C_joint', (0.42, 0.41, 0.38), 0.8), pied=mt('quai_C_carreau_pied', (0.30, 0.30, 0.30), 0.35),
+        dalle=mt('quai_C_dalle', (0.44, 0.43, 0.40), 0.45, sale=((0.32, 0.31, 0.29), 0.35)),
+        dalle_joint=mt('quai_C_dalle_joint', (0.22, 0.22, 0.21), 0.9),
+        eveil=mt('quai_C_eveil', (0.80, 0.60, 0.05), 0.5, sale=((0.52, 0.40, 0.08), 0.3)),
+        bordure=mt('quai_C_bordure', (0.42, 0.42, 0.41), 0.6, sale=((0.30, 0.30, 0.29), 0.35)),
+        bordure_joint=mt('quai_C_bordure_joint', (0.12, 0.12, 0.12), 0.9))
+
+# W × H les carreaux (ou panneaux), j leurs joints, zo l'origine des rangées (au-dessus du quai ; None : celles de la descente) ;
+# rang_pied : la première rangée, sombre ; plinthe : un soubassement de granit ; frise : la bande de couleur (de, à) ;
+# pas : les dalles du sol ; eveil : (retrait depuis la bordure, largeur, plots|barre) ; bordure : la longueur de ses pierres
+MUR_SOL = dict(
+    A=dict(W=0.20, H=0.20, j=0.004, zo=0.0, rang_pied=0.20, pas=0.60, eveil=(0.0, 0.60, 'plots'), bordure=0.90),
+    B=dict(W=0.90, H=0.60, j=0.012, zo=None, plinthe=0.13, pas=0.30, eveil=(0.0, 0.30, 'plots'), bordure=0.60),
+    C=dict(W=0.15, H=0.15, j=0.004, zo=0.0, rang_pied=0.15, frise=(1.50, 1.80), pas=0.30, eveil=(0.60, 0.30, 'barre'),
+           bordure=0.90))
+H_CARREAUX = 2.75                                   # le haut des carreaux, sous la corniche
+
+def _plots(L, m, x0, y0, z, barre=False):
+    """Une dalle d'éveil de 30 × 30 posée à z : 5 × 5 plots, ou 4 × 5 plots et une barre côté quai (côté −x) ; 5 mm de haut."""
+    L.face(m, [(x0 + 0.002, y0 + 0.002, z), (x0 + 0.298, y0 + 0.002, z), (x0 + 0.298, y0 + 0.298, z), (x0 + 0.002, y0 + 0.298, z)], (0, 0, 1))
+    for i in range(1 if barre else 0, 5):
+        for jj in range(5):
+            cx, cy = x0 + 0.03 + 0.06 * i, y0 + 0.03 + 0.06 * jj
+            L.prisme(m, [(cx + 0.0115 * math.cos(a), cy + 0.0115 * math.sin(a), z) for a in (2 * math.pi * q / 8 for q in range(8))],
+                     (0, 0, 0.005))
+    if barre: L.boite(m, x0 + 0.022, x0 + 0.038, y0 + 0.02, y0 + 0.28, z, z + 0.005)
+
+def mur_et_sol(var, L, g, rng):
+    """Le mur de gauche carrelé (et les deux bouts), le sol, la bande d'éveil, la bordure ; le reste reste en volumes gris."""
+    Y_FIN, Z, XE, YE = g['Y_FIN'], g['Z'], g['XE'], g['YE']
+    M = mats_mur_sol(var, Z); cf = MUR_SOL[var]; MG = mats_gris()
+    zo = -10.0 if cf['zo'] is None else Z + cf['zo']                  # B : les rangées des panneaux de la descente
+    uo = descente.Y0 if var == 'B' else Y_FIN
+    z0 = Z + cf.get('plinthe', 0.0); z1 = Z + H_CARREAUX
+    def couleur(u, z):
+        if 'rang_pied' in cf and z < Z + cf['rang_pied']: return M['pied']
+        if 'frise' in cf and Z + cf['frise'][0] < z < Z + cf['frise'][1]: return M['frise']
+        return M['autre'] if rng.random() < 0.012 else None           # quelques carreaux changés
+    def carreler(P_, a, b, bas, haut, u_o):
+        descente.paroi(L, P_, a, b, [(a, bas), (b, bas)], [(a, haut), (b, haut)], M['carreau'], M['joint'], cf['W'], cf['H'], cf['j'],
+                       u_o, zo, rng, k=0.03, couleur=couleur)
+    def plinthe(P_, a, b):
+        if 'plinthe' in cf:
+            L.prisme(M['pied'], [P_.pt(a, Z, 0.0), P_.pt(b, Z, 0.0), P_.pt(b, Z + cf['plinthe'], 0.0), P_.pt(a, Z + cf['plinthe'], 0.0)],
+                     Vector(P_.n) * 0.010)
+    # le mur de gauche : les carreaux, puis le mur peint sombre jusqu'au plafond ; derrière les joints, le mur (6 mm en retrait)
+    G = Plan('G', XG)
+    carreler(G, Y_FIN, YE, z0, z1, uo); plinthe(G, Y_FIN, YE)
+    L.boite(MG['beton'], XG - 0.30, XG - 0.006, Y_FIN, YE, Z - 0.40, z1)
+    L.boite(M['haut'], XG - 0.30, XG, Y_FIN, YE, z1, Z + H_PLAFOND)
+    L.boite(M['haut'], XG, XG + 0.12, Y_FIN, YE, Z + 2.75, Z + 2.90)                               # la corniche
+    # le retour au pied de l'escalier (y = Y_FIN, tourné vers le quai), 6 mm devant la coque de la descente
+    R = Plan('R', Y_FIN + 0.006)
+    carreler(R, XD, XE, z0, z1, XD); plinthe(R, XD, XE)
+    L.boite(MG['beton'], XD + 0.40, XE, Y_FIN - 0.30, Y_FIN, Z - 0.40, z1)
+    L.boite(M['haut'], XD + 0.40, XE, Y_FIN - 0.30, Y_FIN + 0.006, z1, Z + H_PLAFOND)
+    # le mur du fond (y = YE), autour de la sortie
+    xs0, xs1, hs = XG + 1.20, XG + 4.20, 2.60
+    F = Plan('F', YE)
+    for a, b, bas in ((XG, xs0, z0), (xs1, XE, z0), (xs0, xs1, Z + hs)):
+        carreler(F, a, b, bas, z1, XG)
+    plinthe(F, XG, xs0); plinthe(F, xs1, XE)
+    for a, b, c in ((XG - 0.30, xs0, Z - 0.40), (xs1, XE, Z - 0.40), (xs0, xs1, Z + hs)):
+        L.boite(MG['beton'], a, b, YE + 0.006, YE + 0.30, c, z1)
+    L.boite(M['haut'], XG - 0.30, XE, YE, YE + 0.30, z1, Z + H_PLAFOND)
+    # le sol : la dalle, ses dalles (alignées sur la bordure), la bande d'éveil, la bordure
+    xb = XE - BANDE                                                    # le bord intérieur de la bordure
+    ev0, ev_l, sorte = cf['eveil']; xe1 = xb - ev0; xe0 = xe1 - ev_l
+    L.boite(MG['sol'], XG, xb, Y_FIN, YE, Z - 0.40, Z - 0.004)
+    for a, b in ((XG, xe0), (xe1, xb)):
+        if b - a > 0.01: descente.dallage(L, M['dalle'], M['dalle_joint'], a, b, Y_FIN, YE, Z, Z, cf['pas'], 0.005, rng, k=0.05, ox=xb, oy=Y_FIN)
+    L.face(M['dalle_joint'], [(xe0, Y_FIN, Z - 0.002), (xe1, Y_FIN, Z - 0.002), (xe1, YE, Z - 0.002), (xe0, YE, Z - 0.002)], (0, 0, 1))
+    n = int((YE - Y_FIN) / 0.30)
+    for k in range(n):
+        x = xe0
+        while x < xe1 - 0.01:
+            _plots(L, M['eveil'], x, Y_FIN + 0.30 * k, Z, barre=(sorte == 'barre' and abs(x - xe0) < 1e-6)); x += 0.30
+    L.face(M['eveil'], [(xe0 + 0.002, Y_FIN + 0.30 * n + 0.002, Z), (xe1 - 0.002, Y_FIN + 0.30 * n + 0.002, Z), (xe1 - 0.002, YE, Z),
+                        (xe0 + 0.002, YE, Z)], (0, 0, 1))
+    # la bordure : des pierres de BANDE × long, leur dessus et leur nez (10 cm) ; les joints 3 mm derrière
+    L.boite(MG['beton'], xb, XE - 0.003, Y_FIN, YE, Z - 0.40, Z - 0.003)
+    L.face(M['bordure_joint'], [(XE - 0.003, Y_FIN, Z - 0.10), (XE - 0.003, YE, Z - 0.10), (XE - 0.003, YE, Z - 0.003),
+                                (XE - 0.003, Y_FIN, Z - 0.003)], (1, 0, 0))
+    lg = cf['bordure']; y = Y_FIN
+    while y < YE - 1e-6:
+        a, b = y + (0.003 if y > Y_FIN else 0), min(YE, y + lg) - (0.003 if y + lg < YE else 0)
+        t = murs._teinte(rng, 0.05)
+        L.face(M['bordure'], [(xb + 0.003, a, Z), (XE, a, Z), (XE, b, Z), (xb + 0.003, b, Z)], (0, 0, 1), t)
+        L.face(M['bordure'], [(XE, a, Z - 0.10), (XE, b, Z - 0.10), (XE, b, Z), (XE, a, Z)], (1, 0, 0), t)
+        y += lg
+
 PUISSANCE = dict(tube=45.0, caisson=70.0)
-GAIN = 0.30                                        # leur lumière dans le rendu animé : le quai clair au mur, la voie dans le noir          # (W, des lampes rectangulaires de Blender : les ombres des piliers, de la poutre)
+GAIN, PIED = 0.55, 0.20                            # leur lumière dans le rendu animé (rendu_2d.abri) : le gain, et le pied de
+                                                   # courbe qui garde le noir où la lumière manque (le plafond sur la voie)
 
 def lampe(coll, nom, centre, long, larg, puissance, couleur=FROID, le_long_de_y=True):
     """Une vraie lampe (rectangulaire, vers le bas) : le rendu animé lit sa lumière directe, avec ses ombres (objets « reel »)."""
@@ -68,11 +200,14 @@ def lampe(coll, nom, centre, long, larg, puissance, couleur=FROID, le_long_de_y=
 
 def quai(var, coll):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
-    M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond (caché pour la vue du dessus)
+    M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
+    gris = var not in MUR_SOL
+    if not gris: mur_et_sol(var, L, g, random.Random(5))             # élément 1 : le mur carrelé et le sol
     # le quai : la dalle, la bande du bord, la face sur la voie
-    L.boite(M['sol'], XG, XE - BANDE, Y_FIN, YE, Z - 0.40, Z)
-    L.boite(M['bord'], XE - BANDE, XE, Y_FIN, YE, Z - 0.40, Z)
+    if gris:
+        L.boite(M['sol'], XG, XE - BANDE, Y_FIN, YE, Z - 0.40, Z)
+        L.boite(M['bord'], XE - BANDE, XE, Y_FIN, YE, Z - 0.40, Z)
     L.boite(M['beton'], XE - 0.60, XE, Y_FIN, YE, ZB, Z - 0.40)
     # la voie : la dalle, les traverses, les rails ; elle file dans les tunnels, 40 m de chaque côté
     y0v, y1v = Y_FIN - 40.0, YE + 40.0
@@ -84,17 +219,18 @@ def quai(var, coll):
         xr = XT + s * (ECART / 2 + 0.035)
         L.boite(M['rail'], xr - 0.035, xr + 0.035, y0v, y1v, ZR - 0.17, ZR)
     # les murs : le mur de gauche (il prolonge celui de la descente), sa corniche et ses gaines ; le mur d'en face, derrière la voie
-    L.boite(M['mur'], XG - 0.30, XG, Y_FIN, YE, Z - 0.40, Z + H_PLAFOND)
-    L.boite(M['mur'], XG, XG + 0.12, Y_FIN, YE, Z + 2.75, Z + 2.90)
+    if gris:
+        L.boite(M['mur'], XG - 0.30, XG, Y_FIN, YE, Z - 0.40, Z + H_PLAFOND)
+        L.boite(M['mur'], XG, XG + 0.12, Y_FIN, YE, Z + 2.75, Z + 2.90)
     L.tube(M['beton'], [(XG + 0.10, Y_FIN, Z + 3.05), (XG + 0.10, YE, Z + 3.05)], 0.045)
     L.tube(M['beton'], [(XG + 0.22, Y_FIN, Z + 3.17), (XG + 0.22, YE, Z + 3.17)], 0.035)
     L.boite(M['beton'], XF, XF + 0.30, y0v, y1v, ZB - 0.30, Z + H_PLAFOND)
     # le bout côté escalier (y = Y_FIN) : le retour du mur de droite jusqu'au bord, le tunnel de la voie derrière
-    L.boite(M['mur'], XD + 0.40, XE, Y_FIN - 0.30, Y_FIN, Z - 0.40, Z + H_PLAFOND)
+    if gris: L.boite(M['mur'], XD + 0.40, XE, Y_FIN - 0.30, Y_FIN, Z - 0.40, Z + H_PLAFOND)
     # le bout du quai (y = YE) : le mur du fond et sa sortie (3 m, fermée par une grille), le tunnel de la voie au-delà
     xs0, xs1, hs = XG + 1.20, XG + 4.20, 2.60
     for a, b, c, d in ((XG - 0.30, xs0, Z, Z + H_PLAFOND), (xs1, XE, Z, Z + H_PLAFOND), (xs0, xs1, Z + hs, Z + H_PLAFOND)):
-        L.boite(M['mur'], a, b, YE, YE + 0.30, c, d)
+        if gris: L.boite(M['mur'], a, b, YE, YE + 0.30, c, d)
     # derrière la grille : un vestibule et l'escalier qui remonte (12 marches), dans l'ombre
     L.boite(M['sol'], xs0, xs1, YE + 0.30, YE + 1.80, Z - 0.40, Z)
     for k in range(12):
@@ -157,7 +293,10 @@ def quai(var, coll):
     objs = L.objets(coll, f'quai_{var}') + C.objets(coll, f'quai_{var}_plafond')
     for o in coll.all_objects: o['abri'] = 1.0; o['reel'] = 1.0
     sc = bpy.context.scene
-    sc['abri_gain_reel'] = GAIN                                      # (la lumière directe des lampes, ramenée à l'animé)
+    try:                                                          # (une soixantaine de lampes : la réserve d'ombres déborde ; des
+        sc.eevee.shadow_pool_size = '1024'; sc.eevee.shadow_resolution_scale = 0.5   # ombres deux fois moins fines, déjà douces)
+    except Exception: pass
+    sc['abri_gain_reel'] = GAIN; sc['abri_pied_reel'] = PIED                                      # (la lumière directe des lampes, ramenée à l'animé)
     sc['abri_ambiants'] = json.dumps([[Y_FIN - 3.0, [0.11, 0.14, 0.26]], [Y_FIN + 4.0, list(PENOMBRE)]])
     return g
 
@@ -175,6 +314,16 @@ def camera_reference():
     g = geometrie(); c = CAMERA_REF
     return _camera('cam_quai_reference', (g['XT'], g['YE'] - c['recul'], g['Z'] + c['hauteur']), lacet=c['lacet'], lens=c['lens'],
                    decalage_y=c['decalage_y'])
+
+def camera_mur():
+    """Élément 1, de près : loin du mobilier, le mur carrelé de biais, à 3 m, au milieu d'une travée (sous sa lampe), et le sol."""
+    g = geometrie(); p = g['piliers']; y0 = (p[1] + p[2]) / 2 - 2.6
+    return _camera('cam_quai_mur', (XG + 2.6, y0, g['Z'] + 1.55), cible=(XG, y0 + 2.6, g['Z'] + 0.95), lens=26.0)
+
+def camera_bord():
+    """Élément 1, de près : vers le bord du quai, la bande d'éveil, la bordure, la voie en contrebas."""
+    g = geometrie(); p = g['piliers']; y0 = (p[1] + p[2]) / 2 - 2.6
+    return _camera('cam_quai_bord', (g['XE'] - 1.9, y0, g['Z'] + 1.55), cible=(g['XE'] + 0.2, y0 + 3.0, g['Z'] - 0.4), lens=26.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""

@@ -139,9 +139,9 @@ class Peau:
 # ── les matériaux : la couleur × la teinte de la pièce, la crasse du pied (dessinée), puis les taches, les coulures et le grain
 # (des bruits : le rendu animé les adoucit) ──
 M = {}
-def materiau(nom, couleur, rough=0.8, pied=None, sale=None, coulures=None, grain=None):
+def materiau(nom, couleur, rough=0.8, pied=None, sale=None, coulures=None, grain=None, base=None):
     """pied : (hauteur, force, couleur), la crasse qui monte du trottoir ; sale : (couleur, force) ; coulures : (couleur, force),
-    des traînées verticales ; grain : (échelle, force, couleur)."""
+    des traînées verticales ; grain : (échelle, force, couleur) ; base : le sol d'où monte la crasse (le trottoir par défaut)."""
     if nom in M: return M[nom]
     m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = rough
@@ -163,7 +163,8 @@ def materiau(nom, couleur, rough=0.8, pied=None, sale=None, coulures=None, grain
     if pied:
         h, f, c = pied
         sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp.inputs['Vector'])
-        mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = Z0; mr.inputs['From Max'].default_value = Z0 + h
+        mr = nt.nodes.new('ShaderNodeMapRange'); z_ = Z0 if base is None else base
+        mr.inputs['From Min'].default_value = z_; mr.inputs['From Max'].default_value = z_ + h
         mr.inputs['To Min'].default_value = f; mr.inputs['To Max'].default_value = 0.0; nt.links.new(sp.outputs['Z'], mr.inputs['Value'])
         melange(mr.outputs['Result'], c)
     if sale: melange(bruit(2.2, (1, 1, 1), 0.45, 0.75, sale[1], 5), sale[0])
