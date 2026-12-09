@@ -26,6 +26,7 @@
 #      - le béton banché : les traces des banches de 90 × 180 cm, les cônes des tiges de coffrage (six par banche) ;
 #      - les joints de reprise à chaque étage ;
 #      - l'immeuble de droite en tôle à côtes peinte au-dessus de la poutre.
+# Retenu le 09/12 : A, comme la référence (le défaut de la scène) ; B et C restent dans le kit.
 #
 # Les joints sont peu profonds : leur fond est à la profondeur du chanfrein des pièces. Sans flanc droit, le dessin animé ne les
 # trace pas d'un trait d'encre (de biais, ce trait sortait en pointillés) : ils se lisent par leur couleur, que le rendu lisse.

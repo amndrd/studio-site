@@ -343,7 +343,8 @@ else:
 # ── les murs : la peau des façades et des murs de l'entrée, ses joints modelés (ville/outils/blender/murs.py) : A comme la
 # référence (des panneaux de ciment, l'ALC beige du bloc du métro, l'enduit blanc à droite), B le carrelage (nichōgake sur
 # granit), C le béton brut (banches et cônes ; la tôle à côtes à droite). Les volumes reculent de 3 cm derrière la peau.
-MURS = ARGS.get('murs', 'gris')                                 # gris (les volumes) jusqu'au choix ; ou A, B, C
+# Retenu le 09/12 : A.
+MURS = ARGS.get('murs', 'A')                                    # A retenu le 09/12 ; ou B, C, ou gris (les volumes)
 if MURS != 'gris':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import murs
     murs.recule()
