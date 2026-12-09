@@ -3,6 +3,7 @@
 # Mesures tirées de la référence (736 × 345) : horizon à y≈174 px, point de fuite à x≈354 px ; caméra à 1,0 m au-dessus du trottoir,
 # focale 30 mm (capteur 36 mm), trottoir de 5 m, façade à 12 m de la caméra. Voir ville/scenes/1-entree-du-metro/mesures.md.
 # usage : Blender -b --factory-startup -P metro-entree.py -- out=<dossier> [vues=camera,dessus,biais] [res=1472] [samples=32] [couches=oui]
+#         [trottoir=A|B|C : le kit du trottoir ; vues trottoir,trottoir_entree pour le voir de près]
 import bpy, math, sys, os
 from mathutils import Vector
 
@@ -62,6 +63,16 @@ def cylindre(nom, x, y, z0, z1, r, m=GRIS, c='volumes', r2=None):
 boite('route', -40, 40, -20, BORDURE, -0.2, 0, ROUTE, 'sol')
 boite('trottoir', -40, 40, BORDURE + 0.18, 16, -0.2, TROTTOIR, SOL, 'sol')       # s'arrête où l'escalier descend
 boite('bordure', -40, 40, BORDURE, BORDURE + 0.18, -0.2, TROTTOIR, GRIS_C, 'sol')
+# le trottoir (ville/outils/blender/trottoir.py) : A comme la référence (granit 60 × 60, bordure de granit, avaloirs), B le trottoir
+# de Tokyo (pavés, bandes podotactiles jaunes, plaques), C le vieux trottoir (dalles de béton 30 × 30, reprises) ; gris : le bloc
+TROTTOIR_V = ARGS.get('trottoir', 'gris')
+if TROTTOIR_V != 'gris':
+    for n in ('trottoir', 'bordure'): bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    boite('trottoir_lit', -16.0, 18.0, BORDURE + 0.18, 16, -0.2, TROTTOIR - 0.03, GRIS_F, 'sol')   # sous les dalles
+    for nom, x0, x1 in (('trottoir_bout_g', -40, -16), ('trottoir_bout_d', 18, 40)):                   # au-delà du kit, le bloc
+        boite(nom, x0, x1, BORDURE, 16, -0.2, TROTTOIR, SOL, 'sol')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import trottoir
+    trottoir.trottoir(TROTTOIR_V, col('trottoir'), bordure=BORDURE, z=TROTTOIR, facade=FACADE)
 for i in range(-8, 8):                                       # la ligne discontinue au milieu de la route
     boite(f'tiret_{i+8:02d}', i * 6.0, i * 6.0 + 3.0, 4.66, 4.80, 0, 0.005, BLANC, 'sol')
 
@@ -520,6 +531,22 @@ if 'panneaux_suspendus' in VUES:                                # depuis le trot
     d = Vector((-5.3, 11.0, 3.55)) - c20.location; c20.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.camera = c20
     rend('20-panneaux-suspendus', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'trottoir' in VUES:                                          # depuis la route, contre la bordure : le trottoir, l'avaloir de droite
+    bpy.ops.object.camera_add(location=(0.9, 4.9, 1.5))
+    c21 = bpy.context.object; c21.data.lens = 24
+    d = Vector((3.0, 8.0, 0.0)) - c21.location; c21.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c21
+    rend('21-trottoir', RES, round(RES * 0.5625))
+    sc.camera = cam
+
+if 'trottoir_entree' in VUES:                                   # depuis le trottoir, vers le sol de l'entrée et les portiques
+    bpy.ops.object.camera_add(location=(-1.6, 8.3, TROTTOIR + 1.5))
+    c22 = bpy.context.object; c22.data.lens = 24
+    d = Vector((0.6, 12.4, 0.3)) - c22.location; c22.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    sc.camera = c22
+    rend('22-trottoir-entree', RES, round(RES * 0.5625))
     sc.camera = cam
 
 if SAVE:
