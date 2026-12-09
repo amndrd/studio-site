@@ -78,7 +78,7 @@ for i in range(-8, 8):                                       # la ligne disconti
     boite(f'tiret_{i+8:02d}', i * 6.0, i * 6.0 + 3.0, 4.66, 4.80, 0, 0.005, BLANC, 'sol')
 # la route (ville/outils/blender/route.py) : A comme la référence (l'enrobé fin bleuté, les tirets courts), B la rue de Tokyo
 # (l'enrobé drainant, le caniveau en L, les marques cyclables), C la rue rapiécée ; gris : le bloc et les anciens tirets
-ROUTE_V = ARGS.get('route', 'gris')
+ROUTE_V = ARGS.get('route', 'A')                                # A retenu le 09/12
 if ROUTE_V != 'gris':
     bpy.data.objects.remove(bpy.data.objects['route'], do_unlink=True)
     for o in [o for o in bpy.data.objects if o.name.startswith('tiret_')]: bpy.data.objects.remove(o, do_unlink=True)

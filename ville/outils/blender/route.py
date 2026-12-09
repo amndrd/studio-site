@@ -11,6 +11,8 @@
 #      d'égout dans son carré d'enrobé neuf ; des fissures pontées qui serpentent ; des rustines ; une tache d'huile ; les tirets
 #      passés.
 # Repère de la scène : x vers la droite, y vers la façade, z vers le haut ; la chaussée à z = 0, la bordure à y = 6,97.
+# Retenu le 09/12 : A, l'enrobé fin de la référence (le défaut de la scène), sans mélange ; B et C restent dans le kit.
+# Rendus du 09/12, en animé : ville/scenes/1-entree-du-metro/rendus/24-route ; la planche : pages/24-route (page_route.py).
 # usage : import route ; route.route('A', coll, bordure=6.97, trous=[(x0, x1, y0, y1), …])   (trous : les avaloirs du trottoir)
 import bpy, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
