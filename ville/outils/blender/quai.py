@@ -33,12 +33,24 @@
 #      voie ; une plaque vert Hotaru.
 # Les plaques numérotées (1 au pied de l'escalier, 12 au fond) : ville/textures/quai/<A|B|C>, par ville/outils/quai_faces.py ;
 # plaque=A|B|C les pose sur n'importe quels piliers (sur C, cintrées).
+# Élément 3, la voie (voie=A|B|C ; recherche : ville/scenes/5-quai-du-metro/recherche/3-la-voie), à l'écartement de 1,435 m, des
+# rails de 50 kg/m (leur profil), le dessus du champignon poli, le reste rouillé ; dans les trois, la voie file dans les tunnels,
+# leurs lampes chaudes tous les 10 m :
+#   A  comme la référence et la ligne Ginza : des traverses de bois serrées (55 cm), leurs selles et leurs crampons, sur une
+#      dalle sombre ; le troisième rail sur des isolateurs de porcelaine, sous sa planche ; le mur d'en face en béton sombre,
+#      deux rangées de câbles sur des consoles ;
+#   B  la voie sur dalle de Tokyo : des blocs de béton dans leurs bottes, au ras d'une dalle claire, une rigole au milieu ; le
+#      rail de courant rigide en aluminium, suspendu sous les poutres ; un refuge sous le bord du quai ; le mur d'en face en
+#      panneaux de béton, un chemin de câbles ;
+#   C  le ballast : des traverses de béton, le troisième rail moderne, par-dessous, sous un capot ocre ; le mur d'en face
+#      carrelé comme celui du quai.
 # RETENUS le 09/12 : le mur et le sol A, les piliers et le plafond A, la plaque verte C (« pour les plaques, je choisis verte »).
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
 # usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C', plaque='A'|'B'|'C') ; quai.camera_reference() ;
-#         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond()
+#         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond() ;
+#         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
 import descente, murs
@@ -199,7 +211,7 @@ def mur_et_sol(var, L, g, rng):
         L.face(M['bordure'], [(XE, a, Z - 0.10), (XE, b, Z - 0.10), (XE, b, Z), (XE, a, Z)], (1, 0, 0), t)
         y += lg
 
-PUISSANCE = dict(tube=45.0, caisson=70.0)
+PUISSANCE = dict(tube=45.0, caisson=70.0, voie=80.0)
 GAIN, PIED = 0.55, 0.20                            # leur lumière dans le rendu animé (rendu_2d.abri) : le gain, et le pied de
                                                    # courbe qui garde le noir où la lumière manque (le plafond sur la voie)
 
@@ -464,7 +476,266 @@ def piliers_et_plafond(var, L, C, g, coll, plaque=PLAQUE):
         return zh
     return dessous
 
-def quai(var, coll, plafond=None, plaque=PLAQUE):
+# ── élément 3 : la voie (recherche : ville/scenes/5-quai-du-metro/recherche/3-la-voie) ──
+VOIES = ('A', 'B', 'C')
+RAIL = [(-0.0635, 0.0), (0.0635, 0.0), (0.0635, 0.011), (0.0080, 0.030), (0.0080, 0.100), (0.0325, 0.112), (0.0325, 0.140),
+        (0.0250, 0.153), (-0.0250, 0.153), (-0.0325, 0.140), (-0.0325, 0.112), (-0.0080, 0.100), (-0.0080, 0.030), (-0.0635, 0.011)]
+H_RAIL = 0.153                                     # le rail de 50 kg/m : 153 mm de haut, un patin de 127 mm, un champignon de 65 mm
+X3 = 1.30                                          # A, C : le troisième rail, à 1,30 m de l'axe de la voie, côté mur d'en face
+
+def mat_ballast(nom, couleur, fonce):
+    """Le ballast : des pierres de 4 à 5 cm (des cellules de Voronoï), chacune de sa teinte, sombres entre elles, un peu de relief."""
+    if nom in murs.M: return murs.M[nom]
+    m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    vc = nt.nodes.new('ShaderNodeTexVoronoi'); vc.inputs['Scale'].default_value = 22.0
+    ve = nt.nodes.new('ShaderNodeTexVoronoi'); ve.feature = 'DISTANCE_TO_EDGE'; ve.inputs['Scale'].default_value = 22.0
+    for v in (vc, ve): nt.links.new(tc.outputs['Object'], v.inputs['Vector'])
+    sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vc.outputs['Color'], sep.inputs['Color'])
+    tv = nt.nodes.new('ShaderNodeMapRange'); tv.inputs['To Min'].default_value = 0.70; tv.inputs['To Max'].default_value = 1.25
+    nt.links.new(sep.outputs['Red'], tv.inputs['Value'])
+    pierre = nt.nodes.new('ShaderNodeMix'); pierre.data_type = 'RGBA'; pierre.blend_type = 'MULTIPLY'; pierre.inputs['Factor'].default_value = 1.0
+    pierre.inputs[6].default_value = (*couleur, 1); nt.links.new(tv.outputs['Result'], pierre.inputs[7])
+    bord = nt.nodes.new('ShaderNodeMapRange'); bord.inputs['From Max'].default_value = 0.10
+    bord.inputs['To Min'].default_value = 1.0; bord.inputs['To Max'].default_value = 0.0
+    nt.links.new(ve.outputs['Distance'], bord.inputs['Value'])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(bord.outputs['Result'], mx.inputs['Factor'])
+    nt.links.new(pierre.outputs[2], mx.inputs[6]); mx.inputs[7].default_value = (*fonce, 1)
+    nt.links.new(mx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.9
+    h = nt.nodes.new('ShaderNodeMapRange'); h.inputs['From Max'].default_value = 0.18; nt.links.new(ve.outputs['Distance'], h.inputs['Value'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.5; bp.inputs['Distance'].default_value = 0.02
+    nt.links.new(h.outputs['Result'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    murs.M[nom] = m; return m
+
+def mats_voie(var, Z):
+    mt = murs.materiau
+    M = dict(rail=mt('quai_v_rail', (0.28, 0.18, 0.12), 0.7, sale=((0.19, 0.12, 0.08), 0.3)),               # la rouille
+             champignon=mt('quai_v_champignon', (0.60, 0.61, 0.63), 0.2),                                     # le dessus, poli
+             face=mt('quai_v_face', (0.09, 0.09, 0.09), 0.9, sale=((0.06, 0.06, 0.06), 0.4)),                 # la face du quai
+             tunnel=mt('quai_v_tunnel', (0.11, 0.11, 0.105), 0.9, sale=((0.07, 0.07, 0.07), 0.4)),
+             lampe=descente.emission('quai_v_lampe_tunnel', (1.0, 0.82, 0.55), 6.0), reglette=descente.emission('quai_v_reglette', FROID, 9.0),
+             boitier=mt('quai_v_boitier', (0.10, 0.10, 0.10), 0.5),
+             console=mt('quai_v_console', (0.22, 0.22, 0.21), 0.6), cable=mt('quai_v_cable', (0.035, 0.035, 0.035), 0.5),
+             semelle=mt('quai_v_semelle', (0.03, 0.03, 0.03), 0.7), attache=mt('quai_v_attache', (0.16, 0.16, 0.17), 0.5))
+    if var == 'A':
+        M.update(dalle=mt('quai_vA_dalle', (0.10, 0.095, 0.09), 0.9, sale=((0.06, 0.057, 0.053), 0.5)),
+                 traverse=mt('quai_vA_traverse', (0.27, 0.20, 0.14), 0.85, grain=(14.0, 0.5, (0.17, 0.12, 0.085)), sale=((0.16, 0.13, 0.10), 0.3)),
+                 selle=mt('quai_vA_selle', (0.13, 0.10, 0.08), 0.7), isolateur=mt('quai_vA_isolateur', (0.66, 0.62, 0.52), 0.3),
+                 conducteur=mt('quai_vA_conducteur', (0.24, 0.23, 0.22), 0.5),
+                 planche=mt('quai_vA_planche', (0.22, 0.18, 0.13), 0.85, grain=(10.0, 0.4, (0.15, 0.12, 0.09)), sale=((0.14, 0.12, 0.09), 0.3)),
+                 mur=mt('quai_vA_mur', (0.13, 0.135, 0.14), 0.9, sale=((0.085, 0.088, 0.09), 0.4), coulures=((0.08, 0.08, 0.08), 0.3)))
+    elif var == 'B':
+        M.update(dalle=mt('quai_vB_dalle', (0.48, 0.48, 0.46), 0.9, sale=((0.30, 0.30, 0.28), 0.45), grain=(40.0, 0.3, (0.38, 0.38, 0.36))),
+                 rigole=mt('quai_vB_rigole', (0.06, 0.06, 0.06), 0.9), grille=mt('quai_vB_grille', (0.13, 0.13, 0.13), 0.5),
+                 bloc=mt('quai_vB_bloc', (0.58, 0.58, 0.56), 0.85, sale=((0.40, 0.40, 0.38), 0.3)),
+                 botte=mt('quai_vB_botte', (0.04, 0.04, 0.04), 0.7),
+                 alu=mt('quai_vB_alu', (0.56, 0.57, 0.59), 0.35), cuivre=mt('quai_vB_cuivre', (0.42, 0.26, 0.15), 0.4),
+                 isolateur=mt('quai_vB_isolateur', (0.30, 0.16, 0.09), 0.35), potence=mt('quai_vB_potence', (0.38, 0.39, 0.40), 0.5),
+                 refuge=mt('quai_vB_refuge', (0.05, 0.05, 0.05), 0.9),
+                 mur=mt('quai_vB_mur', (0.26, 0.26, 0.25), 0.9, sale=((0.18, 0.18, 0.17), 0.4)),
+                 mur_joint=mt('quai_vB_mur_joint', (0.12, 0.12, 0.12), 0.9),
+                 chemin=mt('quai_vB_chemin', (0.34, 0.35, 0.36), 0.5))
+    else:
+        MA = mats_mur_sol('A', Z)
+        M.update(dalle=mt('quai_vC_dalle', (0.10, 0.10, 0.10), 0.9), ballast=mat_ballast('quai_vC_ballast', (0.30, 0.29, 0.27), (0.06, 0.06, 0.06)),
+                 traverse=mt('quai_vC_traverse', (0.43, 0.42, 0.40), 0.85, sale=((0.28, 0.27, 0.25), 0.35)),
+                 conducteur=mt('quai_vC_conducteur', (0.50, 0.51, 0.53), 0.4), isolateur=mt('quai_vC_isolateur', (0.25, 0.25, 0.26), 0.5),
+                 capot=mt('quai_vC_capot', (0.62, 0.47, 0.10), 0.6, sale=((0.42, 0.33, 0.10), 0.35)),
+                 carreau=MA['carreau'], autre=MA['autre'], joint=MA['joint'], pied=MA['pied'], haut=MA['haut'])
+    return M
+
+def _rail(L, M, x, y0, y1, z0):
+    """Un rail le long de y, son patin à z0 ; le dessus du champignon, poli, 0,5 mm au-dessus."""
+    L.prisme(M['rail'], [(x + a, y0, z0 + b) for a, b in RAIL], (0, y1 - y0, 0))
+    z = z0 + H_RAIL + 0.0005
+    L.face(M['champignon'], [(x - 0.022, y0, z), (x + 0.022, y0, z), (x + 0.022, y1, z), (x - 0.022, y1, z)], (0, 0, 1))
+
+def _cylindre(L, m, x, y, z0, z1, r, k=10):
+    L.prisme(m, [(x + r * math.cos(2 * math.pi * q / k), y + r * math.sin(2 * math.pi * q / k), z0) for q in range(k)], (0, 0, z1 - z0))
+
+def _attaches(L, M, xr, y, z):
+    """La voie sur béton (B, C) : la semelle de caoutchouc sous le patin (1 cm), une attache de chaque côté ; z le dessus du support."""
+    L.boite(M['semelle'], xr - 0.0635, xr + 0.0635, y - 0.09, y + 0.09, z, z + 0.010)
+    for s in (-1, 1):
+        a, b = sorted((xr + s * 0.066, xr + s * 0.11))
+        L.boite(M['attache'], a, b, y - 0.035, y + 0.035, z, z + 0.028)
+
+def _lampes_tunnel(L, M, coll, XF, Z, ys):
+    """Dans les tunnels : une lampe tous les 10 m sur le mur d'en face, à 2 m au-dessus des rails, une lumière chaude et faible."""
+    for y in ys:
+        z = Z - 1.10 + 2.0
+        L.boite(M['boitier'], XF - 0.09, XF, y - 0.13, y + 0.13, z - 0.07, z + 0.07)
+        L.face(M['lampe'], [(XF - 0.0905, y - 0.11, z - 0.05), (XF - 0.0905, y + 0.11, z - 0.05), (XF - 0.0905, y + 0.11, z + 0.05),
+                            (XF - 0.0905, y - 0.11, z + 0.05)], (-1, 0, 0))
+        d = bpy.data.lights.new(f'quai_tunnel_{len(coll.objects)}', 'POINT'); d.energy = 6.0; d.color = (1.0, 0.82, 0.55)
+        d.shadow_soft_size = 0.05
+        try: d.use_shadow = False
+        except Exception: pass
+        o = bpy.data.objects.new(d.name, d); coll.objects.link(o); o.location = (XF - 0.30, y, z)
+
+def _reglettes_voie(L, M, coll, XF, Z, ys):
+    """Sur le mur d'en face, au milieu de chaque travée : une réglette de 1,20 m penchée vers la voie (une vraie lampe, à 40°)."""
+    zl = Z + 2.55
+    for y in ys:
+        L.boite(M['console'], XF - 0.10, XF, y - 0.03, y + 0.03, zl + 0.02, zl + 0.08)                 # la patte
+        L.prisme(M['boitier'], [(XF - 0.02, y - 0.63, zl + 0.04), (XF - 0.02, y - 0.63, zl - 0.06), (XF - 0.17, y - 0.63, zl - 0.02),
+                                (XF - 0.15, y - 0.63, zl + 0.04)], (0, 1.26, 0))
+        L.face(M['reglette'], [(XF - 0.035, y - 0.60, zl - 0.0565), (XF - 0.035, y + 0.60, zl - 0.0565), (XF - 0.158, y + 0.60, zl - 0.0215),
+                               (XF - 0.158, y - 0.60, zl - 0.0215)], (-0.28, 0, -0.96))
+        d = bpy.data.lights.new(f'quai_voie_{len(coll.objects)}', 'AREA'); d.shape = 'RECTANGLE'; d.size = 0.12; d.size_y = 1.20
+        d.energy = PUISSANCE['voie']; d.color = FROID
+        try: d.use_shadow = True
+        except Exception: pass
+        o = bpy.data.objects.new(d.name, d); coll.objects.link(o); o.location = (XF - 0.10, y, zl - 0.06)
+        o.rotation_euler = (0, math.radians(40), 0)                                                    # (vers −x, la voie, et le bas)
+
+def la_voie(var, L, g, coll, ZB):
+    """La voie, la face du quai sur la voie, le mur d'en face, l'intérieur des tunnels. Rend les matériaux (le tunnel)."""
+    Y_FIN, Z, XE, XT, XF, YE, ZR = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR'))
+    M = mats_voie(var, Z); rng = random.Random(13)
+    y0v, y1v = Y_FIN - 40.0, YE + 40.0
+    xr_ = [XT + s * (ECART / 2 + 0.0325) for s in (-1, 1)]               # l'axe des deux rails (l'écartement entre les champignons)
+    zp = ZR - H_RAIL                                                    # le dessous du patin
+    x3 = XT + X3
+    # ── la face du quai sur la voie (B : le refuge sous le bord) ; la dalle de la voie, sous le quai jusqu'à la face ──
+    x_quai = XE - (0.90 if var == 'B' else 0.60)
+    zs = ZR - 0.20 if var == 'B' else ZB                                # B : la dalle monte au ras des blocs
+    if var == 'B':
+        L.boite(M['refuge'], XE - 0.90, XE - 0.60, Y_FIN, YE, zs, Z - 0.40)                     # le fond du refuge
+        y = Y_FIN + 1.70
+        while y < YE - 0.5:                                             # ses piles, tous les 3,40 m
+            L.boite(M['face'], XE - 0.60, XE - 0.003, y - 0.15, y + 0.15, zs, Z - 0.40); y += 3.40
+    else:
+        L.boite(M['face'], XE - 0.60, XE - 0.003, Y_FIN, YE, ZB, Z - 0.40)
+    if var == 'B':                                                      # la dalle, et sa rigole au milieu (30 cm, 10 cm de creux)
+        for (ya, yb, xa) in ((y0v, Y_FIN, XE), (Y_FIN, YE, x_quai), (YE, y1v, XE)):
+            L.boite(M['dalle'], xa, XT - 0.15, ya, yb, ZB - 0.30, zs, murs._teinte(rng, 0.03))
+            L.boite(M['dalle'], XT + 0.15, XF, ya, yb, ZB - 0.30, zs, murs._teinte(rng, 0.03))
+        L.boite(M['rigole'], XT - 0.15, XT + 0.15, y0v, y1v, ZB - 0.30, zs - 0.10)
+    else:
+        for (ya, yb, xa) in ((y0v, Y_FIN, XE), (Y_FIN, YE, x_quai), (YE, y1v, XE)):
+            L.boite(M['dalle'], xa, XF, ya, yb, ZB - 0.30, ZB)
+    # ── les traverses (ou les blocs), les attaches, les rails ──
+    pas = dict(A=0.55, B=0.625, C=0.60)[var]
+    ys = [y0v + 0.30 + pas * i for i in range(int((y1v - y0v - 0.60) / pas) + 1)]
+    for i, y in enumerate(ys):
+        t = murs._teinte(rng, 0.06)
+        if var == 'A':                                                  # le bois, 20 × 15 cm ; une sur cinq, longue, porte le 3e rail
+            zt = zp - 0.015
+            L.boite(M['traverse'], XT - 1.20, XT + (1.80 if i % 5 == 0 else 1.20), y - 0.10, y + 0.10, ZB, zt, t)
+            for xr in xr_:                                              # la selle (15 mm) et ses quatre crampons
+                L.boite(M['selle'], xr - 0.165, xr + 0.165, y - 0.09, y + 0.09, zt, zp)
+                for sx in (-1, 1):
+                    for sy in (-1, 1):
+                        L.boite(M['selle'], xr + sx * 0.10 - 0.011, xr + sx * 0.10 + 0.011, y + sy * 0.05 - 0.011, y + sy * 0.05 + 0.011,
+                                zp, zp + 0.022)
+            if i % 5 == 0:                                              # l'isolateur du 3e rail, le support de sa planche
+                _cylindre(L, M['isolateur'], x3, y, zt, zt + 0.10, 0.055)
+                L.boite(M['console'], x3 + 0.165, x3 + 0.185, y - 0.025, y + 0.025, zt, ZR + 0.142)
+        elif var == 'B':                                                # deux blocs de béton dans leurs bottes, au ras de la dalle
+            zb = zp - 0.010
+            for xr in xr_:
+                L.boite(M['bloc'], xr - 0.34, xr + 0.34, y - 0.145, y + 0.145, zs, zb, t)
+                for a, b, c, d in ((xr - 0.352, xr - 0.34, y - 0.157, y + 0.157), (xr + 0.34, xr + 0.352, y - 0.157, y + 0.157),
+                                   (xr - 0.34, xr + 0.34, y - 0.157, y - 0.145), (xr - 0.34, xr + 0.34, y + 0.145, y + 0.157)):
+                    L.boite(M['botte'], a, b, c, d, zs, zs + 0.006)
+                _attaches(L, M, xr, y, zb)
+        else:                                                           # la traverse de béton, dans le ballast
+            zb = zp - 0.010
+            L.boite(M['traverse'], XT - 1.20, XT + 1.20, y - 0.12, y + 0.12, ZB, zb, t)
+            for xr in xr_: _attaches(L, M, xr, y, zb)
+    for xr in xr_: _rail(L, M, xr, y0v, y1v, zp)
+    # ── le courant ──
+    if var == 'A':                                                      # le 3e rail sur ses isolateurs, sa planche par-dessus
+        z0 = zp - 0.015 + 0.10
+        L.boite(M['conducteur'], x3 - 0.0375, x3 + 0.0375, y0v, y1v, z0, z0 + 0.13)
+        L.face(M['champignon'], [(x3 - 0.03, y0v, z0 + 0.1305), (x3 + 0.03, y0v, z0 + 0.1305), (x3 + 0.03, y1v, z0 + 0.1305),
+                                 (x3 - 0.03, y1v, z0 + 0.1305)], (0, 0, 1))
+        L.boite(M['planche'], x3 - 0.12, x3 + 0.20, y0v, y1v, ZR + 0.142, ZR + 0.172)
+    elif var == 'B':                                                    # le rail de courant rigide (aluminium), son fil de contact
+        zc = ZR + 3.95
+        L.prisme(M['alu'], [(XT - 0.022, y0v, zc), (XT + 0.022, y0v, zc), (XT + 0.022, y0v, zc + 0.03), (XT + 0.040, y0v, zc + 0.05),
+                            (XT + 0.040, y0v, zc + 0.09), (XT - 0.040, y0v, zc + 0.09), (XT - 0.040, y0v, zc + 0.05), (XT - 0.022, y0v, zc + 0.03)],
+                 (0, y1v - y0v, 0))
+        L.tube(M['cuivre'], [(XT, y0v, zc - 0.006), (XT, y1v, zc - 0.006)], 0.006, 8)
+        supports = [Y_FIN + 0.20] + g['piliers'] + [y for y in range(int(y0v) + 3, int(Y_FIN) - 1, 5)] + \
+                   [y for y in range(int(YE) + 3, int(y1v) - 1, 5)]
+        for y in supports:                                              # la suspension : sous la poutre en travers, ou sous la voûte
+            haut = Z + H_TRAVERSE if Y_FIN <= y <= YE else Z + TUNNEL
+            L.boite(M['potence'], XT - 0.06, XT + 0.06, y - 0.04, y + 0.04, zc + 0.09, zc + 0.11)
+            if haut - (zc + 0.11) > 0.20:
+                _cylindre(L, M['isolateur'], XT, y, zc + 0.11, zc + 0.23, 0.045)
+                L.tube(M['potence'], [(XT, y, zc + 0.23), (XT, y, haut)], 0.024, 8)
+            else:
+                L.boite(M['potence'], XT - 0.03, XT + 0.03, y - 0.03, y + 0.03, zc + 0.11, haut)
+    else:                                                               # le 3e rail moderne, par-dessous, sous son capot
+        zb = zp - 0.010; xs = XT + 1.50
+        y = y0v + 1.25
+        while y < y1v - 1.0:                                            # ses supports, tous les 2,50 m, sur un plot dans le ballast
+            L.boite(M['traverse'], xs - 0.10, xs + 0.10, y - 0.10, y + 0.10, zb - 0.03, zb + 0.05)
+            L.boite(M['console'], xs - 0.02, xs + 0.02, y - 0.03, y + 0.03, zb + 0.05, ZR + 0.22)
+            L.boite(M['console'], x3 - 0.05, xs - 0.02, y - 0.03, y + 0.03, ZR + 0.19, ZR + 0.22)
+            _cylindre(L, M['isolateur'], x3, y, ZR + 0.12, ZR + 0.19, 0.035)
+            y += 2.50
+        L.boite(M['conducteur'], x3 - 0.04, x3 + 0.04, y0v, y1v, ZR + 0.03, ZR + 0.12)
+        L.boite(M['capot'], x3 - 0.13, x3 + 0.13, y0v, y1v, ZR + 0.22, ZR + 0.232)
+        L.boite(M['capot'], x3 - 0.13, x3 - 0.122, y0v, y1v, ZR + 0.10, ZR + 0.22)
+        L.boite(M['capot'], x3 + 0.122, x3 + 0.13, y0v, y1v, ZR + 0.10, ZR + 0.19)
+        # le ballast : entre les traverses, et ses épaulements jusqu'aux murs (3 cm sous le dessus des traverses)
+        zl = zb - 0.03
+        for y0, y1 in zip(ys, ys[1:]):
+            L.boite(M['ballast'], XT - 1.20, XT + 1.20, y0 + 0.12, y1 - 0.12, ZB, zl)
+        for (ya, yb, xa) in ((y0v, Y_FIN, XE), (Y_FIN, YE, XE - 0.003), (YE, y1v, XE)):
+            L.prisme(M['ballast'], [(xa, ya, ZB), (XT - 1.20, ya, ZB), (XT - 1.20, ya, zl), (XT - 1.60, ya, zl), (xa, ya, ZB + 0.06)],
+                     (0, yb - ya, 0))
+            L.prisme(M['ballast'], [(XT + 1.20, ya, ZB), (XF, ya, ZB), (XF, ya, ZB + 0.08), (XT + 1.65, ya, zl), (XT + 1.20, ya, zl)],
+                     (0, yb - ya, 0))
+    # ── le mur d'en face ──
+    if var == 'C':                                                      # carrelé comme le mur du quai, une rangée sombre au pied
+        P = Plan('D', XF); zh = Z + H_CARREAUX
+        def couleur(u, z):
+            if z < ZB + 0.40: return M['pied']
+            return M['autre'] if rng.random() < 0.012 else None
+        descente.paroi(L, P, Y_FIN, YE, [(Y_FIN, ZB), (YE, ZB)], [(Y_FIN, zh), (YE, zh)], M['carreau'], M['joint'], 0.20, 0.20, 0.004,
+                       Y_FIN, Z, rng, k=0.03, couleur=couleur)
+        L.boite(M['tunnel'], XF + 0.006, XF + 0.30, Y_FIN, YE, ZB - 0.30, zh)
+        L.boite(M['haut'], XF, XF + 0.30, Y_FIN, YE, zh, Z + H_PLAFOND)
+        for ya, yb in ((y0v, Y_FIN), (YE, y1v)):
+            L.boite(M['tunnel'], XF, XF + 0.30, ya, yb, ZB - 0.30, Z + H_PLAFOND)
+    elif var == 'B':                                                    # des panneaux de béton de 1,80 × 0,90
+        P = Plan('D', XF)
+        descente.paroi(L, P, Y_FIN, YE, [(Y_FIN, zs), (YE, zs)], [(Y_FIN, Z + H_PLAFOND), (YE, Z + H_PLAFOND)], M['mur'], M['mur_joint'],
+                       1.80, 0.90, 0.012, Y_FIN, zs, rng, k=0.04)
+        L.boite(M['tunnel'], XF + 0.006, XF + 0.30, Y_FIN, YE, ZB - 0.30, Z + H_PLAFOND)
+        for ya, yb in ((y0v, Y_FIN), (YE, y1v)):
+            L.boite(M['tunnel'], XF, XF + 0.30, ya, yb, ZB - 0.30, Z + H_PLAFOND)
+    else:
+        L.boite(M['mur'], XF, XF + 0.30, Y_FIN, YE, ZB - 0.30, Z + H_PLAFOND)
+        for ya, yb in ((y0v, Y_FIN), (YE, y1v)):
+            L.boite(M['tunnel'], XF, XF + 0.30, ya, yb, ZB - 0.30, Z + H_PLAFOND)
+    # ── les câbles sur le mur d'en face, d'un bout à l'autre (A : sur des consoles ; B : dans un chemin de câbles) ──
+    if var in ('A', 'B'):
+        niveaux = (ZR + 1.35, ZR + 1.75) if var == 'A' else (ZR + 1.60,)
+        x_mur = XF
+        for zl in niveaux:
+            y = y0v + 0.75
+            while y < y1v - 0.5:
+                L.boite(M['console'], x_mur - (0.28 if var == 'A' else 0.44), x_mur, y - 0.02, y + 0.02, zl - 0.04, zl); y += 1.50
+            if var == 'A':
+                for dx in (0.07, 0.14, 0.21):
+                    L.tube(M['cable'], [(x_mur - dx, y0v, zl + 0.025), (x_mur - dx, y1v, zl + 0.025)], 0.025, 8)
+            else:
+                L.boite(M['chemin'], x_mur - 0.42, x_mur - 0.04, y0v, y1v, zl, zl + 0.004)
+                for a in (x_mur - 0.42, x_mur - 0.046):
+                    L.boite(M['chemin'], a, a + 0.006, y0v, y1v, zl + 0.004, zl + 0.07)
+                for dx in (0.10, 0.17, 0.24, 0.31):
+                    L.tube(M['cable'], [(x_mur - dx, y0v, zl + 0.004 + 0.022), (x_mur - dx, y1v, zl + 0.004 + 0.022)], 0.022, 8)
+    # ── les réglettes de la voie, les lampes des tunnels ──
+    _reglettes_voie(L, M, coll, XF, Z, [(a + b) / 2 for a, b in zip(g['piliers'], g['piliers'][1:])])
+    _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
+    return M
+
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -474,23 +745,26 @@ def quai(var, coll, plafond=None, plaque=PLAQUE):
     if gris:
         L.boite(M['sol'], XG, XE - BANDE, Y_FIN, YE, Z - 0.40, Z)
         L.boite(M['bord'], XE - BANDE, XE, Y_FIN, YE, Z - 0.40, Z)
-    L.boite(M['beton'], XE - 0.60, XE, Y_FIN, YE, ZB, Z - 0.40)
-    # la voie : la dalle, les traverses, les rails ; elle file dans les tunnels, 40 m de chaque côté
-    y0v, y1v = Y_FIN - 40.0, YE + 40.0
-    L.boite(M['voie'], XE, XF, y0v, y1v, ZB - 0.30, ZB)
-    y = y0v + 0.3
-    while y < y1v - 0.3:
-        L.boite(M['voie'], XT - 1.20, XT + 1.20, y - 0.11, y + 0.11, ZB, ZR - 0.17); y += 0.60
-    for s in (-1, 1):
-        xr = XT + s * (ECART / 2 + 0.035)
-        L.boite(M['rail'], xr - 0.035, xr + 0.035, y0v, y1v, ZR - 0.17, ZR)
+    y0v, y1v = Y_FIN - 40.0, YE + 40.0                              # la voie file dans les tunnels, 40 m de chaque côté
+    Mt = M                                                            # (les tunnels : en gris, ou du béton sombre de la voie)
+    if voie in VOIES:
+        Mt = dict(M, beton=la_voie(voie, L, g, coll, ZB)['tunnel'])    # élément 3 : la voie, la face du quai, le mur d'en face
+    else:                                                             # la face du quai ; la dalle de la voie, les traverses, les rails
+        L.boite(M['beton'], XE - 0.60, XE, Y_FIN, YE, ZB, Z - 0.40)
+        L.boite(M['voie'], XE, XF, y0v, y1v, ZB - 0.30, ZB)
+        y = y0v + 0.3
+        while y < y1v - 0.3:
+            L.boite(M['voie'], XT - 1.20, XT + 1.20, y - 0.11, y + 0.11, ZB, ZR - 0.17); y += 0.60
+        for s in (-1, 1):
+            xr = XT + s * (ECART / 2 + 0.035)
+            L.boite(M['rail'], xr - 0.035, xr + 0.035, y0v, y1v, ZR - 0.17, ZR)
     # les murs : le mur de gauche (il prolonge celui de la descente), sa corniche et ses gaines ; le mur d'en face, derrière la voie
     if gris:
         L.boite(M['mur'], XG - 0.30, XG, Y_FIN, YE, Z - 0.40, Z + H_PLAFOND)
         L.boite(M['mur'], XG, XG + 0.12, Y_FIN, YE, Z + 2.75, Z + 2.90)
     L.tube(M['beton'], [(XG + 0.10, Y_FIN, Z + 3.05), (XG + 0.10, YE, Z + 3.05)], 0.045)
     L.tube(M['beton'], [(XG + 0.22, Y_FIN, Z + 3.17), (XG + 0.22, YE, Z + 3.17)], 0.035)
-    L.boite(M['beton'], XF, XF + 0.30, y0v, y1v, ZB - 0.30, Z + H_PLAFOND)
+    if voie not in VOIES: L.boite(M['beton'], XF, XF + 0.30, y0v, y1v, ZB - 0.30, Z + H_PLAFOND)
     # le bout côté escalier (y = Y_FIN) : le retour du mur de droite jusqu'au bord, le tunnel de la voie derrière
     if gris: L.boite(M['mur'], XD + 0.40, XE, Y_FIN - 0.30, Y_FIN, Z - 0.40, Z + H_PLAFOND)
     # le bout du quai (y = YE) : le mur du fond et sa sortie (3 m, fermée par une grille), le tunnel de la voie au-delà
@@ -508,9 +782,9 @@ def quai(var, coll, plafond=None, plaque=PLAQUE):
     L.boite(M['meuble'], xs0 + 0.05, xs1 - 0.05, YE + 0.10, YE + 0.16, Z, Z + hs - 0.02)          # la grille (un volume)
     # les tunnels de la voie, aux deux bouts : le mur au-dessus de l'ouverture, la voûte, le mur côté quai, le fond noir
     for ya, yb, yp0, yp1 in ((y0v, Y_FIN - 0.30, Y_FIN - 0.30, Y_FIN), (YE + 0.30, y1v, YE, YE + 0.30)):
-        L.boite(M['beton'], XE, XF, yp0, yp1, Z + TUNNEL, Z + H_PLAFOND)
-        L.boite(M['beton'], XE - 0.30, XF + 0.30, ya, yb, Z + TUNNEL, Z + TUNNEL + 0.30)
-        L.boite(M['beton'], XE - 0.30, XE, ya, yb, ZB - 0.30, Z + TUNNEL)
+        L.boite(Mt['beton'], XE, XF, yp0, yp1, Z + TUNNEL, Z + H_PLAFOND)
+        L.boite(Mt['beton'], XE - 0.30, XF, ya, yb, Z + TUNNEL, Z + TUNNEL + 0.30)
+        L.boite(Mt['beton'], XE - 0.30, XE, ya, yb, ZB - 0.30, Z + TUNNEL)
     L.boite(M['fonce'], XE, XF, y0v - 0.30, y0v, ZB - 0.30, Z + TUNNEL)
     L.boite(M['fonce'], XE, XF, y1v, y1v + 0.30, ZB - 0.30, Z + TUNNEL)
     dessous = lambda x, y: Z + H_PLAFOND                             # (le dessous du plafond, pour y accrocher le mobilier)
@@ -607,6 +881,17 @@ def camera_plafond():
     """Élément 2 : le plafond, en levant les yeux le long du quai (les caissons, la poutre, les lampes, le noir sur la voie)."""
     g = geometrie(); y0 = g['piliers'][5] + 1.2
     return _camera('cam_quai_plafond', (g['XP'] - 1.5, y0, g['Z'] + 1.55), cible=(g['XP'] - 0.6, y0 + 8.0, g['Z'] + 4.6), lens=16.0)
+
+def camera_voie():
+    """Élément 3, de près : du bord du quai, la voie en contrebas, le long des rails (traverses, attaches, courant)."""
+    g = geometrie(); y0 = g['piliers'][3] + 1.0
+    return _camera('cam_quai_voie', (g['XE'] - 0.45, y0, g['Z'] + 1.55), cible=(g['XT'] + 0.55, y0 + 3.2, g['ZR'] - 0.05), lens=22.0)
+
+def camera_tunnel():
+    """Élément 3 : au bout du quai, l'entrée du tunnel du fond, la voie qui s'y enfonce, ses lampes."""
+    g = geometrie()
+    return _camera('cam_quai_tunnel', (g['XE'] - 1.10, g['YE'] - 9.0, g['Z'] + 1.60), cible=(g['XT'] + 0.3, g['YE'] + 6.0, g['ZR'] + 1.2),
+                   lens=24.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""
