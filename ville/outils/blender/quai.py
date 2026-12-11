@@ -45,6 +45,7 @@
 #   C  le ballast : des traverses de béton, le troisième rail moderne, par-dessous, sous un capot ocre ; le mur d'en face
 #      carrelé comme celui du quai.
 # RETENUS le 09/12 : le mur et le sol A, les piliers et le plafond A, la plaque verte C (« pour les plaques, je choisis verte »).
+# RETENUE le 11/12 : la voie A, comme la référence (« je choisis la A comme la référence »), avec ses réglettes.
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
