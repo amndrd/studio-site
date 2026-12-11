@@ -11,7 +11,8 @@
 #          A|B|C : le mur carrelé et le sol (élément 1), vues quai_mur,quai_bord pour les voir de près ;
 #          plafond=A|B|C : les piliers et le plafond (élément 2), vues quai_pilier,quai_plafond ; plaque=A|B|C : leurs numéros ;
 #          retenus le 09/12 : quai=A, plafond=A (par défaut, sauf quai=gris), plaque=C (par défaut) ;
-#          voie=A|B|C : la voie (élément 3), vues quai_voie,quai_tunnel ; retenue le 11/12 : voie=A (par défaut, sauf quai=gris)]
+#          voie=A|B|C : la voie (élément 3), vues quai_voie,quai_tunnel ; retenue le 11/12 : voie=A (par défaut, sauf quai=gris) ;
+#          mobilier=A|B|C : le mobilier (élément 4), vues quai_telephones,quai_bancs,quai_tableau]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -368,7 +369,8 @@ if DESCENTE != 'gris':
     if QUAI != 'non' and DESCENTE == 'D':
         import quai                                             # retenus le 09/12 : quai=A, plafond=A, plaque=C (verte) ; le 11/12 : voie=A
         quai.quai(QUAI, col('quai'), plafond=ARGS.get('plafond', None if QUAI == 'gris' else 'A'), plaque=ARGS.get('plaque', 'C'),
-                  voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'))     # voie=A|B|C : l'élément 3
+                  voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
+                  mobilier=ARGS.get('mobilier'))                # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.
@@ -706,7 +708,9 @@ if 'quai_arrivee' in VUES:                                       # au pied de l'
 
 for v_, nom_, cam_ in (('quai_mur', '42-quai-mur', 'camera_mur'), ('quai_bord', '43-quai-bord', 'camera_bord'),
                       ('quai_pilier', '44-quai-pilier', 'camera_pilier'), ('quai_plafond', '45-quai-plafond', 'camera_plafond'),
-                      ('quai_voie', '46-quai-voie', 'camera_voie'), ('quai_tunnel', '47-quai-tunnel', 'camera_tunnel')):
+                      ('quai_voie', '46-quai-voie', 'camera_voie'), ('quai_tunnel', '47-quai-tunnel', 'camera_tunnel'),
+                      ('quai_telephones', '48-quai-telephones', 'camera_telephones'), ('quai_bancs', '49-quai-bancs', 'camera_bancs'),
+                      ('quai_tableau', '50-quai-tableau', 'camera_tableau')):
     if v_ in VUES:                                               # élément 1 : le mur carrelé et le sol, de près
         sc.camera = getattr(quai, cam_)(); sous_terre(True)
         rend(nom_, RES, round(RES * 9 / 16))

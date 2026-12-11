@@ -51,10 +51,11 @@
 #
 # usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C', plaque='A'|'B'|'C') ; quai.camera_reference() ;
 #         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond() ;
-#         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel()
+#         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel() ;
+#         quai.quai(..., mobilier='A'|'B'|'C') (quai_mobilier.py) ; quai.camera_telephones() ; quai.camera_bancs() ; quai.camera_tableau()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
-import descente, murs
+import descente, murs, quai_mobilier
 from descente import Lot, XG, XD, XC, Plan
 
 # ── les mesures (la référence, à la vraie échelle) ──
@@ -83,7 +84,7 @@ def geometrie():
     piliers = []
     y = YE - FIN_PILIER
     while y > Y_FIN + 1.0: piliers.append(y); y -= PAS
-    return dict(Y_FIN=Y_FIN, Z=Z, XE=XE, XT=XT, XF=XF, YE=YE, ZR=ZR, XP=XP, piliers=sorted(piliers))
+    return dict(Y_FIN=Y_FIN, Z=Z, XE=XE, XT=XT, XF=XF, YE=YE, ZR=ZR, XP=XP, XG=XG, piliers=sorted(piliers))
 
 def mats_gris():
     mt = murs.materiau
@@ -736,7 +737,7 @@ def la_voie(var, L, g, coll, ZB):
     _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
     return M
 
-def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -815,28 +816,30 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None):
             for s in (-1, 1):
                 L.tube(M['beton'], [(xm, ym + s * 0.5, Z + 3.38), (xm, ym + s * 0.5, Z + H_PLAFOND)], 0.008, 6)
             lampe(coll, f'quai_caisson_{len(coll.objects)}', (xm, ym, Z + 3.28), 1.20, 0.24, PUISSANCE['caisson'])
-    # le mobilier de la référence (en volumes), à sa place depuis le bout du quai
+    # le mobilier de la référence, à sa place depuis le bout du quai (élément 4 : quai_mobilier.py ; sinon en volumes)
     yr = YE - CAMERA_REF['recul']                                     # la caméra de la référence
-    for yc in (yr + 1.92, yr + 2.71):                                 # deux téléphones au mur
-        L.boite(M['meuble'], XG, XG + 0.18, yc - 0.17, yc + 0.17, Z + 0.60, Z + 1.85)
-    L.boite(M['meuble'], XG + 0.05, XG + 0.85, yr + 4.57 - 0.50, yr + 4.57 + 0.50, Z, Z + 1.83)     # le distributeur
-    L.boite(M['bord'], XG, XG + 0.05, yr + 6.53 - 0.90, yr + 6.53 + 0.90, Z + 1.20, Z + 2.30)      # le panneau d'affichage
-    for yc, lg in ((yr + 8.25, 2.90), (yr + 12.7, 2.40)):              # deux bancs
-        L.boite(M['meuble'], XG + 0.30, XG + 0.80, yc - lg / 2, yc + lg / 2, Z + 0.40, Z + 0.46)
-        L.boite(M['meuble'], XG + 0.25, XG + 0.31, yc - lg / 2, yc + lg / 2, Z + 0.46, Z + 0.86)
+    if mobilier in quai_mobilier.MOBILIERS: quai_mobilier.mobilier(mobilier, coll, g, dessous, yr)
+    else:
+        for yc in (yr + 1.92, yr + 2.71):                                 # deux téléphones au mur
+            L.boite(M['meuble'], XG, XG + 0.18, yc - 0.17, yc + 0.17, Z + 0.60, Z + 1.85)
+        L.boite(M['meuble'], XG + 0.05, XG + 0.85, yr + 4.57 - 0.50, yr + 4.57 + 0.50, Z, Z + 1.83)     # le distributeur
+        L.boite(M['bord'], XG, XG + 0.05, yr + 6.53 - 0.90, yr + 6.53 + 0.90, Z + 1.20, Z + 2.30)      # le panneau d'affichage
+        for yc, lg in ((yr + 8.25, 2.90), (yr + 12.7, 2.40)):              # deux bancs
+            L.boite(M['meuble'], XG + 0.30, XG + 0.80, yc - lg / 2, yc + lg / 2, Z + 0.40, Z + 0.46)
+            L.boite(M['meuble'], XG + 0.25, XG + 0.31, yc - lg / 2, yc + lg / 2, Z + 0.46, Z + 0.86)
+            for s in (-1, 1):
+                L.boite(M['meuble'], XG + 0.35, XG + 0.75, yc + s * (lg / 2 - 0.15) - 0.04, yc + s * (lg / 2 - 0.15) + 0.04, Z, Z + 0.40)
+        L.boite(M['meuble'], XG + 0.33, XG + 0.63, yr + 2.84 - 0.20, yr + 2.84 + 0.20, Z, Z + 0.65)     # le panneau « sol glissant »
+        xn = (XG + XP) / 2                                                 # le nom de la station, suspendu, face à la voie
+        bas = 0.30 if plafond == 'C' else 0.0                              # (C : sous le plafond suspendu)
+        L.boite(M['fonce'], xn - 0.04, xn + 0.04, yr + 7.5 - 0.90, yr + 7.5 + 0.90, Z + 2.80 - bas, Z + 3.25 - bas)
         for s in (-1, 1):
-            L.boite(M['meuble'], XG + 0.35, XG + 0.75, yc + s * (lg / 2 - 0.15) - 0.04, yc + s * (lg / 2 - 0.15) + 0.04, Z, Z + 0.40)
-    L.boite(M['meuble'], XG + 0.33, XG + 0.63, yr + 2.84 - 0.20, yr + 2.84 + 0.20, Z, Z + 0.65)     # le panneau « sol glissant »
-    xn = (XG + XP) / 2                                                 # le nom de la station, suspendu, face à la voie
-    bas = 0.30 if plafond == 'C' else 0.0                              # (C : sous le plafond suspendu)
-    L.boite(M['fonce'], xn - 0.04, xn + 0.04, yr + 7.5 - 0.90, yr + 7.5 + 0.90, Z + 2.80 - bas, Z + 3.25 - bas)
-    for s in (-1, 1):
-        yy = yr + 7.5 + s * 0.7
-        L.tube(M['beton'], [(xn, yy, Z + 3.25 - bas), (xn, yy, dessous(xn, yy))], 0.008, 6)
-    L.boite(M['fonce'], XP - 1.10, XP + 0.50, yr + 10.0 - 0.06, yr + 10.0 + 0.06, Z + 2.47, Z + 2.85)   # le tableau des départs
-    for xx in (XP - 0.95, XP + 0.35):
-        L.tube(M['beton'], [(xx, yr + 10.0, Z + 2.85), (xx, yr + 10.0, dessous(xx, yr + 10.0))], 0.008, 6)
-    L.boite(M['bord'], XP - 1.75, XP - 1.25, yr + 13.2 - 0.04, yr + 13.2 + 0.04, Z + 2.55 - bas / 3, Z + 3.05 - bas / 3)   # l'horloge
+            yy = yr + 7.5 + s * 0.7
+            L.tube(M['beton'], [(xn, yy, Z + 3.25 - bas), (xn, yy, dessous(xn, yy))], 0.008, 6)
+        L.boite(M['fonce'], XP - 1.10, XP + 0.50, yr + 10.0 - 0.06, yr + 10.0 + 0.06, Z + 2.47, Z + 2.85)   # le tableau des départs
+        for xx in (XP - 0.95, XP + 0.35):
+            L.tube(M['beton'], [(xx, yr + 10.0, Z + 2.85), (xx, yr + 10.0, dessous(xx, yr + 10.0))], 0.008, 6)
+        L.boite(M['bord'], XP - 1.75, XP - 1.25, yr + 13.2 - 0.04, yr + 13.2 + 0.04, Z + 2.55 - bas / 3, Z + 3.05 - bas / 3)   # l'horloge
     L.boite(M['vert'], XE - 1.30, XE - 0.40, YE - 0.05, YE, Z + 2.55, Z + 2.78)                          # le panneau vert
     objs = L.objets(coll, f'quai_{var}') + C.objets(coll, f'quai_{var}_plafond')
     for o in coll.all_objects: o['abri'] = 1.0; o['reel'] = 1.0
@@ -893,6 +896,21 @@ def camera_tunnel():
     g = geometrie()
     return _camera('cam_quai_tunnel', (g['XE'] - 1.10, g['YE'] - 9.0, g['Z'] + 1.60), cible=(g['XT'] + 0.3, g['YE'] + 6.0, g['ZR'] + 1.2),
                    lens=24.0)
+
+def camera_telephones():
+    """Élément 4, de près : les téléphones, le panneau « sol glissant », le distributeur, depuis le quai, de biais."""
+    g = geometrie(); yr = g['YE'] - CAMERA_REF['recul']
+    return _camera('cam_quai_telephones', (XG + 2.9, yr + 0.3, g['Z'] + 1.55), cible=(XG + 0.2, yr + 3.7, g['Z'] + 1.05), lens=22.0)
+
+def camera_bancs():
+    """Élément 4 : le panneau d'affichage, le nom de la station suspendu, le premier banc."""
+    g = geometrie(); yr = g['YE'] - CAMERA_REF['recul']
+    return _camera('cam_quai_bancs', (XG + 3.6, yr + 3.9, g['Z'] + 1.50), cible=(XG + 0.5, yr + 8.6, g['Z'] + 1.75), lens=18.0)
+
+def camera_tableau():
+    """Élément 4 : le tableau des départs, l'horloge, la poubelle, le second banc, en levant un peu les yeux."""
+    g = geometrie(); yr = g['YE'] - CAMERA_REF['recul']
+    return _camera('cam_quai_tableau', (XG + 2.4, yr + 6.6, g['Z'] + 1.50), cible=(g['XP'] - 0.9, yr + 11.8, g['Z'] + 2.25), lens=20.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""
