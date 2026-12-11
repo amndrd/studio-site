@@ -13,7 +13,8 @@
 #          retenus le 09/12 : quai=A, plafond=A (par défaut, sauf quai=gris), plaque=C (par défaut) ;
 #          voie=A|B|C : la voie (élément 3), vues quai_voie,quai_tunnel ; retenue le 11/12 : voie=A (par défaut, sauf quai=gris) ;
 #          mobilier=A|B|C : le mobilier (élément 4), vues quai_telephones,quai_bancs,quai_tableau ; retenu le 11/12 : mobilier=A
-#          (par défaut, sauf quai=gris)]
+#          (par défaut, sauf quai=gris) ; sketchfab=non : sans les quatre modèles de Sketchfab du mobilier A (téléphones,
+#          distributeur, panneau « sol glissant », bancs)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -369,6 +370,7 @@ if DESCENTE != 'gris':
     # prolonge celui de la descente, la voie à droite ; le train arrive du fond, par la droite. gris : les volumes.
     if QUAI != 'non' and DESCENTE == 'D':
         import quai                                             # retenus le 09/12 : quai=A, plafond=A, plaque=C (verte) ; le 11/12 : voie=A, mobilier=A
+        import quai_mobilier; quai_mobilier.SKETCHFAB = ARGS.get('sketchfab', 'oui') != 'non'   # les modèles de Sketchfab du mobilier A
         quai.quai(QUAI, col('quai'), plafond=ARGS.get('plafond', None if QUAI == 'gris' else 'A'), plaque=ARGS.get('plaque', 'C'),
                   voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
                   mobilier=ARGS.get('mobilier', None if QUAI == 'gris' else 'A'))   # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)

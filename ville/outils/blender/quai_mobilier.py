@@ -16,6 +16,8 @@
 # Les faces imprimées viennent de ville/textures/quai_mobilier/<variante>/ (ville/outils/quai_mobilier_faces.py). Chaque meuble est
 # construit dans son repère : au mur, x le long du mur, la face vers −y, z depuis le quai ; suspendu, la face vers −y (vers la caméra).
 # RETENU le 11/12 : le mobilier A, comme la référence (« je choisis A comme la référence ») ; B et C restent dans le kit.
+# Le 11/12 au soir, à la demande : en A, les téléphones, le distributeur, le panneau « sol glissant » et les bancs sont remplacés
+# par quatre modèles de Sketchfab, adaptés (quai_modeles.py) ; les meubles modélisés ici restent, si les modèles manquent.
 # usage : import quai_mobilier ; quai_mobilier.mobilier('A', coll, g, dessous, yr)
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -28,6 +30,7 @@ from pilier import arc
 MOBILIERS = ('A', 'B', 'C')
 TEXTURES = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'quai_mobilier'))
 HEURE, MINUTE = 17, 42                                              # l'heure de la rue (la fin d'après-midi)
+SKETCHFAB = True                                                    # A : les modèles de Sketchfab choisis le 11/12 (quai_modeles.py)
 
 def mt(nom, couleur, rough=0.5, metal=0.0, emit=0.0, sale=None, coulures=0.0, rouille=None):
     return cl.materiau('qm_' + nom, couleur, rough, metal, emit, sale=sale, coulures=coulures, rouille=rouille)
@@ -480,14 +483,26 @@ def horloge(var, coll, g, dessous, x, y):
     m.fin()
 
 def mobilier(var, coll, g, dessous, yr):
-    """Tout le mobilier de la variante, à sa place depuis la caméra de la référence (yr)."""
+    """Tout le mobilier de la variante, à sa place depuis la caméra de la référence (yr). En A, les téléphones, le distributeur, le
+    panneau « sol glissant » et les bancs viennent des modèles de Sketchfab choisis le 11/12 (quai_modeles.py), s'ils sont là et
+    si SKETCHFAB est vrai ; sinon, les meubles modélisés ici."""
     XG, XP = g['XG'], g['XP']
-    telephones(var, coll, g, (yr + 1.92, yr + 2.71))
-    sol_glissant(var, coll, g, XG + 0.95, yr + 3.45)
-    distributeur(var, coll, g, yr + 4.57)
+    import quai_modeles as qs
+    sk = lambda n: SKETCHFAB and var == 'A' and qs.present(n)
+    ys_tel = (yr + 1.92, yr + 2.71)
+    if sk('telephone'):
+        for k, y in enumerate(ys_tel): qs.telephone(coll, g, y, k)
+    else: telephones(var, coll, g, ys_tel)
+    if sk('panneau'): qs.panneau(coll, g, XG + 0.95, yr + 3.45)
+    else: sol_glissant(var, coll, g, XG + 0.95, yr + 3.45)
+    if sk('distributeur'): qs.distributeur(coll, g, yr + 4.57)
+    else: distributeur(var, coll, g, yr + 4.57)
     poubelles(var, coll, g, yr + 5.35, yr + 10.6)
     affichage(var, coll, g, yr + 6.53)
     station(var, coll, g, dessous, (XG + XP) / 2, yr + 7.5)
-    bancs(var, coll, g, ((yr + 8.25, 2.90), (yr + 12.7, 2.40)))
+    places = ((yr + 8.25, 2.90), (yr + 12.7, 2.40))
+    if sk('banc'):
+        for k, (y, _) in enumerate(places): qs.banc(coll, g, y, k)
+    else: bancs(var, coll, g, places)
     tableau(var, coll, g, dessous, XP - 0.30, yr + 10.0)
     horloge(var, coll, g, dessous, XP - 1.50, yr + 13.2)
