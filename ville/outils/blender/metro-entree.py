@@ -12,7 +12,8 @@
 #          plafond=A|B|C : les piliers et le plafond (élément 2), vues quai_pilier,quai_plafond ; plaque=A|B|C : leurs numéros ;
 #          retenus le 09/12 : quai=A, plafond=A (par défaut, sauf quai=gris), plaque=C (par défaut) ;
 #          voie=A|B|C : la voie (élément 3), vues quai_voie,quai_tunnel ; retenue le 11/12 : voie=A (par défaut, sauf quai=gris) ;
-#          mobilier=A|B|C : le mobilier (élément 4), vues quai_telephones,quai_bancs,quai_tableau]
+#          mobilier=A|B|C : le mobilier (élément 4), vues quai_telephones,quai_bancs,quai_tableau ; retenu le 11/12 : mobilier=A
+#          (par défaut, sauf quai=gris)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -367,10 +368,10 @@ if DESCENTE != 'gris':
     # ── le quai du métro (scène 5, référence 16 ; ville/outils/blender/quai.py), au pied de la descente D : son mur de gauche
     # prolonge celui de la descente, la voie à droite ; le train arrive du fond, par la droite. gris : les volumes.
     if QUAI != 'non' and DESCENTE == 'D':
-        import quai                                             # retenus le 09/12 : quai=A, plafond=A, plaque=C (verte) ; le 11/12 : voie=A
+        import quai                                             # retenus le 09/12 : quai=A, plafond=A, plaque=C (verte) ; le 11/12 : voie=A, mobilier=A
         quai.quai(QUAI, col('quai'), plafond=ARGS.get('plafond', None if QUAI == 'gris' else 'A'), plaque=ARGS.get('plaque', 'C'),
                   voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
-                  mobilier=ARGS.get('mobilier'))                # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
+                  mobilier=ARGS.get('mobilier', None if QUAI == 'gris' else 'A'))   # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.

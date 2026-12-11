@@ -15,6 +15,7 @@
 #      poubelle d'inox à volet.
 # Les faces imprimées viennent de ville/textures/quai_mobilier/<variante>/ (ville/outils/quai_mobilier_faces.py). Chaque meuble est
 # construit dans son repère : au mur, x le long du mur, la face vers −y, z depuis le quai ; suspendu, la face vers −y (vers la caméra).
+# RETENU le 11/12 : le mobilier A, comme la référence (« je choisis A comme la référence ») ; B et C restent dans le kit.
 # usage : import quai_mobilier ; quai_mobilier.mobilier('A', coll, g, dessous, yr)
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
