@@ -3,7 +3,8 @@
 # Namitel et Portline, les boissons Sorakaze (déjà dans la ville). La station : Hakoniwa (H 07), ligne Hotaru, entre Shiomachi et
 # Kazemori. Le tableau des départs donne les disponibilités du studio (ville/plan.md) ; l'horloge marque 17 h 42, l'heure de la rue.
 #   A  comme la référence : le téléphone mural, l'affiche et les boutons du distributeur à vitrine, le panneau sombre de la
-#      station, le tableau à diodes vertes, l'horloge ronde, le panneau « sol glissant » ;
+#      station, le tableau à diodes vertes, l'horloge ronde, le panneau « sol glissant » ; pour les modèles de Sketchfab qui les
+#      remplacent (quai_modeles.py) : la façade et les touches du distributeur repeint en Hibana, la plaque et la notice du téléphone ;
 #   B  Tokyo : le téléphone vert et le téléphone gris, leur enseigne, le caisson blanc de la station, le tableau à diodes orange
 #      sous son bandeau, l'horloge, les étiquettes des trois poubelles de tri, le panneau « sol glissant » ;
 #   C  Hong Kong : le téléphone sous son auvent et son enseigne, l'écran du distributeur, le panneau noir de la station, les deux
@@ -98,6 +99,35 @@ def faces_A():
         pos(26, 590, 208, 80, f'font-size:22px;color:#FFE7C2;line-height:1.3;text-align:center', 'SELECT · COINS<br>¥10 ¥50 ¥100 ¥500')))
     out.append(face('entete', 950, 120, f'position:relative;background:#F5F1E8',
         pos(0, 16, 950, 90, 'text-align:center;font-size:84px;font-weight:700;color:#C3150E;letter-spacing:14px;line-height:1', 'HIBANA')))
+    # le distributeur de Sketchfab (ville/outils/blender/quai_modeles.py), repeint en Hibana : sa façade bombée (858 × 1820, de
+    # x −50,2 à 35,6 cm et z 2,2 à 184,2 cm ; la trappe de x −15 à 15, z 30 à 45) et ses sept touches (98 × 243, dessinées ×2)
+    out.append(face('facade', 858, 1820, 'position:relative;background:linear-gradient(165deg,#E2231A 0%,#B3150F 55%,#7A0C09 100%)',
+        pos(0, 0, 858, 26, 'background:#3A0605') +
+        pos(60, 110, 740, 200, 'font-size:178px;font-weight:700;color:#FFF;letter-spacing:10px;line-height:1', 'HIBANA') +
+        pos(66, 300, 700, 50, 'font-size:44px;color:#FFE7C2;letter-spacing:12px', 'SODA · ICE COLD') +
+        pos(110, 400, 640, 640, 'border-radius:50%;background:radial-gradient(circle,rgba(255,226,190,.45),transparent 68%)') +
+        pos(270, 420, 320, 860, '', bouteille('#7A1410', '#FFF4E0', 320, 880)) +
+        pos(0, 1300, 858, 50, 'text-align:center;font-size:40px;color:#FFF;letter-spacing:5px', 'SPARK YOUR EVENING') +
+        pos(322, 1364, 356, 206, 'background:#1C0303;border-radius:14px;box-shadow:inset 0 0 0 6px #5A0A07') +
+        pos(322, 1576, 356, 40, 'text-align:center;font-size:26px;color:#FFE7C2;letter-spacing:6px', 'PUSH') +
+        pos(0, 1660, 858, 160, 'background:#5E0907')))
+    touches = ''
+    for k, (c, prix) in enumerate((('#C0241B', '140'), ('#E0B12C', '140'), ('#2F7FC0', '120'), ('#2E8B4A', '130'), ('#4A2A18', '160'),
+                                   ('#E6E6E6', '110'), ('#7B3FA0', '150'))):
+        haut = round(3.54 * k * 20)                                    # du haut : une touche tous les 3,54 cm, dessinée ×20 / cm
+        touches += pos(0, haut, 196, 62, 'background:#F3F1EC;display:flex;align-items:center',
+                       pos(8, 8, 60, 46, f'background:{c};border-radius:5px') +
+                       pos(74, 8, 116, 46, 'font-size:30px;font-weight:700;color:#B01510;display:flex;align-items:center;justify-content:center', f'¥{prix}'))
+    out.append(face('touches', 196, 486, 'position:relative;background:#2A0504', touches))
+    # le téléphone de Sketchfab : la plaque Namitel (à la place d'une carte d'opérateur) et sa notice (à la place de l'ancienne)
+    out.append(face('plaque_tel', 250, 138, f'position:relative;background:#F1EEE6;border:6px solid #1B4E8C;box-sizing:border-box',
+        pos(0, 14, 238, 56, 'text-align:center;font-size:46px;font-weight:700;color:#1B4E8C;letter-spacing:6px', 'NAMITEL') +
+        pos(0, 76, 238, 40, 'text-align:center;font-size:20px;color:#333;letter-spacing:2px', 'CARD · COINS · ¥10')))
+    out.append(face('notice_tel', 388, 158, 'position:relative;background:#F4F2EC',
+        pos(0, 0, 388, 30, 'background:#1B4E8C;color:#fff;font-size:20px;font-weight:700;letter-spacing:4px;padding-left:14px;'
+            'box-sizing:border-box;line-height:30px', 'NAMITEL · HOW TO CALL') +
+        pos(14, 38, 360, 116, 'font-size:17px;color:#222;line-height:1.32;white-space:nowrap',
+            '1 Lift the handset<br>2 Insert coins or card · 3 Dial<br>4 Hang up for your change<br>Emergency 110 / 119 : free')))
     # le panneau de la station, sombre (1800 × 450)
     out.append(face('station', 1800, 450, f'position:relative;background:{FOND};box-shadow:inset 0 0 0 14px {FOND},inset 0 0 0 18px {CREME}',
         pos(0, 60, 1800, 210, 'text-align:center;font-size:200px;font-weight:700;color:#F4F1EA;letter-spacing:22px;line-height:1', 'HAKONIWA') +

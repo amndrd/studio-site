@@ -226,5 +226,41 @@
   "lien": "https://sketchfab.com/3d-models/abandoned-metro-station-backrooms-subway-e2967505d53e4fd8b6c8c4b2dd8a0dc3",
   "uid": "e2967505d53e4fd8b6c8c4b2dd8a0dc3",
   "dossier": "22-station-metro-abandonnee"
+ },
+ {
+  "nom": "Vending machine - Blue cow",
+  "auteur": "tboiston",
+  "licence": "CC Attribution",
+  "faces": 2268,
+  "lien": "https://sketchfab.com/3d-models/vending-machine-blue-cow-df63b6dae8894116a9114a7d73af80af",
+  "uid": "df63b6dae8894116a9114a7d73af80af",
+  "dossier": "23-distributeur-quai"
+ },
+ {
+  "nom": "Plastic Bench",
+  "auteur": "cguick",
+  "licence": "CC Attribution",
+  "faces": 4712,
+  "lien": "https://sketchfab.com/3d-models/plastic-bench-af3ba1ecfaa242f3b5eadaa2d5b34932",
+  "uid": "af3ba1ecfaa242f3b5eadaa2d5b34932",
+  "dossier": "24-banc-plastique"
+ },
+ {
+  "nom": "caution wet floor / cleaning sign",
+  "auteur": "sousinho",
+  "licence": "CC Attribution",
+  "faces": 1560,
+  "lien": "https://sketchfab.com/3d-models/caution-wet-floor-cleaning-sign-1aab240e7b2744fdbd652faa02023fd6",
+  "uid": "1aab240e7b2744fdbd652faa02023fd6",
+  "dossier": "25-panneau-sol-glissant"
+ },
+ {
+  "nom": "Phone booth",
+  "auteur": "YJ_",
+  "licence": "CC Attribution",
+  "faces": 8963,
+  "lien": "https://sketchfab.com/3d-models/phone-booth-f52615a329da4908a42f5fae1d0f37d1",
+  "uid": "f52615a329da4908a42f5fae1d0f37d1",
+  "dossier": "26-cabine-telephonique"
  }
 ]
