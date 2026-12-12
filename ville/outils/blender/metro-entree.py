@@ -17,7 +17,7 @@
 #          distributeur, panneau « sol glissant », bancs) ;
 #          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille,quai_incendie ; retenu le
 #          12/12 : fond=B (par défaut, sauf quai=gris) ; lumiere=A|B|C : la brume et la lumière (élément 6), sur toutes les vues
-#          du quai]
+#          du quai, A retenue le 12/12 (par défaut, sauf quai=gris)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -378,7 +378,7 @@ if DESCENTE != 'gris':
                   voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
                   mobilier=ARGS.get('mobilier', None if QUAI == 'gris' else 'A'),   # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
                   fond=ARGS.get('fond', None if QUAI == 'gris' else 'B'),
-                  lumiere=ARGS.get('lumiere'))                     # lumiere=A|B|C : l'élément 6, la brume et la lumière (quai_lumiere.py)   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
+                  lumiere=ARGS.get('lumiere', None if QUAI == 'gris' else 'A'))   # lumiere=A|B|C : l'élément 6 (quai_lumiere.py), A retenue le 12/12   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.

@@ -13,6 +13,7 @@
 #      la nuit tient au noir de la voie.
 #   C  Hong Kong, la moiteur : des tubes chauds, un tube qui faiblit, une lampe de caisson morte ; les lampes du tunnel plus
 #      orangées ; une brume humide épaisse, de grands halos, un lointain qui disparaît vite.
+# RETENUE le 12/12 : A (« je choisis la A »), par défaut dans metro-entree.py (sauf quai=gris).
 # usage : quai.quai(..., lumiere='A'|'B'|'C') (metro-entree.py lumiere=) ; rien de changé sans lui.
 # Rendus du 12/12 : ville/scenes/5-quai-du-metro/rendus/7-brume-et-lumiere (vues quai_reference, quai_arrivee, quai_fond) ;
 # un rendu prend 2 min 40 par vue à 1472 px (les volumes et leurs ombres).

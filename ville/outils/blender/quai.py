@@ -8,8 +8,9 @@
 # noir. Au bout, à 17 m de la caméra : le mur du fond, une sortie fermée par une grille, une horloge, un panneau vert.
 #
 # Ici, le quai prolonge la descente : son mur de gauche continue, celui de droite s'arrête au pied de l'escalier, et le quai
-# s'ouvre sur la voie (le train arrive du fond, par la droite, vers nous). 80 m de long, de quoi recevoir une rame de quatre
-# voitures. gris : les volumes, pour caler la caméra et le plan ; les éléments viennent un par un (décidé le 09/12 : une station
+# s'ouvre sur la voie (le train arrive du fond, par la droite, vers nous). 33,4 m de long depuis le 12/12 (80 m avant, pour
+# une rame de quatre voitures : une longue allée vide, l'utilisateur l'a raccourcie au double de ce que montre la vue de la
+# référence, 16,7 m ; une rame de deux voitures de 16 m y tient). gris : les volumes, pour caler la caméra et le plan ; les éléments viennent un par un (décidé le 09/12 : une station
 # en service, mais déserte, la nuit ; un peu d'usure, sans en abuser).
 #
 # Élément 1, le mur carrelé et le sol (recherche : ville/scenes/5-quai-du-metro/recherche/1-mur-et-sol) :
@@ -47,7 +48,8 @@
 # RETENUS le 09/12 : le mur et le sol A, les piliers et le plafond A, la plaque verte C (« pour les plaques, je choisis verte »).
 # RETENUE le 11/12 : la voie A, comme la référence (« je choisis la A comme la référence »), avec ses réglettes.
 # Le mobilier (élément 4) : quai_mobilier.py, A retenu le 11/12. Le mur du fond (élément 5) : quai_fond.py, B (Tokyo) retenu
-# le 12/12 : la grille roulante à tubes, l'escalier droit, le panneau à diodes, le robinet d'incendie armé.
+# le 12/12 : la grille roulante à tubes, l'escalier droit, le panneau à diodes, le robinet d'incendie armé. La brume et la
+# lumière (élément 6) : quai_lumiere.py, A (comme la référence, la poussière) retenue le 12/12.
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
@@ -67,7 +69,7 @@ BORD_VOIE = 1.85        # du bord du quai à l'axe de la voie
 QUAI_RAIL = 1.10        # le quai au-dessus du haut du rail
 VOIE_MUR = 2.30         # de l'axe de la voie au mur d'en face
 ECART = 1.435           # l'écartement des rails
-LONG = 80.0             # la longueur du quai
+LONG = 33.4             # la longueur du quai (12/12 : 2 × les 16,7 m que montre la vue de la référence ; 80 m avant)
 PAS = 6.80              # les piliers : leur pas, le dernier à 3,20 m du mur du fond, à 2,37 m du bord
 FIN_PILIER = 3.20
 RETRAIT_PILIER = 2.37
@@ -885,12 +887,12 @@ def camera_bord():
 
 def camera_pilier():
     """Élément 2, de près : un pilier et sa plaque, de trois quarts depuis le quai, la poutre et le plafond au-dessus."""
-    g = geometrie(); yp = g['piliers'][8]
+    g = geometrie(); yp = g['piliers'][-2]                            # (le pilier 4, près du mobilier)
     return _camera('cam_quai_pilier', (g['XP'] + 2.3, yp - 3.2, g['Z'] + 1.50), cible=(g['XP'], yp, g['Z'] + 2.05), lens=22.0)
 
 def camera_plafond():
     """Élément 2 : le plafond, en levant les yeux le long du quai (les caissons, la poutre, les lampes, le noir sur la voie)."""
-    g = geometrie(); y0 = g['piliers'][5] + 1.2
+    g = geometrie(); y0 = g['piliers'][1] + 1.2
     return _camera('cam_quai_plafond', (g['XP'] - 1.5, y0, g['Z'] + 1.55), cible=(g['XP'] - 0.6, y0 + 8.0, g['Z'] + 4.6), lens=16.0)
 
 def camera_voie():

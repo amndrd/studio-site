@@ -46,7 +46,7 @@ Le calage est vérifié par la superposition (`captures/1-volumes-superposition.
 | Les caissons du plafond | entre le mur et la poutre, des poutres en travers à 3,45 m, le plafond à 4,47 m ; une lampe suspendue dans chacun |
 | Le mur | carrelé de carreaux carrés jusqu'à 2,75 m, puis une corniche et deux gaines |
 | Au-dessus de la voie | le noir |
-| Le quai entier | 80 m, de quoi recevoir une rame de quatre voitures (73 m) |
+| Le quai entier | 33,4 m depuis le 12/12 : le double des 16,7 m que montre la vue de la référence (80 m avant, pour une rame de quatre voitures de 73 m ; une rame de deux voitures de 16 m y tient) |
 
 ## La lumière
 
