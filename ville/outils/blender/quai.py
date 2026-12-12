@@ -55,7 +55,7 @@
 #         quai.quai(..., mobilier='A'|'B'|'C') (quai_mobilier.py) ; quai.camera_telephones() ; quai.camera_bancs() ; quai.camera_tableau()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
-import descente, murs, quai_mobilier
+import descente, murs, quai_mobilier, quai_fond
 from descente import Lot, XG, XD, XC, Plan
 
 # ── les mesures (la référence, à la vraie échelle) ──
@@ -737,7 +737,7 @@ def la_voie(var, L, g, coll, ZB):
     _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
     return M
 
-def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -773,15 +773,16 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None):
     xs0, xs1, hs = XG + 1.20, XG + 4.20, 2.60
     for a, b, c, d in ((XG - 0.30, xs0, Z, Z + H_PLAFOND), (xs1, XE, Z, Z + H_PLAFOND), (xs0, xs1, Z + hs, Z + H_PLAFOND)):
         if gris: L.boite(M['mur'], a, b, YE, YE + 0.30, c, d)
-    # derrière la grille : un vestibule et l'escalier qui remonte (12 marches), dans l'ombre
-    L.boite(M['sol'], xs0, xs1, YE + 0.30, YE + 1.80, Z - 0.40, Z)
-    for k in range(12):
-        L.boite(M['sol'], xs0, xs1, YE + 1.80 + 0.30 * k, YE + 2.10 + 0.30 * k, Z - 0.40, Z + 0.16 * (k + 1))
-    for a, b in ((xs0 - 0.30, xs0), (xs1, xs1 + 0.30)):
-        L.boite(M['mur'], a, b, YE + 0.30, YE + 5.70, Z - 0.40, Z + 4.40)
-    L.boite(M['mur'], xs0, xs1, YE + 5.70, YE + 6.00, Z - 0.40, Z + 4.40)
-    L.boite(M['beton'], xs0 - 0.30, xs1 + 0.30, YE + 0.30, YE + 6.00, Z + 3.40, Z + 4.40)
-    L.boite(M['meuble'], xs0 + 0.05, xs1 - 0.05, YE + 0.10, YE + 0.16, Z, Z + hs - 0.02)          # la grille (un volume)
+    # derrière la grille : un vestibule et l'escalier qui remonte (12 marches), dans l'ombre (élément 5 : quai_fond.py)
+    if fond not in quai_fond.FONDS:
+        L.boite(M['sol'], xs0, xs1, YE + 0.30, YE + 1.80, Z - 0.40, Z)
+        for k in range(12):
+            L.boite(M['sol'], xs0, xs1, YE + 1.80 + 0.30 * k, YE + 2.10 + 0.30 * k, Z - 0.40, Z + 0.16 * (k + 1))
+        for a, b in ((xs0 - 0.30, xs0), (xs1, xs1 + 0.30)):
+            L.boite(M['mur'], a, b, YE + 0.30, YE + 5.70, Z - 0.40, Z + 4.40)
+        L.boite(M['mur'], xs0, xs1, YE + 5.70, YE + 6.00, Z - 0.40, Z + 4.40)
+        L.boite(M['beton'], xs0 - 0.30, xs1 + 0.30, YE + 0.30, YE + 6.00, Z + 3.40, Z + 4.40)
+        L.boite(M['meuble'], xs0 + 0.05, xs1 - 0.05, YE + 0.10, YE + 0.16, Z, Z + hs - 0.02)          # la grille (un volume)
     # les tunnels de la voie, aux deux bouts : le mur au-dessus de l'ouverture, la voûte, le mur côté quai, le fond noir
     for ya, yb, yp0, yp1 in ((y0v, Y_FIN - 0.30, Y_FIN - 0.30, Y_FIN), (YE + 0.30, y1v, YE, YE + 0.30)):
         L.boite(Mt['beton'], XE, XF, yp0, yp1, Z + TUNNEL, Z + H_PLAFOND)
@@ -840,7 +841,10 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None):
         for xx in (XP - 0.95, XP + 0.35):
             L.tube(M['beton'], [(xx, yr + 10.0, Z + 2.85), (xx, yr + 10.0, dessous(xx, yr + 10.0))], 0.008, 6)
         L.boite(M['bord'], XP - 1.75, XP - 1.25, yr + 13.2 - 0.04, yr + 13.2 + 0.04, Z + 2.55 - bas / 3, Z + 3.05 - bas / 3)   # l'horloge
-    L.boite(M['vert'], XE - 1.30, XE - 0.40, YE - 0.05, YE, Z + 2.55, Z + 2.78)                          # le panneau vert
+    if fond in quai_fond.FONDS:                                       # élément 5 : le mur du fond, sa grille, l'escalier derrière
+        vm = var if var in MUR_SOL else 'A'
+        quai_fond.fond(fond, coll, g, L, mats_mur_sol(vm, Z), MUR_SOL[vm], dessous)
+    else: L.boite(M['vert'], XE - 1.30, XE - 0.40, YE - 0.05, YE, Z + 2.55, Z + 2.78)                   # le panneau vert
     objs = L.objets(coll, f'quai_{var}') + C.objets(coll, f'quai_{var}_plafond')
     for o in coll.all_objects: o['abri'] = 1.0; o['reel'] = 1.0
     sc = bpy.context.scene
@@ -911,6 +915,16 @@ def camera_tableau():
     """Élément 4 : le tableau des départs, l'horloge, la poubelle, le second banc, en levant un peu les yeux."""
     g = geometrie(); yr = g['YE'] - CAMERA_REF['recul']
     return _camera('cam_quai_tableau', (XG + 2.4, yr + 6.6, g['Z'] + 1.50), cible=(g['XP'] - 0.9, yr + 11.8, g['Z'] + 2.25), lens=20.0)
+
+def camera_fond():
+    """Élément 5 : le mur du fond à 7 m, la grille, le trumeau et son matériel d'incendie, le panneau vert (à gauche du pilier)."""
+    g = geometrie()
+    return _camera('cam_quai_fond', (XG + 1.75, g['YE'] - 7.0, g['Z'] + 1.60), cible=(XG + 3.9, g['YE'], g['Z'] + 1.55), lens=28.0)
+
+def camera_grille():
+    """Élément 5 : devant la grille, à 2,3 m : sa serrure, l'avis, et à travers elle le vestibule et l'escalier éclairés."""
+    g = geometrie(); xc = XG + 2.70
+    return _camera('cam_quai_grille', (xc - 0.9, g['YE'] - 2.3, g['Z'] + 1.55), cible=(xc + 0.35, g['YE'] + 3.0, g['Z'] + 1.70), lens=24.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""
