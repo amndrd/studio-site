@@ -114,6 +114,19 @@ def faces_B():
     # la plaque de repérage, au bas de la porte (70 × 18)
     out.append(face('reperage', 70, 18, 'position:relative;background:#F4F4F2;color:#1A1A1A',
         pos(0, 2, 70, 14, 'text-align:center;font-size:10px;font-weight:700;line-height:14px;letter-spacing:1px', 'FHR · H07-B2')))
+    # le déclencheur manuel du tableau d'alarme (87 × 87), comme les boîtiers rouges britanniques (l'utilisateur a montré « UK Fire
+    # Alarm Button », Sketchfab, CC BY-NC-ND : pas utilisable ; redessiné) : la fenêtre du haut et la maison en feu, la vitre à
+    # briser blanche, sa bande grise, les flèches vers le point
+    maison = ('<svg width="16" height="16" viewBox="0 0 100 100" style="display:block"><g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round">'
+              '<path d="M8 52 L50 14 L92 52"/><path d="M22 42 V90 H78 V42"/><path d="M68 30 V12 H80 V40"/></g>'
+              '<path d="M50 84 C34 82 32 66 42 56 C42 64 48 64 48 58 C46 48 54 42 56 36 C62 46 70 54 66 68 C64 78 58 84 50 84 Z" fill="#fff"/></svg>')
+    fleche_noire = lambda sens: ('<svg width="15" height="9" viewBox="0 0 15 9" style="display:block;transform:rotate(%ddeg)"><polygon '
+                                 'points="0,3 9,3 9,0 15,4.5 9,9 9,6 0,6" fill="#111"/></svg>' % (0 if sens == 'droite' else 180))
+    out.append(face('declencheur', 87, 87, 'position:relative;background:#C51F18',
+        pos(17, 9, 53, 20, 'background:#A3170F;box-shadow:inset 0 0 0 1px #7E120C', pos(18.5, 2, 16, 16, '', maison)) +
+        pos(13.5, 33.5, 60, 40, 'background:#F4F4F2', pos(0, 0, 60, 9.5, 'background:#B7BABE') +
+            pos(4, 20.5, 15, 9, '', fleche_noire('droite')) + pos(25, 20, 10, 10, 'background:#111;border-radius:50%') +
+            pos(41, 20.5, 15, 9, '', fleche_noire('gauche')))))
     # le coffre de l'extincteur (250 × 560) : FIRE EXTINGUISHER, la fenêtre (laissée sombre)
     out.append(face('boite_extincteur', 250, 560, 'position:relative;background:#C51F18;color:#fff',
         pos(20, 24, 210, 120, 'text-align:center;font-size:40px;font-weight:700;line-height:1.1', 'FIRE<br>EXTIN-<br>GUISHER') +

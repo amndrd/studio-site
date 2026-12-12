@@ -22,7 +22,8 @@
 # modèle « Fire Hose Cabinet » de Sketchfab (payant, pas acheté ; armoire_devidoir, tout redessiné) : le caisson rouge usé, la
 # porte et sa grande vitre aux coins arrondis dans son joint noir, le dévidoir à six rayons et son tuyau noir, la lance de
 # laiton qui pend, le bras, la plaque FIRE HOSE REEL vissée devant le moyeu, la vanne de laiton à volant rouge en bas ; et le
-# panneau de l'extincteur de Sketchfab (« Extinguisher-Information-Sign », VIS-All-3D, CC BY) au mur, s'il est téléchargé.
+# panneau de l'extincteur de Sketchfab (« Extinguisher-Information-Sign », VIS-All-3D, CC BY) au mur, s'il est téléchargé ; le
+# bouton du tableau d'alarme devient un déclencheur manuel à la britannique (« UK Fire Alarm Button », CC BY-NC-ND, redessiné).
 # usage : import quai_fond ; quai_fond.fond('A', coll, g, L, M_mur, cf_mur, dessous)   (depuis quai.quai(..., fond='A'))
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
@@ -455,8 +456,7 @@ def incendie(var, coll, g):
         G.tour(lampe_r, (-0.13, -0.08, 1.44 + dz), (0, -1, 0), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.012), (0.03, 0.035), (0.0, 0.045)], n=32)
         G.tour(mt('B_sonnerie', (0.55, 0.05, 0.04), 0.35, 0.2), (0.02, -0.08, 1.44 + dz), (0, -1, 0),
                [(0.0, 0.0), (0.060, 0.0), (0.060, 0.010), (0.045, 0.030), (0.0, 0.036)], n=32)
-        P.boite(mt('B_bouton_cadre', (0.85, 0.85, 0.83), 0.4), 0.11, 0.21, -0.095, -0.08, 1.39 + dz, 1.49 + dz)
-        P.cyl(rouge, (0.16, -0.095, 1.44 + dz), (0.16, -0.103, 1.44 + dz), 0.022, 20)
+        declencheur(m, 0.16, 1.44 + dz, -0.0801)                                                                    # le déclencheur
         # le coffre de l'extincteur, posé au sol à côté
         G.boite(rouge, 0.48, 0.73, -0.23, -0.03, 0.0, 0.56); G.boite(rouge, 0.47, 0.74, -0.24, -0.02, 0.56, 0.58)
         F.avant(imp('B', 'boite_extincteur', (0.60, 0.05, 0.035), 0.4), 0.48, 0.73, 0.0, 0.56, -0.2305)
@@ -619,6 +619,21 @@ def armoire_devidoir(coll, m, rouge):
     for vx, vz in ((px0 + 0.012, pz0 + 0.012), (px1 - 0.012, pz0 + 0.012), (px0 + 0.012, pz1 - 0.012), (px1 - 0.012, pz1 - 0.012)):
         P.tour(inox, (vx, -0.2402, vz), (0, -1, 0), [(0.0, 0.0), (0.004, 0.0), (0.004, 0.0015), (0.0, 0.0025)], n=12)
     return vitre
+
+def declencheur(m, cx, cz, y0):
+    """Le déclencheur manuel du tableau d'alarme, comme les boîtiers rouges britanniques (« UK Fire Alarm Button », Sketchfab,
+    CC BY-NC-ND : pas utilisable, redessiné le 12/12) : 8,7 cm de côté, 6 cm d'épaisseur, posé sur la face y0 (vers −y) ; le
+    boîtier, le capot et sa face imprimée (la fenêtre, la maison en feu, la vitre à briser), ses montants entaillés, la lèvre du bas."""
+    P, F = m.P, m.F; a = 0.0435
+    capot = mt('B_decl_capot', (0.62, 0.06, 0.04), 0.35)
+    P.boite(mt('B_decl_boitier', (0.50, 0.05, 0.035), 0.45), cx - 0.042, cx + 0.042, y0 - 0.040, y0 - 0.0001, cz - 0.042, cz + 0.042)
+    P.boite(capot, cx - a, cx + a, y0 - 0.056, y0 - 0.040, cz - a, cz + a)
+    F.avant(imp('B', 'declencheur', (0.62, 0.06, 0.04), 0.35), cx - a, cx + a, cz - a, cz + a, y0 - 0.0562)
+    for sx in (-1, 1):
+        x0, x1 = sorted((cx + sx * 0.0315, cx + sx * a))
+        for za, zb in ((-a, -0.0315), (-0.0300, 0.0115), (0.0130, a)):
+            P.boite(capot, x0, x1, y0 - 0.0605, y0 - 0.0562, cz + za, cz + zb)
+    P.boite(capot, cx - 0.0300, cx + 0.0300, y0 - 0.0620, y0 - 0.0562, cz - a, cz - 0.0310)
 
 # ── l'avis : la sortie est fermée ──
 def avis(var, coll, g):

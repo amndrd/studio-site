@@ -280,5 +280,14 @@
   "lien": "https://sketchfab.com/3d-models/fire-hose-cabinet-4a0fa28dd96b4d979418490db24ebfae",
   "uid": "4a0fa28dd96b4d979418490db24ebfae",
   "exclu": "payant, pas acheté : l'armoire du dévidoir du mur du fond B l'imite, redessinée (quai_fond.armoire_devidoir)"
+ },
+ {
+  "nom": "UK Fire Alarm Button",
+  "auteur": "Atlas_Callisto",
+  "licence": "CC Attribution-NonCommercial-NoDerivs",
+  "faces": 1123,
+  "lien": "https://sketchfab.com/3d-models/uk-fire-alarm-button-4d8b92481b2f400f855b81623ee4b6c7",
+  "uid": "4d8b92481b2f400f855b81623ee4b6c7",
+  "exclu": "licence non commerciale et sans modification (CC BY-NC-ND) : le déclencheur du tableau d'alarme B l'imite, redessiné (quai_fond.declencheur)"
  }
 ]
