@@ -18,14 +18,20 @@
 # Les faces imprimées viennent de ville/textures/quai_fond/<variante>/ (ville/outils/quai_fond_faces.py).
 # RETENU le 12/12 : B, Tokyo (« je choisis ce design-ci », sur l'essai de la vue du mur du fond) ; A et C restent dans le kit.
 # Le panneau à diodes de B, caché par le pilier 12 dans cet essai, est avancé au-dessus du trumeau (XE − 1,45 ; YE − 0,55).
+# Le 12/12, à la demande de l'utilisateur, le robinet d'incendie de B devient une armoire de dévidoir qui imite au plus près le
+# modèle « Fire Hose Cabinet » de Sketchfab (payant, pas acheté ; armoire_devidoir, tout redessiné) : le caisson rouge usé, la
+# porte et sa grande vitre aux coins arrondis dans son joint noir, le dévidoir à six rayons et son tuyau noir, la lance de
+# laiton qui pend, le bras, la plaque FIRE HOSE REEL vissée devant le moyeu, la vanne de laiton à volant rouge en bas ; et le
+# panneau de l'extincteur de Sketchfab (« Extinguisher-Information-Sign », VIS-All-3D, CC BY) au mur, s'il est téléchargé.
 # usage : import quai_fond ; quai_fond.fond('A', coll, g, L, M_mur, cf_mur, dessous)   (depuis quai.quai(..., fond='A'))
-import bpy, math, os, random, sys
+import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import climatiseurs as cl
 import armoire as ar
 import descente, murs
 import quai_mobilier as qm
+import quai_modeles
 from armoire import G4
 from descente import Plan
 
@@ -442,21 +448,22 @@ def incendie(var, coll, g):
         x = xs1 + 0.62
         m = qm.Meuble(coll, 'qf_incendie_B', (x, YE, Z)); G, P, F = m.G, m.P, m.F
         rouge = mt('B_rouge', (0.60, 0.05, 0.035), 0.4, sale=((0.32, 0.05, 0.04), 0.2))
-        G.boite(rouge, -0.35, 0.35, -0.18, -0.001, 0.25, 1.25)
-        F.avant(imp('B', 'hydrant', (0.60, 0.05, 0.035), 0.4), -0.34, 0.34, 0.26, 1.24, -0.1805)
-        P.boite(mt('poignee', (0.7, 0.7, 0.7), 0.3, 1.0), 0.27, 0.31, -0.192, -0.181, 0.66, 0.84)                   # la poignée
-        for z in (0.36, 1.14): P.cyl(rouge, (-0.345, -0.189, z - 0.04), (-0.345, -0.189, z + 0.04), 0.008, 10)        # les gonds
-        G.boite(rouge, -0.25, 0.25, -0.08, -0.001, 1.33, 1.55)                                                       # le tableau
+        vitre = armoire_devidoir(coll, m, rouge)                                                                   # l'armoire du dévidoir
+        dz = 0.06                                                                                                  # le tableau, 8 cm au-dessus
+        G.boite(rouge, -0.25, 0.25, -0.08, -0.001, 1.33 + dz, 1.55 + dz)
         lampe_r = mt('B_lampe', (1.0, 0.08, 0.04), 0.3, emit=6.0)
-        G.tour(lampe_r, (-0.13, -0.08, 1.44), (0, -1, 0), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.012), (0.03, 0.035), (0.0, 0.045)], n=32)
-        G.tour(mt('B_sonnerie', (0.55, 0.05, 0.04), 0.35, 0.2), (0.02, -0.08, 1.44), (0, -1, 0),
+        G.tour(lampe_r, (-0.13, -0.08, 1.44 + dz), (0, -1, 0), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.012), (0.03, 0.035), (0.0, 0.045)], n=32)
+        G.tour(mt('B_sonnerie', (0.55, 0.05, 0.04), 0.35, 0.2), (0.02, -0.08, 1.44 + dz), (0, -1, 0),
                [(0.0, 0.0), (0.060, 0.0), (0.060, 0.010), (0.045, 0.030), (0.0, 0.036)], n=32)
-        P.boite(mt('B_bouton_cadre', (0.85, 0.85, 0.83), 0.4), 0.11, 0.21, -0.095, -0.08, 1.39, 1.49)
-        P.cyl(rouge, (0.16, -0.095, 1.44), (0.16, -0.103, 1.44), 0.022, 20)
+        P.boite(mt('B_bouton_cadre', (0.85, 0.85, 0.83), 0.4), 0.11, 0.21, -0.095, -0.08, 1.39 + dz, 1.49 + dz)
+        P.cyl(rouge, (0.16, -0.095, 1.44 + dz), (0.16, -0.103, 1.44 + dz), 0.022, 20)
         # le coffre de l'extincteur, posé au sol à côté
         G.boite(rouge, 0.48, 0.73, -0.23, -0.03, 0.0, 0.56); G.boite(rouge, 0.47, 0.74, -0.24, -0.02, 0.56, 0.58)
         F.avant(imp('B', 'boite_extincteur', (0.60, 0.05, 0.035), 0.4), 0.48, 0.73, 0.0, 0.56, -0.2305)
         m.fin()
+        for o in vitre.objets(coll, 'qf_incendie_B_vitre', parent=m.racine, biseau=0.0): o.visible_shadow = False   # (la lumière entre)
+        if quai_modeles.present('signal_extincteur'):                     # le panneau de Sketchfab, au-dessus du coffre de l'extincteur
+            quai_modeles.signal_extincteur(coll, m.racine, 0.605, 1.38)
     else:                                                                 # le dévidoir dans son armoire, le déclencheur, la sonnerie
         x = xs1 + 0.62
         m = qm.Meuble(coll, 'qf_incendie_C', (x, YE, Z)); G, P, F = m.G, m.P, m.F
@@ -483,6 +490,135 @@ def incendie(var, coll, g):
         G.boite(mt('C_socle', (0.12, 0.12, 0.12), 0.5), 0.47, 0.67, -0.20, -0.001, 0.0, 0.02)
         extincteur(m, 'C', 0.57, 0.02)
         m.fin()
+
+# ── l'armoire du dévidoir de B : imite le modèle « Fire Hose Cabinet » (NotAnotherApocalypticCo., Sketchfab, payant) que
+#    l'utilisateur a montré le 12/12 ; tout est redessiné ici, à la vraie échelle ──
+def rect_arrondi(x0, x1, z0, z1, r, n=8):
+    """Le contour (x, z) d'un rectangle aux coins arrondis, dans le sens trigonométrique, n segments par coin."""
+    pts = []
+    for cx, cz, a0 in ((x1 - r, z0 + r, -90), (x1 - r, z1 - r, 0), (x0 + r, z1 - r, 90), (x0 + r, z0 + r, 180)):
+        pts += [(cx + r * math.cos(math.radians(a0 + 90 * k / n)), cz + r * math.sin(math.radians(a0 + 90 * k / n))) for k in range(n + 1)]
+    return pts
+
+def cadre_troue(G, m, X0, X1, Z0, Z1, trou, y0, y1, n=8):
+    """Une plaque X0..X1 × Z0..Z1, de y0 à y1, percée du contour `trou` (rect_arrondi, n segments par coin) : un seul maillage
+    fermé (pas de joints entre des pièces). Chaque point du trou a son point sur le bord : le milieu de chaque arc va au coin."""
+    coins = ((X1, Z0), (X1, Z1), (X0, Z1), (X0, Z0)); ext = []
+    for q in range(4):
+        arc = trou[q * (n + 1):(q + 1) * (n + 1)]; C = Vector(coins[q]); S, E = Vector(arc[0]), Vector(arc[-1])
+        if q % 2 == 0: S2, E2 = Vector((S.x, C.y)), Vector((C.x, E.y))       # (q pair : l'arc part d'un bord horizontal)
+        else: S2, E2 = Vector((C.x, S.y)), Vector((E.x, C.y))
+        for k in range(n + 1):
+            t = k / n; ext.append(S2.lerp(C, t * 2) if t <= 0.5 else C.lerp(E2, t * 2 - 1))
+    bm = G._b(m); N = len(trou)
+    fi = [bm.verts.new((x, y0, z)) for x, z in trou]; bi = [bm.verts.new((x, y1, z)) for x, z in trou]
+    fe = [bm.verts.new((p.x, y0, p.y)) for p in ext]; be = [bm.verts.new((p.x, y1, p.y)) for p in ext]
+    fs = []
+    for i in range(N):
+        j = (i + 1) % N
+        fs += [bm.faces.new((fe[i], fe[j], fi[j], fi[i])), bm.faces.new((be[i], bi[i], bi[j], be[j]))]
+        if (ext[i] - ext[j]).length > 1e-6: fs.append(bm.faces.new((fe[i], be[i], be[j], fe[j])))
+        f = bm.faces.new((fi[i], fi[j], bi[j], bi[i])); f.smooth = True; fs.append(f)
+    bmesh.ops.recalc_face_normals(bm, faces=fs)
+
+def tore(G, m, c, axe, R, r, n=48, k=10):
+    """Un tore (une spire de tuyau, la jante d'un volant) autour d'un axe passant par c."""
+    bm = G._b(m); c = Vector(c); d = Vector(axe).normalized(); u = d.orthogonal().normalized(); v = d.cross(u)
+    rangs = []
+    for i in range(n):
+        a = 2 * math.pi * i / n; e = u * math.cos(a) + v * math.sin(a)
+        rangs.append([bm.verts.new(c + e * (R + r * math.cos(2 * math.pi * j / k)) + d * (r * math.sin(2 * math.pi * j / k))) for j in range(k)])
+    fs = []
+    for i in range(n):
+        A, B = rangs[i], rangs[(i + 1) % n]
+        for j in range(k):
+            f = bm.faces.new((A[j], B[j], B[(j + 1) % k], A[(j + 1) % k])); f.smooth = True; fs.append(f)
+    bmesh.ops.recalc_face_normals(bm, faces=fs)
+
+def armoire_devidoir(coll, m, rouge):
+    """L'armoire du dévidoir, dans le repère du meuble (x le long du mur, −y vers le quai) : 75 × 106 × 28 cm, posée à 22 cm du sol."""
+    G, P, F = m.G, m.P, m.F
+    W, z0, z1, D = 0.375, 0.22, 1.28, 0.255                              # le caisson : ±W, de z0 à z1, 25,5 cm de fond
+    e = 0.012                                                           # (la tôle, son pli)
+    interieur = mt('B_rouge_int', (0.46, 0.045, 0.03), 0.55, sale=((0.24, 0.045, 0.035), 0.25))
+    laiton = mt('B_laiton', (0.62, 0.44, 0.17), 0.35, 1.0, sale=((0.32, 0.22, 0.10), 0.35))
+    noir = mt('B_caoutchouc', (0.022, 0.022, 0.022), 0.7)
+    tuyau = mt('B_tuyau', (0.035, 0.035, 0.036), 0.6)
+    inox = mt('B_tige', (0.6, 0.6, 0.6), 0.3, 1.0)
+    # le caisson : le fond, les côtés, le dessus, le dessous
+    G.boite(interieur, -W, W, -e - 0.001, -0.001, z0, z1)
+    for x0, x1 in ((-W, -W + e), (W - e, W)): G.boite(rouge, x0, x1, -D, -e - 0.001, z0, z1)
+    for za, zb in ((z0, z0 + e), (z1 - e, z1)): G.boite(rouge, -W + e, W - e, -D, -e - 0.001, za, zb)
+    for x0, x1 in ((-W + e, -W + e + 0.001), (W - e - 0.001, W - e)): G.boite(interieur, x0, x1, -D, -e - 0.001, z0 + e, z1 - e)
+    # la porte : un cadre de tôle pliée percé d'une grande vitre aux coins arrondis, son joint noir, les gonds à droite
+    X0, X1, Z0, Z1 = -0.362, 0.362, z0 + 0.010, z1 - 0.010
+    wx0, wx1, wz0, wz1, r = -0.310, 0.310, Z0 + 0.040, Z1 - 0.060, 0.035  # la vitre vue de face (le bord intérieur du joint)
+    y_av, y_ar = -0.280, -0.258
+    cadre_troue(G, rouge, X0, X1, Z0, Z1, rect_arrondi(wx0 - 0.012, wx1 + 0.012, wz0 - 0.012, wz1 + 0.012, r + 0.012), y_av, y_ar)
+    vitre = G4(); vitre.prisme(ar.verre('qf_B_vitre'), rect_arrondi(wx0 - 0.006, wx1 + 0.006, wz0 - 0.006, wz1 + 0.006, r + 0.006), -0.272, -0.268, axe='y')
+    joint = rect_arrondi(wx0 - 0.006, wx1 + 0.006, wz0 - 0.006, wz1 + 0.006, r + 0.006)
+    m.tube(noir, [(x, -0.270, z) for x, z in joint + joint[:1]], 0.006, lisse=False)
+    for zc in (Z0 + 0.13, Z1 - 0.13): P.cyl(rouge, (0.369, -0.262, zc - 0.045), (0.369, -0.262, zc + 0.045), 0.006, 12)
+    # le loquet, sur le montant gauche : son boîtier noir, sa fenêtre, son bouton rouge
+    P.boite(mt('B_loquet', (0.045, 0.045, 0.048), 0.45), -0.350, -0.326, -0.289, -0.2801, 0.69, 0.765)
+    P.boite(mt('B_loquet_fenetre', (0.55, 0.56, 0.57), 0.3, 0.6), -0.346, -0.330, -0.2895, -0.289, 0.728, 0.755)
+    P.boite(mt('B_bouton', (0.80, 0.06, 0.04), 0.35), -0.343, -0.333, -0.2925, -0.289, 0.700, 0.711)
+    # la plaque de repérage, au bas de la porte
+    rep_ = imp('B', 'reperage', (0.95, 0.95, 0.94), 0.4)
+    P.boite(rep_, -0.035, 0.035, -0.281, -0.2801, Z0 + 0.011, Z0 + 0.029); F.avant(rep_, -0.035, 0.035, Z0 + 0.011, Z0 + 0.029, -0.2812)
+    # le dévidoir : la joue arrière et sa lèvre, le tambour, le tuyau enroulé, la joue avant à six rayons, le moyeu
+    xr, zr = 0.025, 0.88
+    P.cyl(inox, (xr, -0.0135, zr), (xr, -0.060, zr), 0.020, 16)                                     # l'axe, fixé au fond
+    G.tour(rouge, (xr, -0.060, zr), (0, -1, 0), [(0.0, 0.0), (0.245, 0.0), (0.245, 0.004), (0.0, 0.004)], n=64)
+    G.anneau(rouge, (xr, -0.060, zr), (0, -1, 0), 0.235, 0.245, 0.004, 0.016, n=64)
+    G.cyl(rouge, (xr, -0.064, zr), (xr, -0.190, zr), 0.09, 32)
+    for R in (0.1775, 0.2025):
+        for j in range(5): tore(G, tuyau, (xr, -0.0765 - 0.025 * j, zr), (0, 1, 0), R, 0.0124, n=56, k=10)
+    G.tour(rouge, (xr, -0.190, zr), (0, -1, 0), [(0.0, 0.0), (0.225, 0.0), (0.225, 0.004), (0.0, 0.004)], n=64)
+    G.anneau(rouge, (xr, -0.190, zr), (0, -1, 0), 0.225, 0.245, -0.010, 0.012, n=64)
+    for k in range(6):
+        a = math.radians(90 + 60 * k); d = Vector((math.cos(a), 0, math.sin(a)))
+        G.barre(rouge, Vector((xr, -0.197, zr)) + d * 0.05, Vector((xr, -0.197, zr)) + d * 0.222, 0.024, 0.006, (0, -1, 0))
+    G.tour(rouge, (xr, -0.194, zr), (0, -1, 0), [(0.0, 0.0), (0.05, 0.0), (0.05, 0.012), (0.035, 0.018), (0.035, 0.030), (0.0, 0.030)], n=32)
+    P.tour(inox, (xr, -0.224, zr), (0, -1, 0), [(0.0, 0.0), (0.018, 0.0), (0.018, 0.012), (0.0, 0.012)], n=6)
+    # le bras qui guide le tuyau, depuis la paroi droite, et son collier
+    G.boite(rouge, W - e - 0.021, W - e - 0.001, -0.245, -0.195, 0.77, 0.84)
+    G.boite(rouge, 0.105, W - e - 0.021, -0.2305, -0.2055, 0.7925, 0.8175)
+    G.boite(rouge, 0.075, 0.105, -0.2385, -0.2055, 0.775, 0.845)
+    # le bout du tuyau : il quitte la dernière spire en haut à gauche, contourne la joue, descend jusqu'à la lance qui pend
+    def sur(a, R, y): return (xr + R * math.cos(math.radians(a)), y, zr + R * math.sin(math.radians(a)))
+    m.tube(tuyau, [sur(120, 0.2025, -0.1265), sur(135, 0.235, -0.130), sur(150, 0.265, -0.140), (-0.245, -0.150, 0.97),
+                   (-0.262, -0.150, 0.90), (-0.262, -0.150, 0.865)], 0.0124)
+    P.tour(laiton, (-0.262, -0.150, 0.865), (0, 0, -1), [(0.0, 0.0), (0.017, 0.0), (0.017, 0.025), (0.014, 0.030), (0.013, 0.080),
+                                                          (0.009, 0.120), (0.007, 0.140), (0.0, 0.140)], n=24)
+    P.anneau(rouge, (-0.262, -0.150, 0.0), (0, 0, 1), 0.0135, 0.0165, 0.790, 0.810, n=20)            # le crochet de la lance
+    P.boite(rouge, -W + e + 0.001, -0.2785, -0.155, -0.145, 0.792, 0.808)
+    # la vanne d'arrêt, en bas : le tuyau rouge sort de la paroi droite (sa bague bleue), le raccord, le corps de laiton, la
+    # sortie vers l'avant et son bouchon, la tige, le volant rouge
+    zv, yv = 0.44, -0.110
+    G.cyl(rouge, (W - e - 0.001, yv, zv), (0.075, yv, zv), 0.024, 24)
+    G.anneau(interieur, (0.0, yv, zv), (1, 0, 0), 0.024, 0.036, W - e - 0.016, W - e - 0.001, n=24)
+    P.anneau(mt('B_bleu', (0.11, 0.30, 0.62), 0.4), (0.0, yv, zv), (1, 0, 0), 0.024, 0.0252, 0.24, 0.28, n=24)
+    P.tour(laiton, (0.075, yv, zv), (-1, 0, 0), [(0.0, 0.0), (0.034, 0.0), (0.034, 0.030), (0.0, 0.030)], n=6)
+    P.tour(laiton, (0.045, yv, zv), (-1, 0, 0), [(0.0, 0.0), (0.030, 0.0), (0.040, 0.020), (0.042, 0.050), (0.036, 0.080),
+                                                 (0.026, 0.090), (0.026, 0.120), (0.020, 0.125), (0.0, 0.125)], n=28)
+    P.cyl(laiton, (-0.005, yv - 0.035, zv), (-0.005, yv - 0.075, zv), 0.026, 24)
+    P.tour(laiton, (-0.005, yv - 0.075, zv), (0, -1, 0), [(0.0, 0.0), (0.034, 0.0), (0.034, 0.020), (0.030, 0.026), (0.0, 0.026)], n=8)
+    P.cyl(inox, (-0.080, yv, zv), (-0.126, yv, zv), 0.008, 12)
+    tore(P, rouge, (-0.133, yv, zv), (1, 0, 0), 0.048, 0.0065, n=40, k=8)
+    P.cyl(rouge, (-0.126, yv, zv), (-0.140, yv, zv), 0.014, 16)
+    for k in range(3):
+        a = math.radians(90 + 120 * k); d = Vector((0, math.cos(a), math.sin(a)))
+        P.barre(rouge, Vector((-0.133, yv, zv)) + d * 0.013, Vector((-0.133, yv, zv)) + d * 0.043, 0.010, 0.006, (1, 0, 0))
+    # l'étiquette de contrôle, au fond, en haut à droite ; la plaque FIRE HOSE REEL, posée sur l'écrou du moyeu, ses quatre vis
+    ctl = imp('B', 'controle', (0.95, 0.95, 0.94), 0.4)
+    F.avant(ctl, 0.24, 0.30, 1.13, 1.17, -0.0136)
+    pl = imp('B', 'devidoir', (0.60, 0.05, 0.035), 0.4, sale=((0.32, 0.05, 0.04), 0.15))
+    px0, px1, pz0, pz1 = xr - 0.10, xr + 0.10, 0.85, 1.13
+    P.boite(pl, px0, px1, -0.240, -0.236, pz0, pz1); F.avant(pl, px0, px1, pz0, pz1, -0.2402)
+    for vx, vz in ((px0 + 0.012, pz0 + 0.012), (px1 - 0.012, pz0 + 0.012), (px0 + 0.012, pz1 - 0.012), (px1 - 0.012, pz1 - 0.012)):
+        P.tour(inox, (vx, -0.2402, vz), (0, -1, 0), [(0.0, 0.0), (0.004, 0.0), (0.004, 0.0015), (0.0, 0.0025)], n=12)
+    return vitre
 
 # ── l'avis : la sortie est fermée ──
 def avis(var, coll, g):

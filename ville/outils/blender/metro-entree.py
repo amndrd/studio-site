@@ -15,7 +15,7 @@
 #          mobilier=A|B|C : le mobilier (élément 4), vues quai_telephones,quai_bancs,quai_tableau ; retenu le 11/12 : mobilier=A
 #          (par défaut, sauf quai=gris) ; sketchfab=non : sans les quatre modèles de Sketchfab du mobilier A (téléphones,
 #          distributeur, panneau « sol glissant », bancs) ;
-#          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille ; retenu le
+#          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille,quai_incendie ; retenu le
 #          12/12 : fond=B (par défaut, sauf quai=gris)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
@@ -717,7 +717,8 @@ for v_, nom_, cam_ in (('quai_mur', '42-quai-mur', 'camera_mur'), ('quai_bord', 
                       ('quai_voie', '46-quai-voie', 'camera_voie'), ('quai_tunnel', '47-quai-tunnel', 'camera_tunnel'),
                       ('quai_telephones', '48-quai-telephones', 'camera_telephones'), ('quai_bancs', '49-quai-bancs', 'camera_bancs'),
                       ('quai_tableau', '50-quai-tableau', 'camera_tableau'), ('quai_fond', '51-quai-fond', 'camera_fond'),
-                      ('quai_grille', '52-quai-grille', 'camera_grille')):
+                      ('quai_grille', '52-quai-grille', 'camera_grille'),
+                      ('quai_incendie', '53-quai-incendie', 'camera_incendie')):
     if v_ in VUES:                                               # élément 1 : le mur carrelé et le sol, de près
         sc.camera = getattr(quai, cam_)(); sous_terre(True)
         rend(nom_, RES, round(RES * 9 / 16))

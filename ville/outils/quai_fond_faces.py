@@ -3,8 +3,9 @@
 # (B en A et B, C en C) est fermée, l'avis renvoie vers la sortie A, au pied de l'escalier par où l'on est arrivé.
 #   A  comme la référence : le caisson vert EXIT au mur, l'avis émaillé accroché à la grille, la plaque rouge et l'étiquette de
 #      l'extincteur ;
-#   B  Tokyo : le panneau à diodes du pictogramme (l'homme qui court vers la porte), l'avis plastifié des travaux, la porte du
-#      robinet d'incendie armé, le coffre de l'extincteur ;
+#   B  Tokyo : le panneau à diodes du pictogramme (l'homme qui court vers la porte), l'avis plastifié des travaux, la plaque
+#      blanche et rouge « FIRE HOSE REEL » du dévidoir, derrière la vitre de son armoire (12/12 : l'armoire imite le modèle « Fire Hose Cabinet » que
+#      l'utilisateur a montré ; nos dessins), son étiquette de contrôle, sa plaque de repérage, le coffre de l'extincteur ;
 #   C  Hong Kong : le bandeau de la sortie (le carré vert 出 EXIT, la lettre C, la destination), l'avis du chevalet, la plaque du
 #      dévidoir, le déclencheur manuel, l'étiquette de l'extincteur.
 # Écrit ville/textures/quai_fond/<A|B|C>/*.png (avec faces.html), par ville/outils/faces.mjs.
@@ -89,13 +90,30 @@ def faces_B():
             pos(16, 14, 90, 90, '', fleche(86, LIGNE, 'gauche')) +
             pos(118, 16, 240, 90, f'font-size:30px;font-weight:700;color:{LIGNE};line-height:1.2', 'PLEASE USE<br>EXIT A')) +
         pos(24, 520, 380, 50, 'font-size:17px;color:#555;line-height:1.4', 'We apologise for the inconvenience.<br>Hakoniwa Station · Hotaru Line')))
-    # la porte du robinet d'incendie armé (700 × 1000) : sa plaque, ses consignes
-    out.append(face('hydrant', 700, 1000, 'position:relative;background:#C51F18;color:#fff',
-        pos(60, 70, 580, 150, 'border:6px solid #fff;box-sizing:border-box;text-align:center;font-size:84px;font-weight:700;'
-            'line-height:138px;letter-spacing:6px', 'HYDRANT') +
-        pos(60, 250, 580, 60, 'text-align:center;font-size:40px;letter-spacing:8px', 'FIRE HOSE') +
-        pos(110, 360, 480, 300, 'font-size:32px;line-height:1.6', '1 OPEN THE DOOR<br>2 PRESS THE START BUTTON<br>3 PULL OUT THE HOSE<br>4 OPEN THE VALVE') +
-        pos(60, 860, 580, 40, 'text-align:center;font-size:24px;color:#FFD7D2;letter-spacing:3px', 'KEEP CLEAR · H07-B2')))
+    # la plaque du dévidoir (200 × 280), vissée devant son moyeu, imprimée en blanc (le fond transparent prend le rouge de la
+    # plaque) : le pictogramme (le tuyau en lacets, son robinet, les flammes), FIRE HOSE REEL, la flèche vers le bas
+    picto = ('<svg width="150" height="130" viewBox="0 0 150 130"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" '
+             'stroke-linejoin="round"><path d="M30 14 H62 M30 14 V112 M42 14 V112 M54 14 V112 M30 112 H54"/>'
+             '<path d="M62 14 H78 V34"/><circle cx="90" cy="46" r="12"/><path d="M90 34 V58 M78 46 H102"/>'
+             '<path d="M66 112 H58"/></g><g fill="#fff">'
+             '<path d="M112 20 C126 34 116 44 126 54 C130 44 136 46 134 36 C144 50 142 66 128 74 C136 62 126 58 124 64 '
+             'C120 74 108 72 110 60 C104 66 106 74 110 80 C98 74 96 58 104 48 C108 42 116 34 112 20 Z"/>'
+             '<path d="M108 92 C122 100 124 112 116 122 C122 108 110 104 108 110 C104 116 108 122 112 126 C98 120 96 104 108 92 Z"/>'
+             '</g></svg>')
+    out.append(face('devidoir', 200, 280, 'position:relative;background:transparent', 
+        pos(6, 6, 188, 268, 'border:5px solid #fff;box-sizing:border-box;border-radius:8px') +
+        pos(25, 20, 150, 130, '', picto) +
+        pos(6, 154, 188, 74, 'text-align:center;color:#fff;font-size:30px;font-weight:700;line-height:36px;letter-spacing:1px',
+            'FIRE<br>HOSE REEL') +
+        pos(70, 228, 60, 38, '', '<svg width="60" height="38" viewBox="0 0 60 38"><polygon points="20,0 40,0 40,16 58,16 30,38 2,16 20,16" fill="#fff"/></svg>'),
+        transparent=True))
+    # l'étiquette de contrôle, collée au fond de l'armoire (60 × 40) : la pastille bleue, les dates
+    out.append(face('controle', 60, 40, 'position:relative;background:#F4F4F2;color:#1A1A1A',
+        pos(4, 6, 26, 26, 'background:#1D4F9C;border-radius:50%', pos(7, 7, 12, 12, 'background:#F4F4F2;border-radius:50%')) +
+        pos(33, 6, 24, 30, 'font-size:6px;line-height:7.5px', 'INSP.<br>03/26<br>H07<br>B2')))
+    # la plaque de repérage, au bas de la porte (70 × 18)
+    out.append(face('reperage', 70, 18, 'position:relative;background:#F4F4F2;color:#1A1A1A',
+        pos(0, 2, 70, 14, 'text-align:center;font-size:10px;font-weight:700;line-height:14px;letter-spacing:1px', 'FHR · H07-B2')))
     # le coffre de l'extincteur (250 × 560) : FIRE EXTINGUISHER, la fenêtre (laissée sombre)
     out.append(face('boite_extincteur', 250, 560, 'position:relative;background:#C51F18;color:#fff',
         pos(20, 24, 210, 120, 'text-align:center;font-size:40px;font-weight:700;line-height:1.1', 'FIRE<br>EXTIN-<br>GUISHER') +
@@ -136,7 +154,7 @@ def faces_C():
 
 for var, faces in (('A', faces_A), ('B', faces_B), ('C', faces_C)):
     out = RACINE / f'ville/textures/quai_fond/{var}'; out.mkdir(parents=True, exist_ok=True)
-    page = ('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#888;display:flex;flex-wrap:wrap;'
+    page = ('<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:transparent;display:flex;flex-wrap:wrap;'
             'gap:20px;width:4200px}.face{position:relative;overflow:hidden;box-sizing:border-box;flex:none}</style></head><body>'
             + ''.join(faces()) + '</body></html>')
     (out / 'faces.html').write_text(page)

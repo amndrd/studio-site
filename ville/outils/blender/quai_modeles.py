@@ -7,6 +7,9 @@
 #   panneau       « caution wet floor / cleaning sign » (sousinho) : 62 cm, les logos du fabricant et le code-barres effacés ;
 #   telephone     « Phone booth » (YJ_) : le seul boîtier du téléphone et son cordon, sortis de la cabine, 56 cm, au mur sur une
 #                 plaque d'acier, sa gaine jusqu'à la corniche ; tags et autocollants effacés, notre plaque Namitel et notre notice.
+# Et, au mur du fond B (élément 5), choisi le 12/12 :
+#   signal_extincteur  « Extinguisher-Information-Sign » (VIS-All-3D) : la plaque carrée rouge de 40 cm, le pictogramme blanc
+#                 de l'extincteur (en géométrie, sans texture), au mur au-dessus du coffre de l'extincteur.
 # Les textures retouchées viennent de ville/outils/quai_modeles_textures.py (dans <dossier>/retouche). Leurs matériaux importés
 # ont des images : le rendu animé les prendrait pour des faces imprimées ; la propriété « texte » = 0 les rend à la matière.
 # Chaque modèle se cale dans le repère de son meuble (quai_mobilier.Meuble) : au mur, x le long du mur, la face vers −y.
@@ -17,7 +20,7 @@ import quai_mobilier as qm
 
 MODELES = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modeles', 'sketchfab'))
 DOSSIERS = dict(distributeur='23-distributeur-quai', banc='24-banc-plastique', panneau='25-panneau-sol-glissant',
-                telephone='26-cabine-telephonique')
+                telephone='26-cabine-telephonique', signal_extincteur='27-panneau-extincteur')
 
 def present(nom):
     return os.path.exists(os.path.join(MODELES, DOSSIERS[nom], 'modele.glb'))
@@ -142,3 +145,14 @@ def telephone(coll, g, y, k):
         for x0 in (xg - 0.026, xg + 0.018):
             P.boite(acier, x0, x0 + 0.008, -0.057, -0.002, z - 0.008, z + 0.008)
     m.fin()
+
+# ── le panneau de l'extincteur, au mur du fond B ──
+def signal_extincteur(coll, parent, x, z0, larg=0.40):
+    """La plaque plate, relevée face au quai si elle arrive couchée ou de profil, ramenée à larg de côté, 2 mm devant le mur."""
+    pivot, objs = importer('signal_extincteur', coll, parent, 'qf_signal_B')
+    lo, hi = emprise(objs, parent); d = hi - lo
+    if d.z < min(d.x, d.y): pivot.rotation_euler = (math.pi / 2, 0, 0)          # (couchée : on la relève)
+    elif d.x < min(d.y, d.z): pivot.rotation_euler = (0, 0, math.pi / 2)        # (de profil : on la tourne)
+    lo, hi = emprise(objs, parent); d = hi - lo
+    s = larg / max(d.x, d.z); pivot.scale = (s, s, s)
+    return caler(pivot, objs, parent, x=x, y_dos=-0.002, z=z0)

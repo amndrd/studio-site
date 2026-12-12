@@ -928,6 +928,11 @@ def camera_grille():
     g = geometrie(); xc = XG + 2.70
     return _camera('cam_quai_grille', (xc - 0.9, g['YE'] - 2.3, g['Z'] + 1.55), cible=(xc + 0.35, g['YE'] + 3.0, g['Z'] + 1.70), lens=24.0)
 
+def camera_incendie():
+    """Élément 5, B : devant l'armoire du dévidoir, à 2,5 m, un peu de biais (comme la vignette du modèle qu'elle imite)."""
+    g = geometrie(); xa = XG + 4.82                                            # (le milieu de l'armoire : la baie + 0,62 m)
+    return _camera('cam_quai_incendie', (xa - 0.95, g['YE'] - 2.45, g['Z'] + 1.25), cible=(xa + 0.12, g['YE'], g['Z'] + 0.98), lens=28.0)
+
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""
     g = geometrie()

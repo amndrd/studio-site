@@ -262,5 +262,23 @@
   "lien": "https://sketchfab.com/3d-models/phone-booth-f52615a329da4908a42f5fae1d0f37d1",
   "uid": "f52615a329da4908a42f5fae1d0f37d1",
   "dossier": "26-cabine-telephonique"
+ },
+ {
+  "nom": "Extinguisher-Information-Sign",
+  "auteur": "VIS-All",
+  "licence": "CC Attribution",
+  "faces": 561,
+  "lien": "https://sketchfab.com/3d-models/extinguisher-information-sign-934ccece3b7b408791fedeb1a76a3576",
+  "uid": "934ccece3b7b408791fedeb1a76a3576",
+  "dossier": "27-panneau-extincteur"
+ },
+ {
+  "nom": "Fire Hose Cabinet",
+  "auteur": "notanotherapocalypticco",
+  "licence": "Standard (payant, 6,99 $)",
+  "faces": 5823,
+  "lien": "https://sketchfab.com/3d-models/fire-hose-cabinet-4a0fa28dd96b4d979418490db24ebfae",
+  "uid": "4a0fa28dd96b4d979418490db24ebfae",
+  "exclu": "payant, pas acheté : l'armoire du dévidoir du mur du fond B l'imite, redessinée (quai_fond.armoire_devidoir)"
  }
 ]
