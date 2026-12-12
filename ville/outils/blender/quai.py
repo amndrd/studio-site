@@ -46,6 +46,8 @@
 #      carrelé comme celui du quai.
 # RETENUS le 09/12 : le mur et le sol A, les piliers et le plafond A, la plaque verte C (« pour les plaques, je choisis verte »).
 # RETENUE le 11/12 : la voie A, comme la référence (« je choisis la A comme la référence »), avec ses réglettes.
+# Le mobilier (élément 4) : quai_mobilier.py, A retenu le 11/12. Le mur du fond (élément 5) : quai_fond.py, B (Tokyo) retenu
+# le 12/12 : la grille roulante à tubes, l'escalier droit, le panneau à diodes, le robinet d'incendie armé.
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #

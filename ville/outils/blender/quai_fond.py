@@ -16,6 +16,8 @@
 #      lettre C, la destination) ; le dévidoir d'incendie dans son armoire rouge, le déclencheur, la sonnerie, un extincteur ;
 #      l'avis sur un chevalet d'inox devant la grille.
 # Les faces imprimées viennent de ville/textures/quai_fond/<variante>/ (ville/outils/quai_fond_faces.py).
+# RETENU le 12/12 : B, Tokyo (« je choisis ce design-ci », sur l'essai de la vue du mur du fond) ; A et C restent dans le kit.
+# Le panneau à diodes de B, caché par le pilier 12 dans cet essai, est avancé au-dessus du trumeau (XE − 1,45 ; YE − 0,55).
 # usage : import quai_fond ; quai_fond.fond('A', coll, g, L, M_mur, cf_mur, dessous)   (depuis quai.quai(..., fond='A'))
 import bpy, math, os, random, sys
 from mathutils import Vector, Matrix
