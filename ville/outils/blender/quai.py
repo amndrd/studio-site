@@ -54,10 +54,10 @@
 # usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C', plaque='A'|'B'|'C') ; quai.camera_reference() ;
 #         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond() ;
 #         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel() ;
-#         quai.quai(..., mobilier='A'|'B'|'C') (quai_mobilier.py) ; quai.camera_telephones() ; quai.camera_bancs() ; quai.camera_tableau()
+#         quai.quai(..., mobilier='A'|'B'|'C') (quai_mobilier.py) ; quai.quai(..., lumiere='A'|'B'|'C') (quai_lumiere.py, élément 6) ; quai.camera_telephones() ; quai.camera_bancs() ; quai.camera_tableau()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
-import descente, murs, quai_mobilier, quai_fond
+import descente, murs, quai_mobilier, quai_fond, quai_lumiere
 from descente import Lot, XG, XD, XC, Plan
 
 # ── les mesures (la référence, à la vraie échelle) ──
@@ -739,7 +739,7 @@ def la_voie(var, L, g, coll, ZB):
     _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
     return M
 
-def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -855,6 +855,7 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=
     except Exception: pass
     sc['abri_gain_reel'] = GAIN; sc['abri_pied_reel'] = PIED                                      # (la lumière directe des lampes, ramenée à l'animé)
     sc['abri_ambiants'] = json.dumps([[Y_FIN - 3.0, [0.11, 0.14, 0.26]], [Y_FIN + 4.0, list(PENOMBRE)]])
+    if lumiere in quai_lumiere.LUMIERES: quai_lumiere.lumiere(lumiere, coll, g)                    # élément 6 : la brume et la lumière
     return g
 
 def _camera(nom, loc, cible=None, lacet=None, lens=20.0, decalage_y=0.0):

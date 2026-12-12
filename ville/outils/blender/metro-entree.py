@@ -16,7 +16,8 @@
 #          (par défaut, sauf quai=gris) ; sketchfab=non : sans les quatre modèles de Sketchfab du mobilier A (téléphones,
 #          distributeur, panneau « sol glissant », bancs) ;
 #          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille,quai_incendie ; retenu le
-#          12/12 : fond=B (par défaut, sauf quai=gris)]
+#          12/12 : fond=B (par défaut, sauf quai=gris) ; lumiere=A|B|C : la brume et la lumière (élément 6), sur toutes les vues
+#          du quai]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -376,7 +377,8 @@ if DESCENTE != 'gris':
         quai.quai(QUAI, col('quai'), plafond=ARGS.get('plafond', None if QUAI == 'gris' else 'A'), plaque=ARGS.get('plaque', 'C'),
                   voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
                   mobilier=ARGS.get('mobilier', None if QUAI == 'gris' else 'A'),   # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
-                  fond=ARGS.get('fond', None if QUAI == 'gris' else 'B'))   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
+                  fond=ARGS.get('fond', None if QUAI == 'gris' else 'B'),
+                  lumiere=ARGS.get('lumiere'))                     # lumiere=A|B|C : l'élément 6, la brume et la lumière (quai_lumiere.py)   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.
@@ -701,6 +703,8 @@ if 'descente_bas' in VUES:                                      # en bas, tourn�
 def sous_terre(oui):
     """Les vues du quai : sous terre, ni ciel ni soleil (EEVEE laisse le ciel filtrer à travers le plafond) ; seules ses lampes."""
     bg.inputs['Strength'].default_value = 0.0 if oui else 0.6; soleil.data.energy = 0.0 if oui else 5.0
+    b_ = bpy.data.objects.get('quai_brume')                       # la brume du quai (élément 6) : seulement sous terre
+    if b_: b_.hide_render = not oui
 
 if 'quai_reference' in VUES:                                     # le quai, par la caméra de la référence 16 (au-dessus de la voie)
     sc.camera = quai.camera_reference(); sous_terre(True)

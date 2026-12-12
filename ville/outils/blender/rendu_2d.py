@@ -16,7 +16,8 @@ AOVS = (('propre', 'COLOR'), ('ident', 'VALUE'), ('metal', 'VALUE'), ('pinceau',
         ('abri', 'VALUE'), ('reel', 'VALUE'))                # abri : l'intérieur (la descente du métro), éclairé par ses lampes ;
                                                              # reel : l'intérieur éclairé par de vraies lampes (le quai : ses ombres)
 PASSES = ('Image', 'DiffDir', 'DiffCol', 'GlossDir', 'GlossCol', 'Emit', 'Env', 'Shadow', 'AO', 'Normal', 'Position',
-          'Depth', 'Transp') + tuple(a for a, _ in AOVS)
+          'Depth', 'Transp', 'VolumeDir') + tuple(a for a, _ in AOVS)
+FACULTATIVES = ('abri', 'reel', 'VolumeDir')          # (les couches plus anciennes ne les ont pas)
 
 # ───────────────────────── 1. dans la scène ─────────────────────────
 def _bsdf(m): return next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
@@ -86,6 +87,7 @@ def preparer(sc):
               'use_pass_position', 'use_pass_z'):
         setattr(vl, p, True)
     vl.eevee.use_pass_transparent = True
+    vl.eevee.use_pass_volume_direct = True                      # la lumière de la brume (le quai, élément 6)
     for nom, t in AOVS:
         if nom not in vl.aovs: a = vl.aovs.add(); a.name = nom; a.type = t
     _indices(sc)
@@ -129,6 +131,7 @@ def couches(sc, dossier):
         fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'; fo.format.exr_codec = 'ZIP'
         fo.file_slots.clear()
         for p in PASSES:
+            if p not in rl.outputs: continue
             fo.file_slots.new(p); t.links.new(rl.outputs[p], fo.inputs[p])
     fo.base_path = dossier.rstrip('/') + '/'
     soleil = next(o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN')   # le style a besoin du soleil
@@ -142,7 +145,8 @@ def couches(sc, dossier):
                    # l'abri (la descente) : ses lampes (des segments lumineux) et où il commence
                    'lampes': json.loads(sc.get('lampes_abri', '[]')), 'abri_rampe': list(sc.get('abri_rampe', [0.0, 0.0])),
                    # la pénombre, par tronçons le long de y (le quai : plus sombre et plus froide que la descente)
-                   'ambiants': json.loads(sc.get('abri_ambiants', '[]')), 'gain_reel': sc.get('abri_gain_reel', 1.0), 'pied_reel': sc.get('abri_pied_reel', 0.08)}, f)
+                   'ambiants': json.loads(sc.get('abri_ambiants', '[]')), 'gain_reel': sc.get('abri_gain_reel', 1.0), 'pied_reel': sc.get('abri_pied_reel', 0.08),
+                   'brume': json.loads(sc.get('brume_anime', 'null'))}, f)          # la brume du quai (élément 6)
 
 # ───────────────────────── 2. les styles ─────────────────────────
 def lire(dossier, nom):
@@ -243,12 +247,16 @@ def kuwahara(img, r):
 # ── les couches d'une vue, et ce qu'on en tire ──
 class Vue:
     def __init__(self, D):
-        c = {p: lire(D, p) for p in PASSES if p not in ('abri', 'reel')}
+        c = {p: lire(D, p) for p in PASSES if p not in FACULTATIVES}
         sol = json.load(open(os.path.join(D, 'soleil.json')))
         try: self.abri = lire(D, 'abri')[..., 0]                                # (les couches d'avant le 09/12 n'en ont pas)
         except StopIteration: self.abri = None
         try: self.reel = lire(D, 'reel')[..., 0]                                # (les couches d'avant le 10/12 n'en ont pas)
         except StopIteration: self.reel = None
+        self.brume = sol.get('brume')
+        try: self.vol = lire(D, 'VolumeDir')[..., :3] if self.brume else None   # (la lumière de la brume)
+        except StopIteration: self.vol = None
+        self.cam_pos = np.array(sol['camera']['matrice'], np.float32)[:3, 3] if 'camera' in sol else None
         self.gain_reel = sol.get('gain_reel', 1.0); self.pied_reel = sol.get('pied_reel', 0.08)
         self.pos = c['Position'][..., :3]
         self.lampes = sol.get('lampes', []); self.abri_rampe = sol.get('abri_rampe', [0.0, 0.0])
@@ -393,6 +401,24 @@ def abri(v, a, c, sol, ambiant=(0.11, 0.14, 0.26), chaud=(1.0, 0.95, 0.86)):
     c = c.copy(); c[idx] = mel(c[idx], dedans, k[idx][..., None])
     return c
 
+def brume(v, c):
+    """La brume du quai (élément 6, quai_lumiere.py) : le lointain qui se perd dans un voile (selon la distance à la caméra), la
+    lumière que la brume reçoit des lampes (la passe VolumeDir d'EEVEE, avec ses ombres), posée en écran ; un vignetage."""
+    b = v.brume
+    if not b: return c
+    dist = np.linalg.norm(v.pos - v.cam_pos, axis=-1) if v.cam_pos is not None else v.Z
+    dist = np.where(v.fond, 200.0, dist)
+    T = np.exp(-dist / b['portee'])[..., None]
+    c = c * T + couleur(*b['voile']) * (1 - T)
+    if v.vol is not None:
+        L = 1 - np.exp(-np.maximum(v.vol, 0) * b['k_vol'])                      # (linéaire : la brume ne se voit qu'aux lampes ;
+        c = 1 - (1 - np.clip(c, 0, 1)) * (1 - np.clip(L, 0, 1))                  #  les abords des lampes ne brûlent pas)
+    if b.get('vignette'):
+        y, x = np.mgrid[0:v.h, 0:v.w].astype(np.float32)
+        r = ((x / v.w - 0.5) / 0.5) ** 2 * 0.65 + ((y / v.h - 0.5) / 0.5) ** 2 * 0.35
+        c = c * (1 - b['vignette'] * lisse(0.25, 1.1, r))[..., None]
+    return c
+
 def lueur(v, r, k):
     """Le halo des caissons lumineux et des écrans."""
     return flou(srgb(v.E * 0.5) * v.wE[..., None], r) * k
@@ -427,6 +453,7 @@ def style_1(v):
     c = fond_et_verre(v, c, fond, couleur(0.84, 0.93, 1.0), 0.45)
     t = v.trait(v.aretes(s_z=0.04, s_n=0.5, objets=False), (1, 1, 1))
     c = mel(c, c * couleur(0.55, 0.55, 0.72), t * 0.55)                         # un liseré plus sombre, de la couleur de l'objet
+    c = brume(v, c)                                                             # (le quai : sa brume, élément 6)
     g = couchant(v, 0.12)
     if v.reel is not None: g = g * (1 - flou(np.clip(v.reel, 0, 1), 8))[..., None]   # (sous terre, aux vraies lampes : pas de couchant)
     c += g
