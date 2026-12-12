@@ -114,6 +114,15 @@ def faces_B():
     # la plaque de repérage, au bas de la porte (70 × 18)
     out.append(face('reperage', 70, 18, 'position:relative;background:#F4F4F2;color:#1A1A1A',
         pos(0, 2, 70, 14, 'text-align:center;font-size:10px;font-weight:700;line-height:14px;letter-spacing:1px', 'FHR · H07-B2')))
+    # l'étiquette de l'extincteur de Sketchfab (« Fire Extinguisher », Loïc, CC BY ; 200 × 300) : elle remplace la sienne, qui
+    # portait le logo d'un fabricant réel et le numéro américain ; ici le 119 japonais, notre ligne
+    out.append(face('etiquette_extincteur', 200, 300, 'position:relative;background:#FBFBF8;color:#151515;border:3px solid #151515;box-sizing:border-box',
+        pos(0, 0, 194, 40, 'background:#C51F18;color:#fff;text-align:center;font-size:18px;font-weight:700;line-height:40px;white-space:nowrap', 'FIRE EXTINGUISHER') +
+        pos(0, 46, 194, 22, 'text-align:center;font-size:14px;font-weight:700;color:#C51F18', 'IN CASE OF FIRE CALL 119') +
+        pos(12, 74, 170, 30, 'border:2px solid #151515;box-sizing:border-box;text-align:center;font-size:15px;font-weight:700;line-height:26px', 'ABC POWDER · 6 kg') +
+        ''.join(pos(12 + 60 * k, 112, 50, 40, 'background:#151515;color:#fff;text-align:center;font-size:24px;font-weight:700;line-height:40px', c) for k, c in enumerate('ABC')) +
+        pos(12, 162, 176, 100, 'font-size:14px;line-height:1.75;font-weight:700', '1 PULL THE PIN<br>2 AIM AT THE BASE<br>3 SQUEEZE THE LEVER<br>4 SWEEP SIDE TO SIDE') +
+        pos(0, 270, 194, 20, 'text-align:center;font-size:10px;color:#666', 'HOTARU LINE · H07 · CHECKED 10/2026')))
     # le déclencheur manuel du tableau d'alarme (87 × 87), comme les boîtiers rouges britanniques (l'utilisateur a montré « UK Fire
     # Alarm Button », Sketchfab, CC BY-NC-ND : pas utilisable ; redessiné) : la fenêtre du haut et la maison en feu, la vitre à
     # briser blanche, sa bande grise, les flèches vers le point

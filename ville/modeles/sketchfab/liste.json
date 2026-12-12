@@ -289,5 +289,14 @@
   "lien": "https://sketchfab.com/3d-models/uk-fire-alarm-button-4d8b92481b2f400f855b81623ee4b6c7",
   "uid": "4d8b92481b2f400f855b81623ee4b6c7",
   "exclu": "licence non commerciale et sans modification (CC BY-NC-ND) : le déclencheur du tableau d'alarme B l'imite, redessiné (quai_fond.declencheur)"
+ },
+ {
+  "nom": "Fire Extinguisher",
+  "auteur": "loichuet1",
+  "licence": "CC Attribution",
+  "faces": 2792,
+  "lien": "https://sketchfab.com/3d-models/fire-extinguisher-5676b179b3b744c0aaae53a3dcea2300",
+  "uid": "5676b179b3b744c0aaae53a3dcea2300",
+  "dossier": "28-extincteur"
  }
 ]

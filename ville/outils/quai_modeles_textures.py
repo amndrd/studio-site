@@ -6,6 +6,10 @@
 #                            Namitel, la notice par la nôtre (ville/textures/quai_mobilier/A/plaque_tel.png, notice_tel.png).
 #   23-distributeur-quai     le bleu de son ancienne livrée, sur les rebords qui gardent leur texture, passé au rouge (sa façade,
 #                            ses côtés et ses touches reçoivent nos matières : quai_modeles.py).
+#   28-extincteur            (mur du fond B, 12/12) l'étiquette, qui portait le logo d'un fabricant réel et « call 911 », remplacée
+#                            par la nôtre (ville/textures/quai_fond/B/etiquette_extincteur.png) ; le bloc des caractéristiques à
+#                            gauche (des distributeurs, leurs adresses) repeint du rouge uni du corps. Ce modèle-là arrive en
+#                            Collada avec ses images à part (textures/) : on retouche l'image source, posée à l'endroit.
 # Les images sont lues dans le .glb (dans l'ordre du glTF : Image_N pour Blender) ; elles s'affichent retournées de haut en bas
 # sur les modèles, d'où nos plaques collées tête en bas. Les copies retouchées vont dans ville/modeles/sketchfab/<dossier>/retouche/
 # (hors du dépôt, comme les modèles).
@@ -105,5 +109,12 @@ def telephone():
             for c in ((212, 862, 345, 940), (222, 615, 420, 700)): im.paste((128, 128, 255), c)   # (plates)
         im.save(d / 'retouche' / f'Image_{k}.png')
 
+def extincteur():
+    d = MODELES / '28-extincteur'; (d / 'retouche').mkdir(exist_ok=True)
+    im = Image.open(d / 'textures' / 'extincteur_albedo.jpeg').convert('RGB')
+    im.paste((185, 27, 26), (0, 1000, 428, 2048))                                   # les caractéristiques, les distributeurs
+    im.paste(Image.open(RACINE / 'ville/textures/quai_fond/B/etiquette_extincteur.png').convert('RGB').resize((570, 854), Image.LANCZOS), (428, 1098))
+    im.save(d / 'retouche' / 'extincteur_albedo.png')
+
 if __name__ == '__main__':
-    distributeur(); panneau(); telephone(); print('retouches écrites')
+    distributeur(); panneau(); telephone(); extincteur(); print('retouches écrites')

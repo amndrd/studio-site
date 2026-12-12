@@ -9,7 +9,10 @@
 #                 plaque d'acier, sa gaine jusqu'à la corniche ; tags et autocollants effacés, notre plaque Namitel et notre notice.
 # Et, au mur du fond B (élément 5), choisi le 12/12 :
 #   signal_extincteur  « Extinguisher-Information-Sign » (VIS-All-3D) : la plaque carrée rouge de 40 cm, le pictogramme blanc
-#                 de l'extincteur (en géométrie, sans texture), au mur au-dessus du coffre de l'extincteur.
+#                 de l'extincteur (en géométrie, sans texture), au mur au-dessus de l'extincteur ;
+#   extincteur    « Fire Extinguisher » (Loïc) : son étiquette remplacée par la nôtre (quai_modeles_textures.py), accroché au
+#                 mur à droite de l'armoire du dévidoir. Ces deux-là, l'utilisateur les a téléchargés lui-même (un .blend, un
+#                 Collada) : convertit_modeles.py en fait les modele.glb.
 # Les textures retouchées viennent de ville/outils/quai_modeles_textures.py (dans <dossier>/retouche). Leurs matériaux importés
 # ont des images : le rendu animé les prendrait pour des faces imprimées ; la propriété « texte » = 0 les rend à la matière.
 # Chaque modèle se cale dans le repère de son meuble (quai_mobilier.Meuble) : au mur, x le long du mur, la face vers −y.
@@ -20,7 +23,7 @@ import quai_mobilier as qm
 
 MODELES = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modeles', 'sketchfab'))
 DOSSIERS = dict(distributeur='23-distributeur-quai', banc='24-banc-plastique', panneau='25-panneau-sol-glissant',
-                telephone='26-cabine-telephonique', signal_extincteur='27-panneau-extincteur')
+                telephone='26-cabine-telephonique', signal_extincteur='27-panneau-extincteur', extincteur='28-extincteur')
 
 def present(nom):
     return os.path.exists(os.path.join(MODELES, DOSSIERS[nom], 'modele.glb'))
@@ -156,3 +159,11 @@ def signal_extincteur(coll, parent, x, z0, larg=0.40):
     lo, hi = emprise(objs, parent); d = hi - lo
     s = larg / max(d.x, d.z); pivot.scale = (s, s, s)
     return caler(pivot, objs, parent, x=x, y_dos=-0.002, z=z0)
+
+# ── l'extincteur, au mur du fond B ──
+def extincteur(coll, parent, x, z0, haut=0.58, rz=0.0):
+    """Debout, tourné de rz, ramené à haut (un 6 kg), centré en x, son dos à 3 cm du mur (la place de l'étrier), le dessous à z0."""
+    pivot, objs = importer('extincteur', coll, parent, 'qf_extincteur_B')
+    pivot.rotation_euler = (0, 0, rz)
+    lo, hi = emprise(objs, parent); s = haut / (hi.z - lo.z); pivot.scale = (s, s, s)
+    return caler(pivot, objs, parent, x=x, y_dos=-0.030, z=z0)
