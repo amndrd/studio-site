@@ -161,9 +161,11 @@ def signal_extincteur(coll, parent, x, z0, larg=0.40):
     return caler(pivot, objs, parent, x=x, y_dos=-0.002, z=z0)
 
 # ── l'extincteur, au mur du fond B ──
-def extincteur(coll, parent, x, z0, haut=0.58, rz=0.0):
-    """Debout, tourné de rz, ramené à haut (un 6 kg), centré en x, son dos à 3 cm du mur (la place de l'étrier), le dessous à z0."""
+R_EXTINCTEUR = 0.00275 / 0.02                                 # le rayon du corps, rapporté à la hauteur (le corps a son axe à l'origine)
+def extincteur(coll, parent, x, y_axe, z0, haut=0.58, rz=math.radians(-30)):
+    """Debout, ramené à haut (un 6 kg), tourné de rz autour de l'axe de son corps (−30° : l'étiquette face au quai), cet axe en
+    (x, y_axe), le dessous à z0."""
     pivot, objs = importer('extincteur', coll, parent, 'qf_extincteur_B')
-    pivot.rotation_euler = (0, 0, rz)
-    lo, hi = emprise(objs, parent); s = haut / (hi.z - lo.z); pivot.scale = (s, s, s)
-    return caler(pivot, objs, parent, x=x, y_dos=-0.030, z=z0)
+    lo, hi = emprise(objs, parent); s = haut / (hi.z - lo.z)
+    pivot.scale = (s, s, s); pivot.rotation_euler = (0, 0, rz); pivot.location = (x, y_axe, 0.0)
+    return caler(pivot, objs, parent, z=z0)

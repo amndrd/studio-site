@@ -28,6 +28,8 @@
 # mur à gauche de l'armoire ; l'eau de l'armoire vient du mur de la station (par le fond, en bas à droite), monte, nourrit la
 # vanne par un té et le dévidoir par l'arrière, jusqu'à son axe (elle sortait de la paroi droite de l'armoire, de nulle part ;
 # le bras qui passait devant le dévidoir est retiré à la demande de l'utilisateur).
+# Enfin, à droite de l'armoire, l'extincteur de Sketchfab (« Fire Extinguisher », Loïc, CC BY ; notre étiquette) sur un étrier
+# d'acier (la plaque, la sangle derrière le corps), son panneau (« Extinguisher-Information-Sign ») au-dessus.
 # usage : import quai_fond ; quai_fond.fond('A', coll, g, L, M_mur, cf_mur, dessous)   (depuis quai.quai(..., fond='A'))
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
@@ -457,10 +459,19 @@ def incendie(var, coll, g):
         declencheur(m, -0.51, 1.40, -0.001)                               # au mur, entre le chambranle et l'armoire, à 1,40 m
         m.fin()
         for o in vitre.objets(coll, 'qf_incendie_B_vitre', parent=m.racine, biseau=0.0): o.visible_shadow = False   # (la lumière entre)
-        if quai_modeles.present('extincteur'):                            # l'extincteur de Sketchfab, au mur à droite de l'armoire
-            quai_modeles.extincteur(coll, m.racine, 0.62, 0.40)
-        if quai_modeles.present('signal_extincteur'):                     # son panneau, au-dessus
-            quai_modeles.signal_extincteur(coll, m.racine, 0.62, 1.20)
+        if quai_modeles.present('extincteur'):                            # l'extincteur de Sketchfab, au mur à droite de l'armoire,
+            xe, z0e, h = 0.64, 0.40, 0.58                                 # sur son étrier ; son panneau au-dessus
+            r = quai_modeles.R_EXTINCTEUR * h; ye = -0.030 - r
+            quai_modeles.extincteur(coll, m.racine, xe, ye, z0e, h)
+            et = qm.Meuble(coll, 'qf_etrier_B', (x, YE, Z)); fer = mt('etrier', (0.10, 0.10, 0.10), 0.5, 0.6)
+            et.G.boite(fer, xe - 0.030, xe + 0.030, -0.006, -0.001, z0e + 0.28, z0e + 0.50)          # la plaque au mur
+            zs = z0e + 0.36; R = r + 0.0035                                                           # la sangle, derrière le corps
+            arc = [Vector((xe + R * math.cos(math.radians(a)), ye + R * math.sin(math.radians(a)), zs)) for a in range(35, 150, 10)]
+            for A, B in zip(arc, arc[1:]): et.P.barre(fer, A, B, 0.025, 0.003, ((A + B) / 2 - Vector((xe, ye, zs))).normalized())
+            et.G.boite(fer, xe - 0.012, xe + 0.012, ye + R + 0.0015, -0.006, zs - 0.0125, zs + 0.0125)   # le bras
+            et.fin()
+        if quai_modeles.present('signal_extincteur'):
+            quai_modeles.signal_extincteur(coll, m.racine, 0.64, 1.20)
     else:                                                                 # le dévidoir dans son armoire, le déclencheur, la sonnerie
         x = xs1 + 0.62
         m = qm.Meuble(coll, 'qf_incendie_C', (x, YE, Z)); G, P, F = m.G, m.P, m.F
