@@ -18,6 +18,7 @@
 # RETENU le 11/12 : le mobilier A, comme la référence (« je choisis A comme la référence ») ; B et C restent dans le kit.
 # Le 11/12 au soir, à la demande : en A, les téléphones, le distributeur, le panneau « sol glissant » et les bancs sont remplacés
 # par quatre modèles de Sketchfab, adaptés (quai_modeles.py) ; les meubles modélisés ici restent, si les modèles manquent.
+# Le 12/12, le quai raccourci à 33,4 m : trois bancs de plus le long du mur, entre le pied de l'escalier et les téléphones.
 # usage : import quai_mobilier ; quai_mobilier.mobilier('A', coll, g, dessous, yr)
 import bpy, bmesh, math, os, sys
 from mathutils import Vector
@@ -501,6 +502,11 @@ def mobilier(var, coll, g, dessous, yr):
     affichage(var, coll, g, yr + 6.53)
     station(var, coll, g, dessous, (XG + XP) / 2, yr + 7.5)
     places = ((yr + 8.25, 2.90), (yr + 12.7, 2.40))
+    # 12/12, à la demande (« c'est assez vide jusqu'aux téléphones », le quai raccourci à 33,4 m) : des bancs aussi entre le
+    # pied de l'escalier et les téléphones, au pas des deux autres (4,5 m), le premier à 4,5 m de l'escalier
+    y = g['Y_FIN'] + 4.5; avant = []
+    while y < ys_tel[0] - 4.0: avant.append((y, 2.40)); y += 4.5
+    places = tuple(avant) + places
     if sk('banc'):
         for k, (y, _) in enumerate(places): qs.banc(coll, g, y, k)
     else: bancs(var, coll, g, places)
