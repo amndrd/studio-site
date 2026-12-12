@@ -5,7 +5,7 @@
 #      l'extincteur ;
 #   B  Tokyo : le panneau à diodes du pictogramme (l'homme qui court vers la porte), l'avis plastifié des travaux, la plaque
 #      blanche et rouge « FIRE HOSE REEL » du dévidoir, derrière la vitre de son armoire (12/12 : l'armoire imite le modèle « Fire Hose Cabinet » que
-#      l'utilisateur a montré ; nos dessins), son étiquette de contrôle, sa plaque de repérage, le coffre de l'extincteur ;
+#      l'utilisateur a montré ; nos dessins), son étiquette de contrôle, sa plaque de repérage, le déclencheur d'alarme ;
 #   C  Hong Kong : le bandeau de la sortie (le carré vert 出 EXIT, la lettre C, la destination), l'avis du chevalet, la plaque du
 #      dévidoir, le déclencheur manuel, l'étiquette de l'extincteur.
 # Écrit ville/textures/quai_fond/<A|B|C>/*.png (avec faces.html), par ville/outils/faces.mjs.
@@ -127,11 +127,6 @@ def faces_B():
         pos(13.5, 33.5, 60, 40, 'background:#F4F4F2', pos(0, 0, 60, 9.5, 'background:#B7BABE') +
             pos(4, 20.5, 15, 9, '', fleche_noire('droite')) + pos(25, 20, 10, 10, 'background:#111;border-radius:50%') +
             pos(41, 20.5, 15, 9, '', fleche_noire('gauche')))))
-    # le coffre de l'extincteur (250 × 560) : FIRE EXTINGUISHER, la fenêtre (laissée sombre)
-    out.append(face('boite_extincteur', 250, 560, 'position:relative;background:#C51F18;color:#fff',
-        pos(20, 24, 210, 120, 'text-align:center;font-size:40px;font-weight:700;line-height:1.1', 'FIRE<br>EXTIN-<br>GUISHER') +
-        pos(45, 190, 160, 230, 'background:#2A0B09;border:5px solid #E9E6E0;box-sizing:border-box;border-radius:6px') +
-        pos(20, 470, 210, 60, 'text-align:center;font-size:22px;line-height:1.3', 'LIFT THE LID<br>TAKE OUT')))
     return out
 
 def faces_C():

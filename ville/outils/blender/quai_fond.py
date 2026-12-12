@@ -9,8 +9,8 @@
 #      son étrier, sa plaque ; l'avis émaillé accroché à la grille ;
 #   B  Tokyo : une grille roulante à tubes d'inox (des tubes en travers, des maillons en quinconce, deux coulisses, la lame
 #      basse et ses serrures) ; derrière, un large escalier droit qui monte en s'éloignant, sa main courante au milieu, les
-#      dalles d'éveil jaunes ; le panneau à diodes de la sortie suspendu ; le robinet d'incendie armé sous le tableau
-#      d'alarme (la lampe rouge, la sonnerie, le bouton), le coffre de l'extincteur ; l'avis plastifié des travaux ;
+#      dalles d'éveil jaunes ; le panneau à diodes de la sortie suspendu ; l'armoire du dévidoir, le déclencheur d'alarme à
+#      sa gauche (voir plus bas) ; l'avis plastifié des travaux ;
 #   C  Hong Kong : une grille pliante de lames d'inox poli tournées de biais (deux vantaux, des biellettes en zigzag) ;
 #      derrière, l'escalier monte vers la gauche ; au-dessus de la baie, le bandeau de la sortie (le carré vert 出 EXIT, la
 #      lettre C, la destination) ; le dévidoir d'incendie dans son armoire rouge, le déclencheur, la sonnerie, un extincteur ;
@@ -24,6 +24,9 @@
 # laiton qui pend, le bras, la plaque FIRE HOSE REEL vissée devant le moyeu, la vanne de laiton à volant rouge en bas ; et le
 # panneau de l'extincteur de Sketchfab (« Extinguisher-Information-Sign », VIS-All-3D, CC BY) au mur, s'il est téléchargé ; le
 # bouton du tableau d'alarme devient un déclencheur manuel à la britannique (« UK Fire Alarm Button », CC BY-NC-ND, redessiné).
+# Puis, à la demande de l'utilisateur : le tableau d'alarme et le coffre de l'extincteur s'en vont, le déclencheur reste seul au
+# mur à gauche de l'armoire ; l'eau de l'armoire vient du mur de la station (par le fond, en bas à droite), monte, nourrit la
+# vanne par un té et le dévidoir par le bras (elle sortait de la paroi droite de l'armoire, de nulle part).
 # usage : import quai_fond ; quai_fond.fond('A', coll, g, L, M_mur, cf_mur, dessous)   (depuis quai.quai(..., fond='A'))
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
@@ -445,24 +448,16 @@ def incendie(var, coll, g):
         G.boite(plaque, -0.15, 0.15, -0.004, -0.001, 1.30, 1.45)
         F.avant(plaque, -0.15, 0.15, 1.30, 1.45, -0.0042)
         m.fin()
-    elif var == 'B':                                                      # le robinet d'incendie armé, le tableau d'alarme
-        x = xs1 + 0.62
+    elif var == 'B':                                                      # l'armoire du dévidoir, le déclencheur à sa gauche
+        x = xs1 + 0.70
         m = qm.Meuble(coll, 'qf_incendie_B', (x, YE, Z)); G, P, F = m.G, m.P, m.F
         rouge = mt('B_rouge', (0.60, 0.05, 0.035), 0.4, sale=((0.32, 0.05, 0.04), 0.2))
-        vitre = armoire_devidoir(coll, m, rouge)                                                                   # l'armoire du dévidoir
-        dz = 0.06                                                                                                  # le tableau, 8 cm au-dessus
-        G.boite(rouge, -0.25, 0.25, -0.08, -0.001, 1.33 + dz, 1.55 + dz)
-        lampe_r = mt('B_lampe', (1.0, 0.08, 0.04), 0.3, emit=6.0)
-        G.tour(lampe_r, (-0.13, -0.08, 1.44 + dz), (0, -1, 0), [(0.0, 0.0), (0.045, 0.0), (0.045, 0.012), (0.03, 0.035), (0.0, 0.045)], n=32)
-        G.tour(mt('B_sonnerie', (0.55, 0.05, 0.04), 0.35, 0.2), (0.02, -0.08, 1.44 + dz), (0, -1, 0),
-               [(0.0, 0.0), (0.060, 0.0), (0.060, 0.010), (0.045, 0.030), (0.0, 0.036)], n=32)
-        declencheur(m, 0.16, 1.44 + dz, -0.0801)                                                                    # le déclencheur
-        # le coffre de l'extincteur, posé au sol à côté
-        G.boite(rouge, 0.48, 0.73, -0.23, -0.03, 0.0, 0.56); G.boite(rouge, 0.47, 0.74, -0.24, -0.02, 0.56, 0.58)
-        F.avant(imp('B', 'boite_extincteur', (0.60, 0.05, 0.035), 0.4), 0.48, 0.73, 0.0, 0.56, -0.2305)
+        vitre = armoire_devidoir(coll, m, rouge)
+        declencheur(m, -0.51, 1.40, -0.001)                               # au mur, entre le chambranle et l'armoire, à 1,40 m
         m.fin()
         for o in vitre.objets(coll, 'qf_incendie_B_vitre', parent=m.racine, biseau=0.0): o.visible_shadow = False   # (la lumière entre)
-        if quai_modeles.present('signal_extincteur'):                     # le panneau de Sketchfab, au-dessus du coffre de l'extincteur
+        if quai_modeles.present('signal_extincteur'):                     # le panneau de Sketchfab (sa place reste à décider : le coffre
+                                                                          # de l'extincteur, dessous, est parti)
             quai_modeles.signal_extincteur(coll, m.racine, 0.605, 1.38)
     else:                                                                 # le dévidoir dans son armoire, le déclencheur, la sonnerie
         x = xs1 + 0.62
@@ -581,10 +576,6 @@ def armoire_devidoir(coll, m, rouge):
         G.barre(rouge, Vector((xr, -0.197, zr)) + d * 0.05, Vector((xr, -0.197, zr)) + d * 0.222, 0.024, 0.006, (0, -1, 0))
     G.tour(rouge, (xr, -0.194, zr), (0, -1, 0), [(0.0, 0.0), (0.05, 0.0), (0.05, 0.012), (0.035, 0.018), (0.035, 0.030), (0.0, 0.030)], n=32)
     P.tour(inox, (xr, -0.224, zr), (0, -1, 0), [(0.0, 0.0), (0.018, 0.0), (0.018, 0.012), (0.0, 0.012)], n=6)
-    # le bras qui guide le tuyau, depuis la paroi droite, et son collier
-    G.boite(rouge, W - e - 0.021, W - e - 0.001, -0.245, -0.195, 0.77, 0.84)
-    G.boite(rouge, 0.105, W - e - 0.021, -0.2305, -0.2055, 0.7925, 0.8175)
-    G.boite(rouge, 0.075, 0.105, -0.2385, -0.2055, 0.775, 0.845)
     # le bout du tuyau : il quitte la dernière spire en haut à gauche, contourne la joue, descend jusqu'à la lance qui pend
     def sur(a, R, y): return (xr + R * math.cos(math.radians(a)), y, zr + R * math.sin(math.radians(a)))
     m.tube(tuyau, [sur(120, 0.2025, -0.1265), sur(135, 0.235, -0.130), sur(150, 0.265, -0.140), (-0.245, -0.150, 0.97),
@@ -593,12 +584,30 @@ def armoire_devidoir(coll, m, rouge):
                                                           (0.009, 0.120), (0.007, 0.140), (0.0, 0.140)], n=24)
     P.anneau(rouge, (-0.262, -0.150, 0.0), (0, 0, 1), 0.0135, 0.0165, 0.790, 0.810, n=20)            # le crochet de la lance
     P.boite(rouge, -W + e + 0.001, -0.2785, -0.155, -0.145, 0.792, 0.808)
-    # la vanne d'arrêt, en bas : le tuyau rouge sort de la paroi droite (sa bague bleue), le raccord, le corps de laiton, la
-    # sortie vers l'avant et son bouchon, la tige, le volant rouge
-    zv, yv = 0.44, -0.110
-    G.cyl(rouge, (W - e - 0.001, yv, zv), (0.075, yv, zv), 0.024, 24)
-    G.anneau(interieur, (0.0, yv, zv), (1, 0, 0), 0.024, 0.036, W - e - 0.016, W - e - 0.001, n=24)
-    P.anneau(mt('B_bleu', (0.11, 0.30, 0.62), 0.4), (0.0, yv, zv), (1, 0, 0), 0.024, 0.0252, 0.24, 0.28, n=24)
+    # l'eau : elle sort du mur de la station par le fond de l'armoire (sa rosace), en bas à droite, et monte le long de la paroi
+    # droite ; un té envoie une branche à la vanne d'incendie, en bas ; en haut, la colonne vient vers l'avant par une rotule
+    # de laiton, et le bras amène l'eau sous le moyeu du dévidoir (le dévidoir tourne autour de cette arrivée)
+    def boule(c, r_): G.tour(rouge, c, (0, 0, 1), [(r_ * math.sin(math.pi * k / 12), -r_ * math.cos(math.pi * k / 12)) for k in range(13)], n=24)
+    xp, yp, zb, zh, ya, rp, zv = 0.32, -0.110, 0.30, 0.805, -0.222, 0.020, 0.44
+    G.anneau(rouge, (xp, 0.0, zb), (0, -1, 0), rp, 0.036, 0.0135, 0.020, n=24)                      # la rosace, sur le fond
+    G.cyl(rouge, (xp, -0.0135, zb), (xp, yp, zb), rp, 24)
+    G.cyl(rouge, (xp, yp, zb), (xp, yp, zh), rp, 24)                                                  # la colonne
+    boule((xp, yp, zb), rp); boule((xp, yp, zh), rp)                                                  # les coudes
+    P.anneau(rouge, (xp, 0.0, zb), (0, -1, 0), rp, rp + 0.005, 0.070, 0.090, n=24)                    # leurs manchons
+    P.anneau(rouge, (xp, yp, 0.0), (0, 0, 1), rp, rp + 0.005, zb + 0.020, zb + 0.040, n=24)
+    P.anneau(rouge, (xp, yp, 0.0), (0, 0, 1), rp, rp + 0.007, zv - 0.030, zv + 0.030, n=24)            # le té
+    P.anneau(rouge, (xp, yp, 0.0), (0, 0, 1), rp, rp + 0.005, zh - 0.040, zh - 0.020, n=24)
+    G.cyl(rouge, (xp, yp, zh), (xp, ya, zh), 0.016, 20)                                               # vers l'avant
+    P.tour(laiton, (xp, yp - 0.035, zh), (0, -1, 0), [(0.0, 0.0), (0.024, 0.0), (0.026, 0.006), (0.026, 0.040), (0.024, 0.046), (0.0, 0.046)], n=24)
+    boule((xp, ya, zh), 0.016)
+    G.cyl(rouge, (xp, ya, zh), (xr, ya, zh), 0.016, 20)                                               # le bras
+    boule((xr, ya, zh), 0.016)
+    G.cyl(rouge, (xr, ya, zh), (xr, ya, 0.845), 0.016, 20)                                            # sous le moyeu
+    # la vanne d'incendie, en bas, sur la branche du té (sa bague bleue) : le raccord, le corps de laiton, la sortie vers
+    # l'avant et son bouchon (pour les pompiers), la tige, le volant rouge
+    yv = yp
+    G.cyl(rouge, (xp, yv, zv), (0.075, yv, zv), rp, 24)
+    P.anneau(mt('B_bleu', (0.11, 0.30, 0.62), 0.4), (0.0, yv, zv), (1, 0, 0), rp, rp + 0.0012, 0.20, 0.24, n=24)
     P.tour(laiton, (0.075, yv, zv), (-1, 0, 0), [(0.0, 0.0), (0.034, 0.0), (0.034, 0.030), (0.0, 0.030)], n=6)
     P.tour(laiton, (0.045, yv, zv), (-1, 0, 0), [(0.0, 0.0), (0.030, 0.0), (0.040, 0.020), (0.042, 0.050), (0.036, 0.080),
                                                  (0.026, 0.090), (0.026, 0.120), (0.020, 0.125), (0.0, 0.125)], n=28)
@@ -621,7 +630,7 @@ def armoire_devidoir(coll, m, rouge):
     return vitre
 
 def declencheur(m, cx, cz, y0):
-    """Le déclencheur manuel du tableau d'alarme, comme les boîtiers rouges britanniques (« UK Fire Alarm Button », Sketchfab,
+    """Le déclencheur manuel d'alarme, comme les boîtiers rouges britanniques (« UK Fire Alarm Button », Sketchfab,
     CC BY-NC-ND : pas utilisable, redessiné le 12/12) : 8,7 cm de côté, 6 cm d'épaisseur, posé sur la face y0 (vers −y) ; le
     boîtier, le capot et sa face imprimée (la fenêtre, la maison en feu, la vitre à briser), ses montants entaillés, la lèvre du bas."""
     P, F = m.P, m.F; a = 0.0435
