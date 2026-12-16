@@ -744,7 +744,8 @@ def la_voie(var, L, g, coll, ZB):
     _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
     return M
 
-def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None, rame=None, rame_nez=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None, rame=None, rame_nez=None,
+         rame_interieur=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -862,7 +863,7 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=
     sc['abri_ambiants'] = json.dumps([[Y_FIN - 3.0, [0.11, 0.14, 0.26]], [Y_FIN + 4.0, list(PENOMBRE)]])
     if lumiere in quai_lumiere.LUMIERES: quai_lumiere.lumiere(lumiere, coll, g)                    # élément 6 : la brume et la lumière
     if rame in quai_rame.RAMES:                                                                     # élément 7 : la rame
-        quai_rame.rame(rame, coll, g, quai_rame.ARRET if rame_nez is None else rame_nez)
+        quai_rame.rame(rame, coll, g, quai_rame.ARRET if rame_nez is None else rame_nez, interieur=rame_interieur)
     return g
 
 def _camera(nom, loc, cible=None, lacet=None, lens=20.0, decalage_y=0.0):
@@ -953,6 +954,12 @@ def camera_rame_dedans():
     g = geometrie(); y0 = g['Y_FIN'] + quai_rame.ARRET
     return _camera('cam_quai_rame_dedans', (g['XT'] + 0.25, y0 + 12.6, g['Z'] + 1.58), cible=(g['XT'] - 0.35, y0 + 3.0, g['Z'] + 1.20),
                    lens=16.0)
+
+def camera_rame_portes():
+    """Élément 7 : dans la voiture de tête, face à la porte du milieu côté quai (le cadrage de l'image donnée par l'utilisateur) :
+    la porte, les banquettes de part et d'autre, le quai par ses vitres."""
+    g = geometrie(); y = g['Y_FIN'] + quai_rame.ARRET + 7.705
+    return _camera('cam_quai_rame_portes', (g['XT'] + 1.0, y, g['Z'] + 1.30), cible=(g['XT'] - 1.6, y, g['Z'] + 1.12), lens=22.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""

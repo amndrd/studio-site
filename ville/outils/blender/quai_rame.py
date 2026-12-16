@@ -19,9 +19,18 @@
 #      coussins verts, les places prioritaires bleues, la cloison grise, un plancher beige ;
 #   C  Hong Kong : l'inox, une bande rouge bordée de blanc, les portes peintes du vert de la ligne ; dedans les sièges d'inox,
 #      les places rouges, la cloison verte, le plancher sombre bordé de jaune.
+# Les intérieurs (interieur=, 16/12, d'après l'image d'un métro ancien donnée par l'utilisateur), à la place de celui de la
+# livrée : la voussure des affiches à part, les portes et la cloison en inox brossé, la lumière chaude, les cadres des murs
+# garnis d'affiches ; A, D, E, F patinés (la crasse, un morpion gravé, un tag, des autocollants) :
+#   A  comme l'image : les murs ocre moutarde, la voussure kaki, les banquettes bordeaux ;
+#   B  Tokyo : la même palette, neuve, les coques crème, les coussins rouges, les places moutarde ;
+#   C  Hong Kong : la voussure et les coques d'inox, les coussins rouges, le plancher bordé de jaune ;
+#   D  la ligne : les murs vert jade, les banquettes moutarde, les affiches de la ligne Hotaru ;
+#   E  la nuit : les murs bleu pétrole, les banquettes orange brûlé, la lumière ambrée et basse, les affiches de la nuit ;
+#   F  le studio : les murs en stratifié noyer, les banquettes vert mousse, une affiche par projet du studio.
 # Le repère d'une voiture : x en travers (0 au milieu), y le long (0 au nez), z au-dessus du quai. La rame va vers −y (vers
 # l'escalier) : la voiture de tête a son nez vers −y, la seconde est retournée.
-# usage : import quai_rame ; quai_rame.rame('A'|'B'|'C', coll, g, nez=1.6) ; quai_rame.placer(nez)
+# usage : import quai_rame ; quai_rame.rame('A'|'B'|'C', coll, g, nez=ARRET, interieur=None|'A'…'F') ; quai_rame.placer(nez)
 import bpy, bmesh, math, os, json
 from mathutils import Vector, Matrix
 import climatiseurs as cl, armoire as ar
@@ -95,8 +104,73 @@ PLAQUES = {'t_pub1': 'pub1', 't_pub2': 'pub2', 't_pub3': 'pub3', 't_pub4': 'pub4
            't_secours': 'secours', 't_extincteur': 'extincteur', 't_doigts': 'doigts', 't_appui': 'appui', 't_prioritaire': 'prioritaire',
            't_places': 'places', 't_sos': 'sos', 't_fauteuil': 'fauteuil', 't_clim': ('clim', 1.2), 't_attention': 'attention'}
 
-def mats(var):
-    """Les matières de chaque classe (prepare_coreen.CLASSES), et celles de nos pièces, pour une livrée."""
+# les intérieurs d'après l'image donnée par l'utilisateur le 16/12 (une voiture ancienne : les murs ocre moutarde, la voussure
+# kaki des affiches, les banquettes rouges, les portes d'inox brossé, une lumière chaude) ; chaque surface : (couleur, rugosité,
+# métal, crasse)
+BROSSE = (0.55, 0.54, 0.52)
+INTERIEURS = {
+    'A': dict(  # comme l'image : patinée, la lumière chaude, l'usure (un morpion gravé, un tag, des autocollants)
+        mur=((0.55, 0.27, 0.045), 0.55, 0.0, ((0.22, 0.11, 0.03), 0.35)), voussure=((0.40, 0.34, 0.21), 0.55, 0.0, ((0.22, 0.18, 0.11), 0.3)),
+        plafond=((0.60, 0.58, 0.52), 0.6, 0.0, None), cloison=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.4)),
+        porte_int=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.45)), coque=((0.085, 0.010, 0.008), 0.5, 0.0, None),
+        coussin=((0.13, 0.012, 0.010), 0.7, 0.0, ((0.06, 0.008, 0.006), 0.3)), prioritaire=((0.22, 0.05, 0.012), 0.7, 0.0, None),
+        sol=((0.055, 0.048, 0.042), 0.75, 0.0, ((0.03, 0.025, 0.02), 0.4)), sol_bord=((0.11, 0.09, 0.07), 0.75, 0.0, None),
+        poignee=((0.03, 0.025, 0.022), 0.5, 0.0, None), lumiere=(1.0, 0.84, 0.64), force=0.65, usure=True),
+    'B': dict(  # Tokyo : la même palette, neuve et nette ; les murs moutarde pâle, les banquettes de moquette rouge
+        mur=((0.62, 0.47, 0.24), 0.5, 0.0, None), voussure=((0.66, 0.62, 0.52), 0.5, 0.0, None), plafond=((0.80, 0.79, 0.76), 0.55, 0.0, None),
+        cloison=((0.56, 0.48, 0.34), 0.45, 0.0, None), porte_int=(BROSSE, 0.28, 0.85, None), coque=((0.56, 0.50, 0.42), 0.45, 0.0, None),
+        coussin=((0.16, 0.016, 0.012), 0.9, 0.0, None), prioritaire=((0.42, 0.20, 0.025), 0.9, 0.0, None),
+        sol=((0.28, 0.24, 0.19), 0.7, 0.0, None), sol_bord=((0.16, 0.13, 0.10), 0.7, 0.0, None),
+        poignee=((0.75, 0.70, 0.60), 0.45, 0.0, None), lumiere=(1.0, 0.93, 0.84), force=0.85, usure=False),
+    'C': dict(  # Hong Kong : plus de métal, la voussure et les coques d'inox, les coussins rouges, le plancher bordé de jaune
+        mur=((0.66, 0.42, 0.10), 0.5, 0.0, ((0.30, 0.20, 0.07), 0.2)), voussure=(BROSSE, 0.32, 0.85, None),
+        plafond=((0.78, 0.78, 0.77), 0.55, 0.0, None), cloison=(BROSSE, 0.32, 0.85, None), porte_int=(BROSSE, 0.32, 0.85, None),
+        coque=(INOX, 0.25, 0.9, None), coussin=((0.15, 0.015, 0.012), 0.8, 0.0, None), prioritaire=((0.22, 0.05, 0.012), 0.8, 0.0, None),
+        sol=((0.10, 0.10, 0.105), 0.7, 0.0, ((0.05, 0.05, 0.05), 0.3)), sol_bord=((0.55, 0.42, 0.06), 0.6, 0.0, None),
+        poignee=((0.15, 0.015, 0.012), 0.45, 0.0, None), lumiere=(1.0, 0.95, 0.88), force=0.9, usure=False),
+    # d'autres thèmes, dans le style de A (patinés, la lumière chaude, l'usure), d'autres couleurs et d'autres affiches
+    'D': dict(  # la ligne Hotaru : les murs vert jade, les banquettes moutarde, les affiches de la ligne
+        mur=((0.13, 0.26, 0.17), 0.55, 0.0, ((0.06, 0.11, 0.07), 0.35)), voussure=((0.55, 0.50, 0.38), 0.55, 0.0, ((0.28, 0.24, 0.16), 0.3)),
+        plafond=((0.62, 0.60, 0.53), 0.6, 0.0, None), cloison=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.4)),
+        porte_int=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.45)), coque=((0.22, 0.12, 0.012), 0.5, 0.0, None),
+        coussin=((0.38, 0.21, 0.02), 0.75, 0.0, ((0.16, 0.09, 0.01), 0.3)), prioritaire=((0.20, 0.03, 0.012), 0.75, 0.0, None),
+        sol=((0.05, 0.06, 0.05), 0.75, 0.0, ((0.025, 0.03, 0.025), 0.4)), sol_bord=((0.10, 0.11, 0.09), 0.75, 0.0, None),
+        poignee=((0.03, 0.025, 0.022), 0.5, 0.0, None), lumiere=(1.0, 0.90, 0.75), force=0.7, usure=True,
+        affiches=('d_carte', 'affiche5', 'pub3', 'd_ecart', 'pub2', 'pub1'), pubs=('d_carte', 'pub3', 'affiche5', 'pub2')),
+    'E': dict(  # la nuit : les murs bleu pétrole, les banquettes orange brûlé, la lumière ambrée et basse, la ville la nuit
+        mur=((0.025, 0.085, 0.10), 0.5, 0.0, ((0.012, 0.04, 0.05), 0.35)), voussure=((0.30, 0.28, 0.22), 0.55, 0.0, ((0.15, 0.14, 0.11), 0.3)),
+        plafond=((0.50, 0.48, 0.43), 0.6, 0.0, None), cloison=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.4)),
+        porte_int=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.45)), coque=((0.18, 0.04, 0.008), 0.5, 0.0, None),
+        coussin=((0.32, 0.075, 0.012), 0.75, 0.0, ((0.14, 0.035, 0.008), 0.3)), prioritaire=((0.40, 0.23, 0.025), 0.75, 0.0, None),
+        sol=((0.03, 0.03, 0.035), 0.75, 0.0, ((0.015, 0.015, 0.018), 0.4)), sol_bord=((0.08, 0.07, 0.06), 0.75, 0.0, None),
+        poignee=((0.03, 0.025, 0.022), 0.5, 0.0, None), lumiere=(1.0, 0.78, 0.55), force=0.5, usure=True,
+        affiches=('affiche6', 'e_jazz', 'pub1', 'e_radio', 'e_dernier', 'pub2'), pubs=('e_radio', 'affiche6', 'e_jazz', 'pub1')),
+    'F': dict(  # le studio : les murs en stratifié façon noyer, les banquettes vert mousse, une affiche par projet du studio
+        mur=('bois', (0.20, 0.095, 0.04), (0.09, 0.035, 0.014)), voussure=((0.58, 0.53, 0.42), 0.55, 0.0, ((0.30, 0.26, 0.18), 0.3)),
+        plafond=((0.62, 0.60, 0.54), 0.6, 0.0, None), cloison=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.4)),
+        porte_int=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.45)), coque=((0.05, 0.06, 0.018), 0.5, 0.0, None),
+        coussin=((0.08, 0.10, 0.025), 0.75, 0.0, ((0.04, 0.05, 0.012), 0.3)), prioritaire=((0.40, 0.23, 0.025), 0.75, 0.0, None),
+        sol=((0.06, 0.05, 0.045), 0.75, 0.0, ((0.03, 0.025, 0.02), 0.4)), sol_bord=((0.12, 0.10, 0.08), 0.75, 0.0, None),
+        poignee=((0.03, 0.025, 0.022), 0.5, 0.0, None), lumiere=(1.0, 0.86, 0.68), force=0.65, usure=True,
+        affiches=('f_restaurant', 'f_fauxvegas', 'f_fitness', 'f_speakloop', 'f_myflix', 'f_homeservice'), pubs=('pub3', 'f_restaurant', 'f_myflix', 'f_speakloop')),
+}
+
+def bois(nom, clair, fonce):
+    """Un stratifié façon bois : des veines étirées le long de la voiture (y), entre deux tons, un peu de brillant."""
+    if nom in bpy.data.materials: return bpy.data.materials[nom]
+    m = bpy.data.materials.new(nom); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Roughness'].default_value = 0.38
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (40.0, 1.2, 40.0)
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.5; nz.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+    cr = nt.nodes.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = 0.35; cr.color_ramp.elements[1].position = 0.65
+    cr.color_ramp.elements[0].color = (*fonce, 1); cr.color_ramp.elements[1].color = (*clair, 1)
+    nt.links.new(nz.outputs['Fac'], cr.inputs['Fac']); nt.links.new(cr.outputs['Color'], b.inputs['Base Color'])
+    return m
+
+def mats(var, interieur=None):
+    """Les matières de chaque classe (prepare_coreen.CLASSES), et celles de nos pièces, pour une livrée (dehors) et un intérieur
+    (INTERIEURS, d'après l'image de l'utilisateur ; sans, l'intérieur d'origine de la livrée)."""
     sale = ((0.30, 0.30, 0.29), 0.20)
     noir = (0.018, 0.018, 0.02); blanc = (0.88, 0.89, 0.88)
     if var == 'A':
@@ -142,6 +216,7 @@ def mats(var):
              plastique=mt('plastique', (0.62, 0.62, 0.61), 0.45), plastique_sombre=mt('plastique_sombre', (0.07, 0.07, 0.075), 0.5),
              noir=mt('noir', noir, 0.6), rouge=mt('rouge', (0.55, 0.02, 0.02), 0.4),
              rampe=mt('rampe', FROID, 0.3, emit=9.0), diode=mt('diode', (0.10, 1.0, 0.35), 0.3, emit=2.0),
+             voussure=mt(f'{var}_plafond', I['plafond'], 0.55),
              grille=mt('grille', (0.16, 0.16, 0.17), 0.5, metal=0.6), tole=mt('tole', (0.36, 0.36, 0.37), 0.4, metal=0.8),
              extincteur=mt('extincteur', (0.55, 0.02, 0.02), 0.3), etiquette=mt('etiquette', (0.85, 0.85, 0.82), 0.6),
              vitre=verre('vitre', (0.03, 0.04, 0.04), 0.16), vitre_int=verre('vitre_int', (0.05, 0.07, 0.07), 0.10),
@@ -160,9 +235,19 @@ def mats(var):
              coffre=mt('coffre', (0.07, 0.07, 0.075), 0.7, sale=((0.12, 0.10, 0.08), 0.5)),
              dessous=mt('dessous', (0.05, 0.05, 0.05), 0.8, sale=((0.10, 0.08, 0.06), 0.5)),
              soufflet=mt('soufflet', (0.035, 0.035, 0.035), 0.8), bois=mt('frotteur', (0.20, 0.14, 0.08), 0.8))
+    M['lumiere'] = FROID; M['usure'] = False; M['force'] = 1.0
+    if interieur in INTERIEURS:                                                  # l'intérieur, à la place de celui de la livrée
+        J = INTERIEURS[interieur]
+        for k in ('mur', 'voussure', 'plafond', 'cloison', 'porte_int', 'coque', 'coussin', 'prioritaire', 'sol', 'sol_bord', 'poignee'):
+            if J[k][0] == 'bois': M[k] = bois(f'rame_i{interieur}_{k}', J[k][1], J[k][2]); continue
+            c, r, me, sl = J[k]; M[k] = mt(f'i{interieur}_{k}', c, r, metal=me, sale=sl)
+        M['rampe'] = mt(f'i{interieur}_rampe', J['lumiere'], 0.3, emit=9.0); M['lumiere'] = J['lumiere']; M['usure'] = J['usure']; M['force'] = J['force']
+        M['affiches'] = J.get('affiches', AFFICHES); M['pubs'] = J.get('pubs', ('pub1', 'pub2', 'pub3', 'pub4'))
     for k, f in PLAQUES.items():
         nom, emit = (f, 0.0) if isinstance(f, str) else f
+        if k.startswith('t_pub') and 'pubs' in M: nom = M['pubs'][int(k[-1]) - 1]      # les affiches de la voussure, celles du thème
         M[k] = imp('commun', nom, (0.5, 0.5, 0.5), emit=emit)
+    for f in M.get('affiches', AFFICHES): M['aff_' + f] = imp('commun', f, (0.5, 0.5, 0.5))
     for n in (1, 2):
         M[f't_numero_{n}'] = imp('commun', f'plaque_{n}', (0.5, 0.5, 0.5))
         M[f'numero_{n}'] = decal(var, f'numero_{n}')
@@ -421,6 +506,42 @@ def soufflet(G, M, y0, y1):
         G.boite(M['soufflet'], -xi, xi, a, b, zi, zi + e)
     G.boite(M['tole'], -xi, xi, y0, y1, 0.0, 0.035)
 
+def bvh(C):
+    """L'arbre des faces de la caisse (repère de la voiture), pour poser des choses sur ses surfaces."""
+    if 'bvh' not in C:
+        from mathutils.bvhtree import BVHTree
+        me = C['me']['caisse']; C['bvh'] = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+    return C['bvh']
+
+def colle(P, C, mat, y, z, w, h, cote, decalage=0.0015, loin=0.0):
+    """Une décalcomanie de w × h, collée à la surface que touche un rayon parti de l'allée (0, y, z) vers le flanc cote (±1),
+    à l'endroit pour qui la regarde depuis l'allée ; loin : la surface doit être au moins à cette distance du milieu."""
+    d = Vector((cote, 0, 0)); p, nrm, i, dist = bvh(C).ray_cast(Vector((0, y, z)), d)
+    if p is None or abs(p.x) < loin:
+        print('rame : rien où coller', mat.name, y, z, cote); return
+    if nrm.dot(d) > 0: nrm = -nrm
+    haut = (Vector((0, 0, 1)) - nrm * nrm.z).normalized(); droite = haut.cross(nrm).normalized(); c = p + nrm * decalage
+    P.poly(mat, [tuple(c + droite * a * w / 2 + haut * b * h / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], uv=True)
+
+# l'usure de l'intérieur A, par voiture : (face, y, z, largeur, hauteur, côté) ; la porte du milieu (7,705 m), côté quai
+USURE = {1: (('morpion', 7.385, 0.62, 0.16, 0.16, -1), ('tag', 8.03, 0.58, 0.30, 0.09, -1),
+             ('autocollant1', 7.20, 2.04, 0.08, 0.08, -1), ('autocollant2', 7.36, 2.03, 0.13, 0.06, -1), ('autocollant3', 7.52, 2.05, 0.07, 0.07, -1),
+             ('autocollant2', 3.06, 2.03, 0.13, 0.06, 1), ('morpion', 12.13, 0.60, 0.16, 0.16, 1)),
+         2: (('tag', 7.40, 0.60, 0.30, 0.09, 1), ('autocollant1', 8.0, 2.04, 0.08, 0.08, 1), ('autocollant3', 12.2, 2.05, 0.07, 0.07, -1))}
+
+# les cadres d'affiche des murs, vides dans le modèle (cinq par face, leur verre à 1,53 m du milieu) : les nôtres, derrière le verre
+CADRES = (4.02, 6.59, 8.81, 11.38, 13.61)
+AFFICHES = ('pub1', 'affiche5', 'pub2', 'affiche6', 'pub3', 'pub4')
+
+def affiches(P, M, C, n):
+    A = M.get('affiches', AFFICHES); k = 3 * (n - 1)
+    for cote in (-1, 1):
+        for y in CADRES:
+            colle(P, C, M['aff_' + A[k % len(A)]], y, 1.60, 0.36, 0.24, cote, loin=1.50); k += 1
+
+def usure(P, M, C, n):
+    for face, y, z, w, h, cote in USURE[n]: colle(P, C, decal('commun', face), y, z, w, h, cote)
+
 def voiture(var, coll, M, C, nom, n, tete):
     """Une voiture : la caisse du modèle (partagée), ses vitres, et nos pièces ; un pivot à son nez."""
     pivot = bpy.data.objects.new(nom, None); coll.objects.link(pivot)
@@ -432,18 +553,20 @@ def voiture(var, coll, M, C, nom, n, tete):
         op = bpy.data.objects.new(nom + '_passage', C['me']['passage']); coll.objects.link(op); op.parent = pivot
     G = G4(); P = Coque(); L = C['L']; W = C['peau']
     nez(P, G, M, C); cabine(P, G, M, C); phares(G, M, C, tete); dessous(G, P, M, C)
+    affiches(P, M, C, n)
+    if M['usure']: usure(P, M, C, n)
     # la lumière de la salle : les rampes du modèle, et leurs lampes ; ce qui sort par les vitres
     y0, y1 = C['cloison']['y_salle'] + 0.05, L - 0.30
     for sx in (-1, 1):
         d = bpy.data.lights.new(f'{nom}_rampe', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = 0.14, y1 - y0
-        d.energy = 330.0; d.color = FROID
+        d.energy = 330.0 * M['force']; d.color = M['lumiere']
         o = bpy.data.objects.new(d.name, d); coll.objects.link(o); o.parent = pivot; o.location = (sx * 0.58, (y0 + y1) / 2, 2.42)
         e = bpy.data.lights.new(f'{nom}_vitres', 'AREA'); e.shape = 'RECTANGLE'; e.size, e.size_y = 0.55, y1 - y0 - 0.6
-        e.energy = 150.0; e.color = FROID
+        e.energy = 150.0 * M['force']; e.color = M['lumiere']
         o = bpy.data.objects.new(e.name, e); coll.objects.link(o); o.parent = pivot
         o.location = (sx * 1.20, (y0 + y1) / 2, 1.55); o.rotation_euler = (0, math.radians(-sx * 60), 0)
         f = bpy.data.lights.new(f'{nom}_plafond', 'AREA'); f.shape = 'RECTANGLE'; f.size, f.size_y = 0.14, y1 - y0  # les diffuseurs
-        f.energy = 90.0; f.color = FROID                                       # éclairent aussi le plafond, autour d'eux
+        f.energy = 90.0 * M['force']; f.color = M['lumiere']                                       # éclairent aussi le plafond, autour d'eux
         o = bpy.data.objects.new(f.name, f); coll.objects.link(o); o.parent = pivot
         o.location = (sx * 0.58, (y0 + y1) / 2, 2.40); o.rotation_euler = (math.pi, 0, 0)
     d = bpy.data.lights.new(f'{nom}_cabine', 'AREA'); d.size, d.energy, d.color = 0.5, 14.0, (1.0, 0.95, 0.88)   # la veilleuse de la cabine
@@ -473,11 +596,12 @@ def voiture(var, coll, M, C, nom, n, tete):
     return pivot
 
 _RAME = {}
-def rame(var, coll, g, nez=ARRET):
-    """La rame de deux voitures sur la voie du quai ; nez : la distance du bout du quai (côté escalier) au nez de la rame."""
+def rame(var, coll, g, nez=ARRET, interieur=None):
+    """La rame de deux voitures sur la voie du quai ; nez : la distance du bout du quai (côté escalier) au nez de la rame ;
+    interieur : A|B|C (INTERIEURS), sinon celui de la livrée."""
     if not os.path.exists(BLEND):
         print('rame : voiture_coreen.blend absente (lancer prepare_coreen.py)'); return None
-    C = charger(); M = mats(var); L = C['L']
+    C = charger(); M = mats(var, interieur); L = C['L']
     habille(C, M)
     racine = bpy.data.objects.new('rame', None); coll.objects.link(racine)
     tete = voiture(var, coll, M, C, 'rame_tete', 1, True); tete.parent = racine
@@ -488,7 +612,7 @@ def rame(var, coll, g, nez=ARRET):
     for o in coll.all_objects:
         if o.name.startswith('rame'): o['abri'] = 1.0; o['reel'] = 1.0
     _RAME.update(racine=racine, g=g)
-    print('rame', var, ': deux voitures de', L, 'm (', round(2 * L + C['passage'], 2), 'm), le nez à', round(nez, 2), 'm du bout du quai')
+    print('rame', var, 'intérieur', interieur, ': deux voitures de', L, 'm (', round(2 * L + C['passage'], 2), 'm), le nez à', round(nez, 2), 'm du bout du quai')
     return racine
 
 def placer(nez):
