@@ -105,21 +105,27 @@ Les éléments se font un par un, comme pour la scène 1 :
 3. le choix ;
 4. le modèle à la vraie échelle, rendu par la caméra de la référence.
 
-Ensuite viennent la rame (le modèle Sketchfab 22, repeint) et son arrivée.
+Ensuite viennent la rame (le « Subway » coréen de Sketchfab, son avant à nous) et son arrivée.
 
 ## La rame (élément 7, depuis le 16/12)
 
-La voiture de tête du modèle 22 (PropShop™, CC BY), reprise par `prepare_rame.py` :
+Depuis le 16/12, la voiture vient du « Subway » coréen de Sketchfab (Monokuma_, CC BY), donné par l'utilisateur. `prepare_coreen.py` la prépare et `quai_rame.py` lui ajoute l'avant. La première rame, faite du modèle 22 (`prepare_rame.py`), est remplacée.
 
 | | Mesure |
 |---|---|
-| Une voiture | 13,67 m (18,6 m dans le modèle, moins une porte et sa travée), 3,17 m de large, le toit à 2,85 m au-dessus du quai |
-| Les portes | trois par face, toutes fermées : la face côté quai du modèle en avait deux ouvertes, on a recopié l'autre en miroir |
-| La rame | deux voitures, cabine à chaque bout, 0,62 m de soufflet entre elles : 27,96 m |
-| À l'arrêt | le nez à 2,6 m du bout du quai côté escalier, la queue à 2,8 m du mur du fond |
+| Une voiture | 15,19 m : les 19,28 m du modèle, moins une travée de 4,78 m, plus le nez (0,45 m) et 0,24 m de caisse à l'about |
+| La largeur | 3,13 m de caisse (le modèle, 2,90 m, élargi de 8 %), 3,26 m aux cadres des vitres et aux portes |
+| Les portes | trois par face, à 2,91 m, 7,71 m et 12,45 m du nez ; 1,83 m de haut ; toutes fermées |
+| La rame | deux voitures, cabine à chaque bout, 0,50 m de soufflet entre elles : 30,88 m |
+| À l'arrêt | le nez à 2,5 m du bout du quai côté escalier, la queue au bout du quai (33,38 m) |
 | Le plancher | 4 cm au-dessus du quai (1,14 m au-dessus du rail) |
-| Du flanc au bord du quai | 0,27 m |
-| Sous le tunnel | 15 cm entre le toit et la voûte (3,0 m) |
-| Les bogies | les nôtres : roues de 86 cm à l'écartement de la voie (1,435 m), 2,1 m entre essieux, les frotteurs du troisième rail |
+| Du flanc au bord du quai | 0,29 m (0,22 m aux cadres et aux portes) |
+| Le toit | 2,51 m au-dessus du quai (2,57 m sur la gaine du milieu) : 43 cm sous le tunnel (3,0 m) |
+| La cabine | 1,79 m du nez à la cloison ; la porte de la cloison, 1,20 × 1,84 m, vitrée |
+| La face avant | droite jusqu'à 1,00 m, puis penchée de 14 cm jusqu'au toit ; les angles arrondis de 16 cm ; le bandeau noir vitré de 1,02 à 2,44 m |
+| Les vitres de face | le conducteur (à gauche vu de dedans) et l'autre, 0,91 × 1,02 m ; la porte de secours au milieu, 0,72 m de large |
+| Les phares | ronds, 17 cm, à 0,63 m du quai ; les feux rouges, 12 cm, à côté |
+| Les bogies | les nôtres : à 2,60 m du nez et 2,45 m de l'about ; roues de 86 cm à l'écartement de la voie (1,435 m), 2,1 m entre essieux ; les frotteurs sur le troisième rail (6,2 cm au-dessus du rail, sous sa planche) |
 | La girouette | Kazemori (le tableau des départs : « for Kazemori ») |
+| Les numéros | 7101 (en tête) et 7102 ; C : H101 et H102 |
 
