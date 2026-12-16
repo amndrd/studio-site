@@ -18,7 +18,8 @@
 #          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille,quai_incendie ; retenu le
 #          12/12 : fond=B (par défaut, sauf quai=gris) ; lumiere=A|B|C : la brume et la lumière (élément 6), sur toutes les vues
 #          du quai, A retenue le 12/12 (par défaut, sauf quai=gris) ; rame=A|B|C : la rame de deux voitures (élément 7, à l'arrêt),
-#          vues quai_rame (de trois quarts avant), quai_rame_entree (elle sort du tunnel du fond, les phares dans la brume)]
+#          vues quai_rame (de trois quarts avant), quai_rame_entree (elle sort du tunnel du fond, les phares dans la brume),
+#          quai_rame_dedans (dans la voiture de tête, vers la cabine)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -721,6 +722,11 @@ if 'quai_arrivee' in VUES:                                       # au pied de l'
 if 'quai_rame' in VUES:                                          # élément 7 : la rame à l'arrêt, de trois quarts avant
     sc.camera = quai.camera_rame(); sous_terre(True)
     rend('54-quai-rame', RES, round(RES * 9 / 16))
+    sc.camera = cam; sous_terre(False)
+
+if 'quai_rame_dedans' in VUES:                                   # élément 7 : dans la voiture de tête, vers la cabine
+    sc.camera = quai.camera_rame_dedans(); sous_terre(True)
+    rend('56-quai-rame-dedans', RES, round(RES * 9 / 16))
     sc.camera = cam; sous_terre(False)
 
 if 'quai_rame_entree' in VUES:                                   # élément 7 : la rame sort du tunnel du fond, ses phares dans la brume

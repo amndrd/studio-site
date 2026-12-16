@@ -50,7 +50,8 @@
 # Le mobilier (élément 4) : quai_mobilier.py, A retenu le 11/12. Le mur du fond (élément 5) : quai_fond.py, B (Tokyo) retenu
 # le 12/12 : la grille roulante à tubes, l'escalier droit, le panneau à diodes, le robinet d'incendie armé. La brume et la
 # lumière (élément 6) : quai_lumiere.py, A (comme la référence, la poussière) retenue le 12/12. La rame (élément 7) :
-# quai_rame.py, deux voitures de 14 m (le modèle 22 de Sketchfab, préparé par prepare_rame.py), en trois livrées.
+# quai_rame.py, deux voitures de 15,2 m (le « Subway » coréen de Sketchfab, préparé par prepare_coreen.py, son avant à nous),
+# en trois livrées.
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
@@ -945,6 +946,13 @@ def camera_rame():
     g = geometrie()
     return _camera('cam_quai_rame', (g['XE'] - 1.7, g['Y_FIN'] + 0.3, g['Z'] + 1.60), cible=(g['XT'] - 0.4, g['Y_FIN'] + 7.5, g['Z'] + 1.05),
                    lens=20.0)
+
+def camera_rame_dedans():
+    """Élément 7 : dans la voiture de tête à l'arrêt (le trajet se fera de là, ville/plan.md) : de l'arrière de la salle vers la
+    cabine, debout au milieu de l'allée ; à gauche, le quai par les vitres."""
+    g = geometrie(); y0 = g['Y_FIN'] + quai_rame.ARRET
+    return _camera('cam_quai_rame_dedans', (g['XT'] + 0.25, y0 + 12.6, g['Z'] + 1.58), cible=(g['XT'] - 0.35, y0 + 3.0, g['Z'] + 1.20),
+                   lens=16.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""
