@@ -298,5 +298,15 @@
   "lien": "https://sketchfab.com/3d-models/fire-extinguisher-5676b179b3b744c0aaae53a3dcea2300",
   "uid": "5676b179b3b744c0aaae53a3dcea2300",
   "dossier": "28-extincteur"
+ },
+ {
+  "nom": "Subway",
+  "auteur": "Monokuma_ (cktjrrud0404)",
+  "licence": "CC Attribution",
+  "faces": 2889252,
+  "lien": "https://sketchfab.com/3d-models/subway-4551703d52dc428ab4a444ae1849ff44",
+  "uid": "4551703d52dc428ab4a444ae1849ff44",
+  "dossier": "29-metro-coreen",
+  "note": "donné par l’utilisateur le 16/12 (subway.zip, le FBX seul, sans ses textures) : la voiture de la rame du quai"
  }
 ]
