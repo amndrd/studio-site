@@ -53,7 +53,7 @@ PLAQUES = {'ad': 't_pub', 'screen': 't_ecran1', 'screen2': 't_ecran2', 'lcd 1@4x
            'pragant': 't_prioritaire', 'reserved@4x': 't_places', 'sos call': 't_sos', 'switchboard 1@4x': 't_fauteuil',
            'switchboard 2@4x.001': 't_clim', 'warning@4x': 't_attention'}
 VERRES = ('vitre', 'vitre_int', 'depoli')
-CLASSES = ('caisse', 'toit', 'porte', 'porte_int', 'joint', 'about', 'mur', 'plafond', 'cloison', 'cloison_cab', 'sol', 'sol_bord',
+CLASSES = ('caisse', 'toit', 'porte', 'porte_int', 'joint', 'about', 'mur', 'plafond', 'voussure', 'cloison', 'cloison_cab', 'sol', 'sol_bord',
            'seuil', 'inox', 'coque', 'coussin', 'prioritaire', 'poignee', 'plastique', 'plastique_sombre', 'noir', 'rouge', 'rampe',
            'diode', 'grille', 'tole', 'extincteur', 'etiquette') + VERRES + \
           ('t_pub1', 't_pub2', 't_pub3', 't_pub4') + tuple(sorted({v for v in PLAQUES.values() if v != 't_pub'}))
@@ -175,7 +175,7 @@ def classe(m, o, c, n, deplace):
     if abs(c.y) >= 1.445 and sy * n.y > 0.3: return 'caisse'
     if abs(c.y) > 1.455: return 'caisse'
     if c.z > 1.31 and n.z > 0.5: return 'toit'
-    if c.z >= 0.66: return 'plafond'
+    if c.z >= 0.66: return 'voussure' if abs(c.y) > 0.95 else 'plafond'    # au-dessus des vitres : la voussure des affiches, le plafond
     return 'mur'
 
 def uv_a_plat(bm, faces, vers):
