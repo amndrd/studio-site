@@ -17,7 +17,8 @@
 #          distributeur, panneau « sol glissant », bancs) ;
 #          fond=A|B|C : le mur du fond, sa grille, l'escalier derrière (élément 5), vues quai_fond,quai_grille,quai_incendie ; retenu le
 #          12/12 : fond=B (par défaut, sauf quai=gris) ; lumiere=A|B|C : la brume et la lumière (élément 6), sur toutes les vues
-#          du quai, A retenue le 12/12 (par défaut, sauf quai=gris)]
+#          du quai, A retenue le 12/12 (par défaut, sauf quai=gris) ; rame=A|B|C : la rame de deux voitures (élément 7, à l'arrêt),
+#          vues quai_rame (de trois quarts avant), quai_rame_entree (elle sort du tunnel du fond, les phares dans la brume)]
 #         [rue=oui|sacs,poubelles,chaise,velos,camera : les objets Sketchfab de la rue ; vues rue_gauche,rue_droite]
 import bpy, math, sys, os
 from mathutils import Vector
@@ -378,7 +379,8 @@ if DESCENTE != 'gris':
                   voie=ARGS.get('voie', None if QUAI == 'gris' else 'A'),     # voie=A|B|C : l'élément 3
                   mobilier=ARGS.get('mobilier', None if QUAI == 'gris' else 'A'),   # mobilier=A|B|C : l'élément 4 (quai_mobilier.py)
                   fond=ARGS.get('fond', None if QUAI == 'gris' else 'B'),
-                  lumiere=ARGS.get('lumiere', None if QUAI == 'gris' else 'A'))   # lumiere=A|B|C : l'élément 6 (quai_lumiere.py), A retenue le 12/12   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
+                  lumiere=ARGS.get('lumiere', None if QUAI == 'gris' else 'A'),
+                  rame=ARGS.get('rame', None))                         # rame=A|B|C : l'élément 7 (quai_rame.py), le train   # lumiere=A|B|C : l'élément 6 (quai_lumiere.py), A retenue le 12/12   # fond=A|B|C : l'élément 5 (quai_fond.py), B retenu le 12/12
 
 # ── les objets de la rue, tirés des modèles Sketchfab (ville/outils/blender/rue.py ; hors du dépôt, sautés s'ils manquent) :
 # des sacs-poubelle, deux poubelles, une chaise, un range-vélos, une caméra de surveillance. rue=oui les pose tous, ou une liste.
@@ -715,6 +717,17 @@ if 'quai_arrivee' in VUES:                                       # au pied de l'
     sc.camera = quai.camera_arrivee(); sous_terre(True)
     rend('41-quai-arrivee', RES, round(RES * 9 / 16))
     sc.camera = cam; sous_terre(False)
+
+if 'quai_rame' in VUES:                                          # élément 7 : la rame à l'arrêt, de trois quarts avant
+    sc.camera = quai.camera_rame(); sous_terre(True)
+    rend('54-quai-rame', RES, round(RES * 9 / 16))
+    sc.camera = cam; sous_terre(False)
+
+if 'quai_rame_entree' in VUES:                                   # élément 7 : la rame sort du tunnel du fond, ses phares dans la brume
+    import quai_rame; quai_rame.placer(quai.LONG - 1.0)
+    sc.camera = quai.camera_tunnel(); sous_terre(True)
+    rend('55-quai-rame-entree', RES, round(RES * 9 / 16))
+    sc.camera = cam; sous_terre(False); quai_rame.placer(quai_rame.ARRET)
 
 for v_, nom_, cam_ in (('quai_mur', '42-quai-mur', 'camera_mur'), ('quai_bord', '43-quai-bord', 'camera_bord'),
                       ('quai_pilier', '44-quai-pilier', 'camera_pilier'), ('quai_plafond', '45-quai-plafond', 'camera_plafond'),

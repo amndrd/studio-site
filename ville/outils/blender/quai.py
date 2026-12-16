@@ -49,17 +49,19 @@
 # RETENUE le 11/12 : la voie A, comme la référence (« je choisis la A comme la référence »), avec ses réglettes.
 # Le mobilier (élément 4) : quai_mobilier.py, A retenu le 11/12. Le mur du fond (élément 5) : quai_fond.py, B (Tokyo) retenu
 # le 12/12 : la grille roulante à tubes, l'escalier droit, le panneau à diodes, le robinet d'incendie armé. La brume et la
-# lumière (élément 6) : quai_lumiere.py, A (comme la référence, la poussière) retenue le 12/12.
+# lumière (élément 6) : quai_lumiere.py, A (comme la référence, la poussière) retenue le 12/12. La rame (élément 7) :
+# quai_rame.py, deux voitures de 14 m (le modèle 22 de Sketchfab, préparé par prepare_rame.py), en trois livrées.
 # Les autres variantes restent dans le kit.
 # Le reste (voie, mobilier) reste en volumes gris ; le mobilier suspendu s'accroche sous chaque plafond.
 #
 # usage : import quai ; quai.quai('gris'|'A'|'B'|'C', coll, plafond=None|'A'|'B'|'C', plaque='A'|'B'|'C') ; quai.camera_reference() ;
 #         quai.camera_arrivee() ; quai.camera_mur() ; quai.camera_bord() ; quai.camera_pilier() ; quai.camera_plafond() ;
-#         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel() ;
+#         quai.quai(..., voie='A'|'B'|'C') ; quai.camera_voie() ; quai.camera_tunnel() ; quai.quai(..., rame='A'|'B'|'C') ;
+#         quai.camera_rame() ;
 #         quai.quai(..., mobilier='A'|'B'|'C') (quai_mobilier.py) ; quai.quai(..., lumiere='A'|'B'|'C') (quai_lumiere.py, élément 6) ; quai.camera_telephones() ; quai.camera_bancs() ; quai.camera_tableau()
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
-import descente, murs, quai_mobilier, quai_fond, quai_lumiere
+import descente, murs, quai_mobilier, quai_fond, quai_lumiere, quai_rame
 from descente import Lot, XG, XD, XC, Plan
 
 # ── les mesures (la référence, à la vraie échelle) ──
@@ -741,7 +743,7 @@ def la_voie(var, L, g, coll, ZB):
     _lampes_tunnel(L, M, coll, XF, Z, [Y_FIN - 6.0 - 10.0 * k for k in range(4)] + [YE + 6.0 + 10.0 * k for k in range(4)])
     return M
 
-def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None):
+def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None, rame=None, rame_nez=None):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
@@ -858,6 +860,8 @@ def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=
     sc['abri_gain_reel'] = GAIN; sc['abri_pied_reel'] = PIED                                      # (la lumière directe des lampes, ramenée à l'animé)
     sc['abri_ambiants'] = json.dumps([[Y_FIN - 3.0, [0.11, 0.14, 0.26]], [Y_FIN + 4.0, list(PENOMBRE)]])
     if lumiere in quai_lumiere.LUMIERES: quai_lumiere.lumiere(lumiere, coll, g)                    # élément 6 : la brume et la lumière
+    if rame in quai_rame.RAMES:                                                                     # élément 7 : la rame
+        quai_rame.rame(rame, coll, g, quai_rame.ARRET if rame_nez is None else rame_nez)
     return g
 
 def _camera(nom, loc, cible=None, lacet=None, lens=20.0, decalage_y=0.0):
@@ -935,6 +939,12 @@ def camera_incendie():
     """Élément 5, B : devant l'armoire du dévidoir, à 2,5 m, un peu de biais (comme la vignette du modèle qu'elle imite)."""
     g = geometrie(); xa = XG + 4.90                                            # (le milieu de l'armoire : la baie + 0,70 m)
     return _camera('cam_quai_incendie', (xa - 0.95, g['YE'] - 2.45, g['Z'] + 1.25), cible=(xa - 0.02, g['YE'], g['Z'] + 0.98), lens=28.0)
+
+def camera_rame():
+    """Élément 7 : la rame à l'arrêt, de trois quarts avant, depuis le quai près de l'escalier (sa cabine, sa girouette, son flanc)."""
+    g = geometrie()
+    return _camera('cam_quai_rame', (g['XE'] - 1.7, g['Y_FIN'] + 0.3, g['Z'] + 1.60), cible=(g['XT'] - 0.4, g['Y_FIN'] + 7.5, g['Z'] + 1.05),
+                   lens=20.0)
 
 def camera_arrivee():
     """Au pied de l'escalier, sur le dernier plat : le quai s'ouvre, la voie à droite, le fond au loin."""

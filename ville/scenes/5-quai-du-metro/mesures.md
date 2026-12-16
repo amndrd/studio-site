@@ -106,3 +106,20 @@ Les éléments se font un par un, comme pour la scène 1 :
 4. le modèle à la vraie échelle, rendu par la caméra de la référence.
 
 Ensuite viennent la rame (le modèle Sketchfab 22, repeint) et son arrivée.
+
+## La rame (élément 7, depuis le 16/12)
+
+La voiture de tête du modèle 22 (PropShop™, CC BY), reprise par `prepare_rame.py` :
+
+| | Mesure |
+|---|---|
+| Une voiture | 13,67 m (18,6 m dans le modèle, moins une porte et sa travée), 3,17 m de large, le toit à 2,85 m au-dessus du quai |
+| Les portes | trois par face, toutes fermées : la face côté quai du modèle en avait deux ouvertes, on a recopié l'autre en miroir |
+| La rame | deux voitures, cabine à chaque bout, 0,62 m de soufflet entre elles : 27,96 m |
+| À l'arrêt | le nez à 2,6 m du bout du quai côté escalier, la queue à 2,8 m du mur du fond |
+| Le plancher | 4 cm au-dessus du quai (1,14 m au-dessus du rail) |
+| Du flanc au bord du quai | 0,27 m |
+| Sous le tunnel | 15 cm entre le toit et la voûte (3,0 m) |
+| Les bogies | les nôtres : roues de 86 cm à l'écartement de la voie (1,435 m), 2,1 m entre essieux, les frotteurs du troisième rail |
+| La girouette | Kazemori (le tableau des départs : « for Kazemori ») |
+
