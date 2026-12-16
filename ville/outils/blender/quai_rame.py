@@ -22,7 +22,8 @@
 # Les intérieurs (interieur=, 16/12, d'après l'image d'un métro ancien donnée par l'utilisateur), à la place de celui de la
 # livrée : la voussure des affiches à part, les portes et la cloison en inox brossé, la lumière chaude, les cadres des murs
 # garnis d'affiches ; A, D, E, F patinés (la crasse, un morpion gravé, un tag, des autocollants) :
-#   A  comme l'image : les murs ocre moutarde, la voussure kaki, les banquettes bordeaux ;
+#   A  comme l'image, RETENU le 17/12 et par défaut : les murs sable chaud (l'ocre moutarde de l'image tournait au jaune vif
+#      dans la passe animée), la voussure kaki, les banquettes bordeaux ;
 #   B  Tokyo : la même palette, neuve, les coques crème, les coussins rouges, les places moutarde ;
 #   C  Hong Kong : la voussure et les coques d'inox, les coussins rouges, le plancher bordé de jaune ;
 #   D  la ligne : les murs vert jade, les banquettes moutarde, les affiches de la ligne Hotaru ;
@@ -30,7 +31,7 @@
 #   F  le studio : les murs en stratifié noyer, les banquettes vert mousse, une affiche par projet du studio.
 # Le repère d'une voiture : x en travers (0 au milieu), y le long (0 au nez), z au-dessus du quai. La rame va vers −y (vers
 # l'escalier) : la voiture de tête a son nez vers −y, la seconde est retournée.
-# usage : import quai_rame ; quai_rame.rame('A'|'B'|'C', coll, g, nez=ARRET, interieur=None|'A'…'F') ; quai_rame.placer(nez)
+# usage : import quai_rame ; quai_rame.rame('A'|'B'|'C', coll, g, nez=ARRET, interieur='A'…'F') ; quai_rame.placer(nez)
 import bpy, bmesh, math, os, json
 from mathutils import Vector, Matrix
 import climatiseurs as cl, armoire as ar
@@ -110,7 +111,8 @@ PLAQUES = {'t_pub1': 'pub1', 't_pub2': 'pub2', 't_pub3': 'pub3', 't_pub4': 'pub4
 BROSSE = (0.55, 0.54, 0.52)
 INTERIEURS = {
     'A': dict(  # comme l'image : patinée, la lumière chaude, l'usure (un morpion gravé, un tag, des autocollants)
-        mur=((0.55, 0.27, 0.045), 0.55, 0.0, ((0.22, 0.11, 0.03), 0.35)), voussure=((0.40, 0.34, 0.21), 0.55, 0.0, ((0.22, 0.18, 0.11), 0.3)),
+        # les murs sable chaud (retenus le 17/12), pas l'ocre de l'image
+        mur=((0.50, 0.38, 0.23), 0.55, 0.0, ((0.20, 0.152, 0.092), 0.35)), voussure=((0.40, 0.34, 0.21), 0.55, 0.0, ((0.22, 0.18, 0.11), 0.3)),
         plafond=((0.60, 0.58, 0.52), 0.6, 0.0, None), cloison=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.4)),
         porte_int=(BROSSE, 0.34, 0.85, ((0.20, 0.17, 0.13), 0.45)), coque=((0.085, 0.010, 0.008), 0.5, 0.0, None),
         coussin=((0.13, 0.012, 0.010), 0.7, 0.0, ((0.06, 0.008, 0.006), 0.3)), prioritaire=((0.22, 0.05, 0.012), 0.7, 0.0, None),
@@ -154,12 +156,6 @@ INTERIEURS = {
         poignee=((0.03, 0.025, 0.022), 0.5, 0.0, None), lumiere=(1.0, 0.86, 0.68), force=0.65, usure=True,
         affiches=('f_restaurant', 'f_fauxvegas', 'f_fitness', 'f_speakloop', 'f_myflix', 'f_homeservice'), pubs=('pub3', 'f_restaurant', 'f_myflix', 'f_speakloop')),
 }
-
-# les murs à l'essai pour A (16/12 : le reste de A est validé, son jaune ne l'est pas ; la passe animée sature de 16 à 28 %) :
-# 1 l'ocre brûlé (le ton à l'ombre de l'image), 2 le sable chaud, 3 la terre cuite pâle, 4 le vert sauge, 5 le bleu ardoise
-MURS_A = {'1': (0.30, 0.15, 0.05), '2': (0.50, 0.38, 0.23), '3': (0.42, 0.16, 0.085), '4': (0.22, 0.27, 0.17), '5': (0.12, 0.18, 0.24)}
-for _k, _c in MURS_A.items():
-    INTERIEURS['A' + _k] = dict(INTERIEURS['A'], mur=(_c, 0.55, 0.0, (tuple(v * 0.4 for v in _c), 0.35)))
 
 def bois(nom, clair, fonce):
     """Un stratifié façon bois : des veines étirées le long de la voiture (y), entre deux tons, un peu de brillant."""
@@ -602,9 +598,9 @@ def voiture(var, coll, M, C, nom, n, tete):
     return pivot
 
 _RAME = {}
-def rame(var, coll, g, nez=ARRET, interieur=None):
+def rame(var, coll, g, nez=ARRET, interieur='A'):
     """La rame de deux voitures sur la voie du quai ; nez : la distance du bout du quai (côté escalier) au nez de la rame ;
-    interieur : A|B|C (INTERIEURS), sinon celui de la livrée."""
+    interieur : A (retenu, par défaut) … F (INTERIEURS) ; un autre nom (livree) : celui de la livrée."""
     if not os.path.exists(BLEND):
         print('rame : voiture_coreen.blend absente (lancer prepare_coreen.py)'); return None
     C = charger(); M = mats(var, interieur); L = C['L']

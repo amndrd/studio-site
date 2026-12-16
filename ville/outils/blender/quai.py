@@ -745,7 +745,7 @@ def la_voie(var, L, g, coll, ZB):
     return M
 
 def quai(var, coll, plafond=None, plaque=PLAQUE, voie=None, mobilier=None, fond=None, lumiere=None, rame=None, rame_nez=None,
-         rame_interieur=None):
+         rame_interieur='A'):
     g = geometrie(); Y_FIN, Z, XE, XT, XF, YE, ZR, XP = (g[k] for k in ('Y_FIN', 'Z', 'XE', 'XT', 'XF', 'YE', 'ZR', 'XP'))
     M = mats_gris(); L = Lot(); C = Lot()                           # C : le plafond
     ZB = ZR - 0.32                                                   # le dessus de la dalle de la voie
