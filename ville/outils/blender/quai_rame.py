@@ -155,6 +155,12 @@ INTERIEURS = {
         affiches=('f_restaurant', 'f_fauxvegas', 'f_fitness', 'f_speakloop', 'f_myflix', 'f_homeservice'), pubs=('pub3', 'f_restaurant', 'f_myflix', 'f_speakloop')),
 }
 
+# les murs à l'essai pour A (16/12 : le reste de A est validé, son jaune ne l'est pas ; la passe animée sature de 16 à 28 %) :
+# 1 l'ocre brûlé (le ton à l'ombre de l'image), 2 le sable chaud, 3 la terre cuite pâle, 4 le vert sauge, 5 le bleu ardoise
+MURS_A = {'1': (0.30, 0.15, 0.05), '2': (0.50, 0.38, 0.23), '3': (0.42, 0.16, 0.085), '4': (0.22, 0.27, 0.17), '5': (0.12, 0.18, 0.24)}
+for _k, _c in MURS_A.items():
+    INTERIEURS['A' + _k] = dict(INTERIEURS['A'], mur=(_c, 0.55, 0.0, (tuple(v * 0.4 for v in _c), 0.35)))
+
 def bois(nom, clair, fonce):
     """Un stratifié façon bois : des veines étirées le long de la voiture (y), entre deux tons, un peu de brillant."""
     if nom in bpy.data.materials: return bpy.data.materials[nom]
